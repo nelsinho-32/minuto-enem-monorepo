@@ -66,6 +66,17 @@ export const uploadRateLimiter = createJsonRateLimiter({
 });
 
 /**
+ * Proteção de custo e abuso para rotas de Inteligência Artificial (Tutor, Pré-correção de Redação, Analista de Turma).
+ * Padrão: 15 requisições por minuto por IP.
+ */
+export const aiRateLimiter = createJsonRateLimiter({
+  windowMs: Number(process.env.RATE_LIMIT_AI_WINDOW_MS) || 60 * 1000,
+  limit: Number(process.env.RATE_LIMIT_AI_MAX) || 15,
+  message:
+    "Limite de consultas ao assistente de IA atingido neste minuto. Aguarde alguns instantes antes de tentar novamente.",
+});
+
+/**
  * Proteção geral de linha de base para a API REST e buscas.
  * Ignora arquivos estáticos (/enem-media, /uploads) e verificações de saúde (/health).
  * Padrão: 300 requisições por minuto por IP.

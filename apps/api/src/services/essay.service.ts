@@ -9,6 +9,7 @@ import { prisma } from "../lib/prisma";
 import { AppError } from "../errors/AppError";
 import { storageService } from "./storage.service";
 import { realtimeNotificationService } from "./realtime-notification.service";
+import { runEssayGraderAgent } from "../ai/agents/essay-grader.agent";
 
 export interface SubmitEssayParams {
   taskId: string;
@@ -443,6 +444,161 @@ export class EssayService {
     });
 
     return updatedEssay;
+  }
+
+  /**
+   * Pré-correção automatizada de redação via pipeline de IA com Human-in-the-Loop (HITL).
+   * Salva o rascunho estruturado em `aiDraftFeedback` sem sobrescrever a nota oficial do professor.
+   */
+  async pregradeEssayWithAi(essayId: string, actorId: string) {
+    if (!essayId) {
+      throw new AppError("O identificador da redação é obrigatório.", 400);
+    }
+    if (!actorId) {
+      throw new AppError("Não autenticado. Identifique-se para pré-corrigir a redação.", 401);
+    }
+
+    const actorUser = await prisma.user.findUnique({
+      where: { id: actorId },
+      select: { id: true, role: true, schoolId: true },
+    });
+
+    if (!actorUser) {
+      throw new AppError("Usuário avaliador não encontrado.", 401);
+    }
+
+    if (
+      actorUser.role !== Role.TEACHER &&
+      actorUser.role !== Role.SCHOOL &&
+      actorUser.role !== Role.ADMIN
+    ) {
+      throw new AppError(
+        "Apenas professores e coordenação escolar podem acionar a pré-correção com IA.",
+        403
+      );
+    }
+
+    const existingEssay = await prisma.essaySubmission.findUnique({
+      where: { id: essayId },
+      include: {
+        student: {
+          select: { id: true, name: true, email: true },
+        },
+        task: {
+          select: {
+            id: true,
+            title: true,
+            topic: true,
+            description: true,
+            classroomId: true,
+            classroom: {
+              select: {
+                id: true,
+                name: true,
+                teacherId: true,
+                schoolId: true,
+              },
+            },
+          },
+        },
+      },
+    });
+
+    if (!existingEssay) {
+      throw new AppError("Submissão de redação não encontrada.", 404);
+    }
+
+    // Verificação estrita de isolamento por turma e escola (Tenant Isolation)
+    const classroom = existingEssay.task?.classroom;
+    if (classroom) {
+      const isClassroomTeacher = classroom.teacherId === actorUser.id;
+      const isSameSchool =
+        Boolean(actorUser.schoolId) &&
+        Boolean(classroom.schoolId) &&
+        actorUser.schoolId === classroom.schoolId;
+
+      if (actorUser.role === Role.TEACHER && !isClassroomTeacher && !isSameSchool) {
+        throw new AppError(
+          "Você não tem permissão para pré-corrigir redações desta turma ou escola.",
+          403
+        );
+      }
+
+      if (
+        actorUser.role === Role.SCHOOL &&
+        classroom.schoolId &&
+        actorUser.schoolId !== classroom.schoolId
+      ) {
+        throw new AppError(
+          "Você não tem permissão para pré-corrigir redações de outra instituição.",
+          403
+        );
+      }
+
+      if (
+        actorUser.role === Role.ADMIN &&
+        actorUser.schoolId &&
+        classroom.schoolId &&
+        actorUser.schoolId !== classroom.schoolId
+      ) {
+        throw new AppError(
+          "Você não tem permissão para pré-corrigir redações de outra instituição.",
+          403
+        );
+      }
+    }
+
+    const aiDraft = await runEssayGraderAgent({
+      essayId: existingEssay.id,
+      imageUrl: existingEssay.imageUrl,
+      themeTitle:
+        existingEssay.task?.title ||
+        existingEssay.task?.topic ||
+        "Tema Oficial de Redação do ENEM",
+      themeTopic: existingEssay.task?.topic || null,
+      themeDescription: existingEssay.task?.description || null,
+      studentName: existingEssay.student?.name || null,
+      actor: {
+        userId: actorUser.id,
+        schoolId: actorUser.schoolId ?? classroom?.schoolId ?? null,
+        role: actorUser.role,
+      },
+    });
+
+    const updatedEssay = await prisma.essaySubmission.update({
+      where: { id: essayId },
+      data: {
+        aiStatus: "COMPLETED",
+        aiDraftFeedback: aiDraft as any,
+        aiGradedAt: new Date(),
+      },
+      include: {
+        student: {
+          select: { id: true, name: true, email: true },
+        },
+        task: {
+          select: {
+            id: true,
+            title: true,
+            topic: true,
+            description: true,
+            dueDate: true,
+            classroomId: true,
+            classroom: {
+              select: { id: true, name: true, code: true },
+            },
+          },
+        },
+        correctedBy: {
+          select: { id: true, name: true, email: true },
+        },
+      },
+    });
+
+    return {
+      essay: updatedEssay,
+      aiDraft,
+    };
   }
 
   /**

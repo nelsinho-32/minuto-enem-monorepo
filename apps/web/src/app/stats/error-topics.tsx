@@ -20,6 +20,7 @@ import {
   fetchErrorStatsFromApi,
 } from '@/app/stats/errors';
 import { QuestionContentRenderer } from '@/components/QuestionContentRenderer';
+import { AiTutorDrawer } from '@/components/AiTutorDrawer';
 
 function formatSeconds(totalSeconds: number): string {
   const mins = Math.floor(totalSeconds / 60);
@@ -76,6 +77,11 @@ export default function ErrorTopicsScreen() {
 
   const [questions, setQuestions] = useState<ErrorQuestionItem[]>([]);
   const [collapsedTopics, setCollapsedTopics] = useState<Record<string, boolean>>({});
+  const [tutorOpen, setTutorOpen] = useState<{
+    visible: boolean;
+    questionId?: string;
+    topic?: string;
+  }>({ visible: false });
 
   useEffect(() => {
     if (data?.questions) {
@@ -431,20 +437,46 @@ export default function ErrorTopicsScreen() {
                             </Text>
                           </View>
 
-                          <TouchableOpacity
-                            style={styles.saveNotesButton}
-                            onPress={() => handleSaveToNotes(question, topic)}
-                            activeOpacity={0.8}
-                          >
-                            <FontAwesome5
-                              name="bookmark"
-                              size={12}
-                              color="#1CB0F6"
-                            />
-                            <Text style={styles.saveNotesText}>
-                              Salvar no Caderno
-                            </Text>
-                          </TouchableOpacity>
+                          <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
+                            <TouchableOpacity
+                              style={styles.saveNotesButton}
+                              onPress={() => handleSaveToNotes(question, topic)}
+                              activeOpacity={0.8}
+                            >
+                              <FontAwesome5
+                                name="bookmark"
+                                size={12}
+                                color="#1CB0F6"
+                              />
+                              <Text style={styles.saveNotesText}>
+                                Salvar no Caderno
+                              </Text>
+                            </TouchableOpacity>
+
+                            <TouchableOpacity
+                              style={[
+                                styles.saveNotesButton,
+                                { backgroundColor: '#F3E8FF', borderColor: '#C4B5FD', borderWidth: 1 },
+                              ]}
+                              onPress={() =>
+                                setTutorOpen({
+                                  visible: true,
+                                  questionId: question.id,
+                                  topic,
+                                })
+                              }
+                              activeOpacity={0.8}
+                            >
+                              <FontAwesome5
+                                name="graduation-cap"
+                                size={12}
+                                color="#7C3AED"
+                              />
+                              <Text style={[styles.saveNotesText, { color: '#6D28D9' }]}>
+                                Tutor Socrático (IA)
+                              </Text>
+                            </TouchableOpacity>
+                          </View>
                         </View>
                       ))}
                     </View>
@@ -455,6 +487,14 @@ export default function ErrorTopicsScreen() {
           )}
         </ScrollView>
       )}
+
+      <AiTutorDrawer
+        visible={tutorOpen.visible}
+        onClose={() => setTutorOpen({ visible: false })}
+        questionId={tutorOpen.questionId}
+        subject={selectedSubject}
+        topic={tutorOpen.topic}
+      />
     </SafeAreaView>
   );
 }

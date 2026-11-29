@@ -37,6 +37,7 @@ import { notificationRoutes } from "./routes/notification.routes";
 import { studyPlanRoutes } from "./routes/study-plan.routes";
 import { teacherBankRoutes } from "./routes/teacher-bank.routes";
 import { institutionalExamRoutes } from "./routes/institutional-exam.routes";
+import { aiRoutes } from "./routes/ai.routes";
 import { streakService } from "./services/streak.service";
 import { questionService } from "./services/question.service";
 import { getActiveStorageProviderName } from "./services/storage.service";
@@ -275,6 +276,8 @@ app.use("/teacher-bank", teacherBankRoutes);
 app.use("/api/teacher-bank", teacherBankRoutes);
 app.use("/institutional-exams", institutionalExamRoutes);
 app.use("/api/institutional-exams", institutionalExamRoutes);
+app.use("/ai", aiRoutes);
+app.use("/api/ai", aiRoutes);
 app.use("/stats", questionRoutes);
 app.use("/api/stats", questionRoutes);
 

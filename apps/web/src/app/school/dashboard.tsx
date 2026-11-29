@@ -26,6 +26,7 @@ import { SkeletonLoader } from '@/components/b2b/SkeletonLoader';
 import { CreateTeacherModal } from '@/components/b2b/CreateTeacherModal';
 import { CreateClassroomModal, TeacherOption } from '@/components/b2b/CreateClassroomModal';
 import { AcademicCalendarSection } from '@/components/b2b/AcademicCalendarSection';
+import { SchoolAiQuotaCard } from '@/components/b2b/SchoolAiQuotaCard';
 import {
   TransferTeacherModal,
   ReassignStudentsModal,
@@ -87,6 +88,30 @@ export default function SchoolDashboardScreen() {
   const queryClient = useQueryClient();
   const token = useUserStore((s) => s.token);
   const [isExportingExecPdf, setIsExportingExecPdf] = useState(false);
+  const [isGeneratingAiDigest, setIsGeneratingAiDigest] = useState(false);
+  const [aiWeeklySummaryText, setAiWeeklySummaryText] = useState<string | null>(null);
+
+  const handleGenerateAiWeeklyDigest = async () => {
+    if (isGeneratingAiDigest) return;
+    setIsGeneratingAiDigest(true);
+    try {
+      const res = await api.post<any>('/ai/school/weekly-digest', {});
+      if (res?.weeklyExecutiveSummary) {
+        setAiWeeklySummaryText(res.weeklyExecutiveSummary);
+      }
+      if (res?.announcementDraft) {
+        setAnnouncementTitle(res.announcementDraft.title || '');
+        setAnnouncementContent(res.announcementDraft.content || '');
+      }
+    } catch (err: any) {
+      Alert.alert(
+        'Erro ao gerar resumo com IA',
+        err?.message || 'Não foi possível gerar o resumo semanal da escola.'
+      );
+    } finally {
+      setIsGeneratingAiDigest(false);
+    }
+  };
 
   // Remanejamento em lote de alunos entre turmas
   const [reassignModalVisible, setReassignModalVisible] = useState(false);
@@ -634,6 +659,9 @@ export default function SchoolDashboardScreen() {
                     />
                   </View>
 
+                  {/* Governança, Uso e Cotas de IA da Escola */}
+                  <SchoolAiQuotaCard />
+
                   {/* Desempenho por Área do Conhecimento */}
                   <View style={styles.sectionCard}>
                     <View style={styles.sectionHeader}>
@@ -968,12 +996,69 @@ export default function SchoolDashboardScreen() {
 
                   {/* Formulário de Criação de Comunicado */}
                   <View style={styles.announcementFormCard}>
-                    <View style={styles.announcementFormHeader}>
-                      <View style={styles.megaphoneCircleSmall}>
-                        <FontAwesome5 name="bullhorn" size={14} color="#2563EB" />
+                    <View style={[styles.announcementFormHeader, { justifyContent: 'space-between', flexWrap: 'wrap', gap: 10 }]}>
+                      <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                        <View style={styles.megaphoneCircleSmall}>
+                          <FontAwesome5 name="bullhorn" size={14} color="#2563EB" />
+                        </View>
+                        <Text style={styles.announcementFormTitle}>Publicar Novo Comunicado</Text>
                       </View>
-                      <Text style={styles.announcementFormTitle}>Publicar Novo Comunicado</Text>
+
+                      <TouchableOpacity
+                        onPress={handleGenerateAiWeeklyDigest}
+                        disabled={isGeneratingAiDigest}
+                        activeOpacity={0.85}
+                        style={{
+                          flexDirection: 'row',
+                          alignItems: 'center',
+                          gap: 6,
+                          backgroundColor: '#7C3AED',
+                          paddingHorizontal: 12,
+                          paddingVertical: 8,
+                          borderRadius: 10,
+                          opacity: isGeneratingAiDigest ? 0.7 : 1,
+                        }}
+                      >
+                        {isGeneratingAiDigest ? (
+                          <ActivityIndicator size="small" color="#FFFFFF" />
+                        ) : (
+                          <FontAwesome5 name="magic" size={11} color="#FFFFFF" />
+                        )}
+                        <Text style={{ color: '#FFFFFF', fontSize: 11.5, fontWeight: '800' }}>
+                          {isGeneratingAiDigest
+                            ? 'Analisando Escola...'
+                            : 'Gerar Resumo Semanal & Rascunho (IA)'}
+                        </Text>
+                      </TouchableOpacity>
                     </View>
+
+                    {aiWeeklySummaryText && (
+                      <View
+                        style={{
+                          marginBottom: 14,
+                          padding: 12,
+                          borderRadius: 12,
+                          backgroundColor: '#FAF5FF',
+                          borderWidth: 1,
+                          borderColor: '#C4B5FD',
+                        }}
+                      >
+                        <Text
+                          style={{
+                            fontSize: 11,
+                            fontWeight: '800',
+                            color: '#6D28D9',
+                            marginBottom: 4,
+                            textTransform: 'uppercase',
+                          }}
+                        >
+                          Resumo Executivo Semanal da Escola (IA):
+                        </Text>
+                        <Text style={{ fontSize: 12.5, color: '#334155', lineHeight: 18 }}>
+                          {aiWeeklySummaryText}
+                        </Text>
+                      </View>
+                    )}
 
                     {announcementSuccessMsg && (
                       <View style={styles.formSuccessBox}>

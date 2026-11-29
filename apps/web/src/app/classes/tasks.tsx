@@ -185,11 +185,19 @@ export default function TasksScreen() {
     classId,
     className,
     openNewTask,
+    suggestedTitle,
+    suggestedSubject,
+    suggestedTopic,
+    suggestedQuestionIds,
   } = useLocalSearchParams<{
     subject?: string;
     classId?: string;
     className?: string;
     openNewTask?: string;
+    suggestedTitle?: string;
+    suggestedSubject?: string;
+    suggestedTopic?: string;
+    suggestedQuestionIds?: string;
   }>();
 
   const user = useUserStore((state) => state.user);
@@ -240,12 +248,46 @@ export default function TasksScreen() {
   // Aba 4: Proposta de Redação (Oficina Nota 1000)
   const [essayTheme, setEssayTheme] = useState('');
 
-  // Abre o modal de criação se o parâmetro openNewTask estiver na URL
+  // Abre o modal de criação se o parâmetro openNewTask estiver na URL e pré-popula com sugestões da IA
   useEffect(() => {
-    if (openNewTask === '1' && user?.role === 'TEACHER') {
+    if (
+      openNewTask === '1' &&
+      (user?.role === 'TEACHER' || user?.role === 'SCHOOL' || user?.role === 'ADMIN')
+    ) {
       setIsCreateModalOpen(true);
+      if (classId) {
+        setSelectedClassId(classId);
+      }
+      if (suggestedTitle) {
+        setTaskTitle(suggestedTitle);
+      }
+      if (suggestedSubject) {
+        setBankSubjectFilter(suggestedSubject);
+        setRandomSubject(suggestedSubject);
+      }
+      if (suggestedTopic) {
+        setRandomTopic(suggestedTopic);
+      }
+      if (suggestedQuestionIds) {
+        const ids = suggestedQuestionIds
+          .split(',')
+          .map((id) => id.trim())
+          .filter(Boolean);
+        if (ids.length > 0) {
+          setCreationModeTab('BANCO');
+          setSelectedQuestionIds(new Set(ids));
+        }
+      }
     }
-  }, [openNewTask, user?.role]);
+  }, [
+    openNewTask,
+    user?.role,
+    classId,
+    suggestedTitle,
+    suggestedSubject,
+    suggestedTopic,
+    suggestedQuestionIds,
+  ]);
 
   // Consulta à API para buscar questões do Banco do ENEM (para o modo BANCO)
   const { data: bankQuestions = [], isLoading: isLoadingBankQuestions } = useQuery<

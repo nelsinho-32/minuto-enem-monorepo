@@ -18,6 +18,7 @@
 - [Visão Geral](#-visão-geral)
 - [Funcionalidades Principais](#-funcionalidades-principais)
 - [Arquitetura do Projeto](#-arquitetura-do-projeto)
+- [Arquitetura de Agentes de IA](#-arquitetura-de-agentes-de-ia)
 - [Stack Tecnológica](#-stack-tecnológica)
 - [Estrutura do Repositório](#-estrutura-do-repositório)
 - [Tutorial Passo a Passo para a Equipe](#-tutorial-passo-a-passo-para-a-equipe)
@@ -121,6 +122,46 @@ graph TD
     PrismaORM --> Postgres
     BullMQWorkers --> RedisDB
 ```
+
+---
+
+## 🤖 Arquitetura de Agentes de IA
+
+A camada de Inteligência Artificial do **Minuto ENEM** foi construída sobre o **Vercel AI SDK** (`ai`, `@ai-sdk/google`, `@ai-sdk/openai`) com contratos estritos em **Zod** (`packages/shared/src/schemas/ai.schema.ts`), observabilidade por escola e isolamento multi-tenant.
+
+```mermaid
+flowchart LR
+    App["App / Web\n(AiTutorDrawer, HITL Redação, Diagnóstico Turma)"] --> ApiGuard["API Express\n(aiRateLimiter + Auth JWT + RoleGuard)"]
+    ApiGuard --> Agent["Agente Especializado\n(EssayGrader, SocraticTutor, PedagogicalAnalyst)"]
+    Agent --> Tools["Tools Tipadas com Zod\n(Prisma / Services com userId e schoolId do JWT)"]
+    Tools --> Agent
+    Agent --> Structured["Structured Output\n(Validação estrita Zod)"]
+    Structured --> Obs["AiExecutionLog (Prisma)\n(Latência, Tokens, Tools e Custo por Escola)"]
+    Structured --> App
+```
+
+### Agentes Implementados
+
+| Agente | Arquivo | Papel / Escopo | Estratégia |
+|---|---|---|---|
+| **Pré-Corretor de Redação ENEM (HITL)** | `apps/api/src/ai/agents/essay-grader.agent.ts` | `TEACHER`, `SCHOOL`, `ADMIN` | Pipeline em 3 etapas: OCR multimodal fiel $\rightarrow$ Avaliador C1–C5 (`generateObject`) $\rightarrow$ Sintetizador pedagógico |
+| **Tutor Socrático do Aluno** | `apps/api/src/ai/agents/tutor.agent.ts` | `STUDENT` (todos autenticados) | `generateText` + Tool Calling (`stopWhen: stepCountIs(5)`) conectado a erros reais, TRI/SISU e cronograma |
+| **Analista Pedagógico de Turma/Escola** | `apps/api/src/ai/agents/pedagogical-analyst.agent.ts` | `TEACHER`, `SCHOOL`, `ADMIN` | Diagnóstico de gargalos, alunos em risco, lista de reforço para `TaskBuilderModal` e resumo semanal |
+
+### Decisões de Engenharia
+
+1. **Human-in-the-Loop (HITL) na Correção de Redação:**
+   - A pré-correção via `POST /api/essays/:id/ai-pregrade` grava exclusivamente os campos de rascunho (`aiDraftFeedback`, `aiStatus`, `aiGradedAt`) na tabela `EssaySubmission`, **sem nunca sobrescrever** as notas oficiais (`competency1`..`competency5`, `finalScore`, `generalFeedback`) nem liberar nota ao aluno automaticamente.
+   - Na interface do professor (`apps/web/src/app/teacher/essays/[id].tsx`), os valores sugeridos pela IA carregam com o badge *"Sugestão da IA — aguardando revisão do professor"*, permitindo edição livre antes da publicação definitiva. Isso elimina o risco de notas injustas por alucinação ou falha de OCR em caligrafia manuscrita.
+
+2. **Prevenção de Vazamento Multi-Tenant nas Tools (Zero-Trust contra Prompt Injection):**
+   - Nenhuma tool exposta à LLM aceita `userId` ou `schoolId` como argumento de entrada no schema Zod (`student.tools.ts`).
+   - O `authenticatedUserId` e o `schoolId` são extraídos exclusivamente do token JWT verificado pelo `auth.middleware.ts` e injetados via *closure* na criação das tools (`createStudentTutorTools(authenticatedUserId)` e `createClassroomAnalystTools(actor)`).
+   - Nas tools de turma/escola (`classroom.tools.ts`), `assertClassroomScopeAccess` valida em tempo de execução no banco se a turma pertence ao professor ou à mesma instituição (`schoolId`) antes de retornar qualquer dado.
+
+3. **Controle de Custo de Tokens e Observabilidade por Escola:**
+   - Todas as rotas `/api/ai/*` e `/api/essays/:id/ai-pregrade` passam pelo middleware `aiRateLimiter` (padrão: 15 requisições/minuto configurável via `RATE_LIMIT_AI_MAX`).
+   - Todo agente é executado dentro do wrapper `trackAgentExecution(...)` (`apps/api/src/ai/observability.ts`), que mede `latencyMs`, captura `promptTokens`, `completionTokens`, `toolsUsed`, `model` e `schoolId` e grava no model `AiExecutionLog` (com índices por `schoolId`, `agentName` e `createdAt`). A persistência é *fail-safe*: falhas no log não derrubam a resposta ao usuário.
 
 ---
 

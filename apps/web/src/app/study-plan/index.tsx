@@ -15,6 +15,7 @@ import { api } from '@/services/api';
 import { useTheme } from '@/hooks/use-theme';
 import { useUserStore } from '@/store/useUserStore';
 import { StudyTimeReportCard } from '@/components/study/StudyTimeReportCard';
+import { AiTutorDrawer } from '@/components/AiTutorDrawer';
 
 interface StudyPlanItem {
   id: string;
@@ -64,6 +65,7 @@ export default function StudyPlanScreen() {
   const [isLoading, setIsLoading] = useState(true);
   const [isGenerating, setIsGenerating] = useState(false);
   const [togglingId, setTogglingId] = useState<string | null>(null);
+  const [isTutorOpen, setIsTutorOpen] = useState(false);
 
   // Modo Foco / Pomodoro integrado ao cronograma
   const [pomodoroMode, setPomodoroMode] = useState<'FOCUS_25' | 'FOCUS_15' | 'BREAK_5'>('FOCUS_25');
@@ -353,6 +355,46 @@ export default function StudyPlanScreen() {
           {/* METAS PERSONALIZADAS DE TEMPO & RELATÓRIO DE RENDIMENTO POR HORA */}
           <StudyTimeReportCard refreshTrigger={completedCycles} />
 
+          {/* TUTOR SOCRÁTICO IA CONECTADO AOS SERVIÇOS REAIS DO ALUNO */}
+          <TouchableOpacity
+            onPress={() => setIsTutorOpen(true)}
+            activeOpacity={0.85}
+            style={[
+              styles.progressCard,
+              {
+                backgroundColor: '#FAF5FF',
+                borderColor: '#C4B5FD',
+                flexDirection: 'row',
+                alignItems: 'center',
+                gap: 12,
+              },
+            ]}
+          >
+            <View
+              style={{
+                width: 42,
+                height: 42,
+                borderRadius: 21,
+                backgroundColor: '#EDE9FE',
+                alignItems: 'center',
+                justifyContent: 'center',
+                borderWidth: 1,
+                borderColor: '#C4B5FD',
+              }}
+            >
+              <FontAwesome5 name="graduation-cap" size={16} color="#7C3AED" />
+            </View>
+            <View style={{ flex: 1 }}>
+              <Text style={{ fontSize: 14, fontWeight: '800', color: '#4C1D95' }}>
+                Tutor Socrático ENEM (IA)
+              </Text>
+              <Text style={{ fontSize: 11.5, color: '#6D28D9', marginTop: 2 }}>
+                Pergunte "Por onde devo estudar?" — o agente consulta seus erros reais, nota TRI e meta SISU.
+              </Text>
+            </View>
+            <FontAwesome5 name="chevron-right" size={13} color="#7C3AED" />
+          </TouchableOpacity>
+
           {/* CARD DE PROGRESSO SEMANAL */}
           <View
             style={[
@@ -580,6 +622,12 @@ export default function StudyPlanScreen() {
           </View>
         </ScrollView>
       )}
+
+      <AiTutorDrawer
+        visible={isTutorOpen}
+        onClose={() => setIsTutorOpen(false)}
+        subject={targetCourse !== 'ENEM' ? targetCourse : undefined}
+      />
     </SafeAreaView>
   );
 }

@@ -4,6 +4,7 @@ import {
   SISU_INSTITUTIONS,
   SISU_COURSE_DEFINITIONS,
   SISU_MODALITIES,
+  type AdminAiUsageOverviewResponse,
 } from '@minuto-enem/shared';
 import {
   View,
@@ -55,12 +56,13 @@ export default function AdminSchoolsScreen() {
   const router = useRouter();
   const queryClient = useQueryClient();
 
-  const [adminTab, setAdminTab] = useState<'SCHOOLS' | 'TENANTS' | 'QUESTIONS' | 'SISU'>('SCHOOLS');
+  const [adminTab, setAdminTab] = useState<'SCHOOLS' | 'TENANTS' | 'AI_FINOPS' | 'QUESTIONS' | 'SISU'>('SCHOOLS');
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState<'ALL' | 'ACTIVE' | 'INACTIVE'>('ALL');
   const [modalVisible, setModalVisible] = useState(false);
   const [actionLoadingId, setActionLoadingId] = useState<string | null>(null);
   const [recalibrating, setRecalibrating] = useState(false);
+  const [updatingAiPlanSchoolId, setUpdatingAiPlanSchoolId] = useState<string | null>(null);
 
   // Form de atualização dinâmica de notas SISU
   const [sisuInst, setSisuInst] = useState('USP');
@@ -75,6 +77,36 @@ export default function AdminSchoolsScreen() {
     queryFn: () => api.get('/admin/tenants/overview'),
     enabled: adminTab === 'TENANTS',
   });
+
+  const {
+    data: aiFinopsData,
+    isLoading: isLoadingAiFinops,
+    refetch: refetchAiFinops,
+  } = useQuery<AdminAiUsageOverviewResponse>({
+    queryKey: ['admin-ai-usage-overview'],
+    queryFn: () => api.get<AdminAiUsageOverviewResponse>('/ai/usage/admin'),
+    enabled: adminTab === 'AI_FINOPS',
+  });
+
+  const handleToggleSchoolAiPlan = async (
+    schoolId: string,
+    currentTier: 'ESSENTIAL' | 'PRO'
+  ) => {
+    const nextTier = currentTier === 'PRO' ? 'ESSENTIAL' : 'PRO';
+    setUpdatingAiPlanSchoolId(schoolId);
+    try {
+      await api.patch(`/ai/usage/admin/schools/${schoolId}/quota`, {
+        aiPlanTier: nextTier,
+      });
+      await refetchAiFinops();
+    } catch (err: any) {
+      const msg = err?.message || 'Erro ao alterar plano de IA da escola.';
+      if (Platform.OS === 'web') window.alert(msg);
+      else Alert.alert('Erro', msg);
+    } finally {
+      setUpdatingAiPlanSchoolId(null);
+    }
+  };
 
   const { data: qHealthData, refetch: refetchQHealth } = useQuery<any>({
     queryKey: ['admin-questions-health'],
@@ -229,6 +261,7 @@ export default function AdminSchoolsScreen() {
           {(
             [
               { key: 'SCHOOLS', label: 'Escolas', icon: 'school' },
+              { key: 'AI_FINOPS', label: 'Custos IA (FinOps)', icon: 'coins' },
               { key: 'TENANTS', label: 'Tenants & Storage', icon: 'server' },
               { key: 'QUESTIONS', label: 'Saúde Questões', icon: 'stethoscope' },
               { key: 'SISU', label: 'Notas SISU', icon: 'university' },
@@ -314,6 +347,241 @@ export default function AdminSchoolsScreen() {
           contentContainerStyle={styles.scrollInner}
           showsVerticalScrollIndicator={false}
         >
+          {adminTab === 'AI_FINOPS' && (
+            <View style={{ gap: 14 }}>
+              <View
+                style={{
+                  backgroundColor: theme.surface,
+                  borderColor: theme.border,
+                  borderWidth: 1,
+                  borderRadius: 16,
+                  padding: 16,
+                }}
+              >
+                <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+                  <View style={{ flex: 1 }}>
+                    <Text style={{ fontSize: 16, fontWeight: '800', color: theme.text }}>
+                      FinOps & Margem B2B — Custos de IA ({aiFinopsData?.periodMonth || 'Mês Atual'})
+                    </Text>
+                    <Text style={{ fontSize: 12, color: theme.textMuted, marginTop: 2 }}>
+                      Câmbio referência: US$ 1,00 = R$ {(aiFinopsData?.usdToBrlRate ?? 5.75).toFixed(2)} • Monitoramento consolidado por escola e B2C
+                    </Text>
+                  </View>
+                  <TouchableOpacity onPress={() => refetchAiFinops()} style={{ padding: 6 }}>
+                    <FontAwesome5 name="sync-alt" size={14} color="#7C3AED" />
+                  </TouchableOpacity>
+                </View>
+
+                {isLoadingAiFinops ? (
+                  <View style={{ paddingVertical: 20, alignItems: 'center' }}>
+                    <ActivityIndicator size="small" color="#7C3AED" />
+                  </View>
+                ) : (
+                  <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginTop: 14 }}>
+                    {[
+                      {
+                        label: 'Custo Total no Mês',
+                        value: `R$ ${(aiFinopsData?.summary.totalEstimatedCostBrl ?? 0).toFixed(2)}`,
+                        sub: `US$ ${(aiFinopsData?.summary.totalEstimatedCostUsd ?? 0).toFixed(4)}`,
+                        color: '#7C3AED',
+                      },
+                      {
+                        label: 'Chamadas IA (Total)',
+                        value: (aiFinopsData?.summary.totalCallsMonth ?? 0).toLocaleString('pt-BR'),
+                        sub: `${(aiFinopsData?.summary.totalTokensMonth ?? 0).toLocaleString('pt-BR')} tokens`,
+                        color: '#0284C7',
+                      },
+                      {
+                        label: 'Escolas em Alerta (>=80%)',
+                        value: String(aiFinopsData?.summary.schoolsNearOrOverLimit ?? 0),
+                        sub: `de ${aiFinopsData?.summary.totalSchools ?? 0} escolas`,
+                        color:
+                          (aiFinopsData?.summary.schoolsNearOrOverLimit ?? 0) > 0
+                            ? '#D97706'
+                            : '#16A34A',
+                      },
+                      {
+                        label: 'Uso Individual (B2C)',
+                        value: `R$ ${(aiFinopsData?.summary.b2cEstimatedCostBrl ?? 0).toFixed(2)}`,
+                        sub: `${aiFinopsData?.summary.b2cCallsMonth ?? 0} chamadas sem escola`,
+                        color: '#EA580C',
+                      },
+                    ].map((kpi) => (
+                      <View
+                        key={kpi.label}
+                        style={{
+                          minWidth: 150,
+                          flex: 1,
+                          padding: 12,
+                          borderRadius: 12,
+                          backgroundColor: theme.surfaceMuted,
+                          borderWidth: 1,
+                          borderColor: theme.border,
+                        }}
+                      >
+                        <Text style={{ fontSize: 18, fontWeight: '900', color: kpi.color }}>
+                          {kpi.value}
+                        </Text>
+                        <Text style={{ fontSize: 11.5, fontWeight: '700', color: theme.text, marginTop: 2 }}>
+                          {kpi.label}
+                        </Text>
+                        <Text style={{ fontSize: 10.5, color: theme.textMuted, marginTop: 1 }}>
+                          {kpi.sub}
+                        </Text>
+                      </View>
+                    ))}
+                  </View>
+                )}
+              </View>
+
+              {/* Ranking de Escolas por Consumo e Custo */}
+              {(aiFinopsData?.schoolsRanking || []).map((item, idx) => {
+                const barColor = item.isExhausted
+                  ? '#DC2626'
+                  : item.hasWarning80Percent
+                  ? '#D97706'
+                  : '#10B981';
+
+                return (
+                  <View
+                    key={item.schoolId}
+                    style={{
+                      backgroundColor: theme.surface,
+                      borderColor: item.isExhausted
+                        ? '#FCA5A5'
+                        : item.hasWarning80Percent
+                        ? '#FCD34D'
+                        : theme.border,
+                      borderWidth: 1.5,
+                      borderRadius: 16,
+                      padding: 16,
+                      gap: 10,
+                    }}
+                  >
+                    <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8 }}>
+                      <View style={{ flex: 1 }}>
+                        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                          <Text style={{ fontSize: 15, fontWeight: '800', color: theme.text }}>
+                            #{idx + 1} {item.schoolName}
+                          </Text>
+                          <View
+                            style={{
+                              paddingHorizontal: 8,
+                              paddingVertical: 2,
+                              borderRadius: 999,
+                              backgroundColor: item.aiPlanTier === 'PRO' ? '#EDE9FE' : '#E0F2FE',
+                            }}
+                          >
+                            <Text
+                              style={{
+                                fontSize: 10.5,
+                                fontWeight: '800',
+                                color: item.aiPlanTier === 'PRO' ? '#6D28D9' : '#0369A1',
+                              }}
+                            >
+                              Plano {item.aiPlanTier}
+                            </Text>
+                          </View>
+                          {item.hasWarning80Percent && (
+                            <View
+                              style={{
+                                paddingHorizontal: 8,
+                                paddingVertical: 2,
+                                borderRadius: 999,
+                                backgroundColor: item.isExhausted ? '#FEE2E2' : '#FEF3C7',
+                              }}
+                            >
+                              <Text
+                                style={{
+                                  fontSize: 10,
+                                  fontWeight: '800',
+                                  color: item.isExhausted ? '#B91C1C' : '#B45309',
+                                }}
+                              >
+                                {item.isExhausted ? '100% ESGOTADO' : 'ALERTA >= 80%'}
+                              </Text>
+                            </View>
+                          )}
+                        </View>
+                        <Text style={{ fontSize: 11.5, color: theme.textMuted, marginTop: 2 }}>
+                          Código: {item.schoolCode} • {item.totalCalls} chamadas • Latência: {item.avgLatencyMs}ms • Erro: {item.errorRatePercent}%
+                        </Text>
+                      </View>
+
+                      <View style={{ alignItems: 'flex-end', gap: 6 }}>
+                        <Text style={{ fontSize: 16, fontWeight: '900', color: '#7C3AED' }}>
+                          R$ {item.estimatedCostBrl.toFixed(2)}{' '}
+                          <Text style={{ fontSize: 11, fontWeight: '600', color: theme.textMuted }}>
+                            (US$ {item.estimatedCostUsd.toFixed(4)})
+                          </Text>
+                        </Text>
+
+                        <TouchableOpacity
+                          onPress={() => handleToggleSchoolAiPlan(item.schoolId, item.aiPlanTier)}
+                          disabled={updatingAiPlanSchoolId === item.schoolId}
+                          style={{
+                            paddingHorizontal: 10,
+                            paddingVertical: 5,
+                            borderRadius: 8,
+                            backgroundColor: item.aiPlanTier === 'PRO' ? '#F1F5F9' : '#7C3AED',
+                          }}
+                        >
+                          <Text
+                            style={{
+                              fontSize: 11,
+                              fontWeight: '800',
+                              color: item.aiPlanTier === 'PRO' ? '#334155' : '#FFFFFF',
+                            }}
+                          >
+                            {updatingAiPlanSchoolId === item.schoolId
+                              ? 'Salvando...'
+                              : item.aiPlanTier === 'PRO'
+                              ? 'Mudar p/ ESSENTIAL'
+                              : 'Upgrade p/ PRO'}
+                          </Text>
+                        </TouchableOpacity>
+                      </View>
+                    </View>
+
+                    {/* Barra de Orçamento de Tokens */}
+                    <View>
+                      <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: 4 }}>
+                        <Text style={{ fontSize: 11.5, fontWeight: '700', color: theme.text }}>
+                          Tokens: {item.totalTokens.toLocaleString('pt-BR')} / {item.monthlyTokenBudget.toLocaleString('pt-BR')}
+                        </Text>
+                        <Text style={{ fontSize: 11.5, fontWeight: '800', color: barColor }}>
+                          {item.tokenBudgetPercent}%
+                        </Text>
+                      </View>
+                      <View style={{ height: 7, borderRadius: 4, backgroundColor: theme.surfaceMuted, overflow: 'hidden' }}>
+                        <View
+                          style={{
+                            height: '100%',
+                            width: `${Math.min(100, Math.max(0, item.tokenBudgetPercent))}%`,
+                            backgroundColor: barColor,
+                          }}
+                        />
+                      </View>
+                    </View>
+
+                    {/* Cotas por Agente */}
+                    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>
+                      <Text style={{ fontSize: 11.5, color: theme.textMuted }}>
+                        Redações: <Text style={{ fontWeight: '800', color: theme.text }}>{item.essayPregradeUsed}/{item.monthlyEssayPregradeLimit}</Text>
+                      </Text>
+                      <Text style={{ fontSize: 11.5, color: theme.textMuted }}>
+                        Tutor: <Text style={{ fontWeight: '800', color: theme.text }}>{item.tutorCallsUsed}/{item.monthlyTutorCallsLimit}</Text>
+                      </Text>
+                      <Text style={{ fontSize: 11.5, color: theme.textMuted }}>
+                        Analista: <Text style={{ fontWeight: '800', color: theme.text }}>{item.analystCallsUsed}/{item.monthlyAnalystCallsLimit}</Text>
+                      </Text>
+                    </View>
+                  </View>
+                );
+              })}
+            </View>
+          )}
+
           {adminTab === 'TENANTS' && (
             <View style={{ gap: 12 }}>
               <View style={{ backgroundColor: theme.surface, borderColor: theme.border, borderWidth: 1, borderRadius: 16, padding: 16 }}>

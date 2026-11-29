@@ -23,6 +23,7 @@ import {
   ENEM_COMPETENCIES,
   CompetencyLevelValues,
   type EssayAnnotation,
+  type EnemEssayAiDraft,
 } from '@minuto-enem/shared';
 
 const PIN_COLORS: Record<number, string> = {
@@ -52,6 +53,20 @@ export default function TeacherGradeEssayScreen() {
   const [newRubricTitle, setNewRubricTitle] = useState<string>('');
   const [newRubricComp, setNewRubricComp] = useState<number>(1);
   const [savingRubric, setSavingRubric] = useState<boolean>(false);
+  const [aiDraft, setAiDraft] = useState<EnemEssayAiDraft | null>(null);
+  const [isAiSuggestionActive, setIsAiSuggestionActive] = useState<boolean>(false);
+  const [showTranscription, setShowTranscription] = useState<boolean>(false);
+
+  const applyAiDraftToForm = (draft: EnemEssayAiDraft) => {
+    setAiDraft(draft);
+    setCompetency1(draft.c1);
+    setCompetency2(draft.c2);
+    setCompetency3(draft.c3);
+    setCompetency4(draft.c4);
+    setCompetency5(draft.c5);
+    setGeneralFeedback(draft.synthesizedFeedback);
+    setIsAiSuggestionActive(true);
+  };
 
   const DEFAULT_RUBRIC_SNIPPETS = [
     { id: 'def-c1', competency: 1, title: 'C1: Atenção à norma culta', content: '[C1] Revisar concordância verbal/nominal e uso de crase.' },
@@ -120,32 +135,67 @@ export default function TeacherGradeEssayScreen() {
     enabled: Boolean(id),
   });
 
-  // Preenche dados existentes se já foi corrigida previamente
+  // Preenche dados existentes se já foi corrigida previamente ou se há rascunho de IA salvo
   useEffect(() => {
     if (essay) {
-      if (essay.competency1 !== null && essay.competency1 !== undefined) {
-        setCompetency1(essay.competency1);
+      const savedDraft = essay.aiDraftFeedback as EnemEssayAiDraft | undefined;
+      if (savedDraft && typeof savedDraft.c1 === 'number') {
+        setAiDraft(savedDraft);
       }
-      if (essay.competency2 !== null && essay.competency2 !== undefined) {
-        setCompetency2(essay.competency2);
+
+      if (essay.status === 'CORRECTED') {
+        if (essay.competency1 !== null && essay.competency1 !== undefined) {
+          setCompetency1(essay.competency1);
+        }
+        if (essay.competency2 !== null && essay.competency2 !== undefined) {
+          setCompetency2(essay.competency2);
+        }
+        if (essay.competency3 !== null && essay.competency3 !== undefined) {
+          setCompetency3(essay.competency3);
+        }
+        if (essay.competency4 !== null && essay.competency4 !== undefined) {
+          setCompetency4(essay.competency4);
+        }
+        if (essay.competency5 !== null && essay.competency5 !== undefined) {
+          setCompetency5(essay.competency5);
+        }
+        if (essay.generalFeedback) {
+          setGeneralFeedback(essay.generalFeedback);
+        }
+        setIsAiSuggestionActive(false);
+      } else if (savedDraft && typeof savedDraft.c1 === 'number') {
+        applyAiDraftToForm(savedDraft);
       }
-      if (essay.competency3 !== null && essay.competency3 !== undefined) {
-        setCompetency3(essay.competency3);
-      }
-      if (essay.competency4 !== null && essay.competency4 !== undefined) {
-        setCompetency4(essay.competency4);
-      }
-      if (essay.competency5 !== null && essay.competency5 !== undefined) {
-        setCompetency5(essay.competency5);
-      }
-      if (essay.generalFeedback) {
-        setGeneralFeedback(essay.generalFeedback);
-      }
+
       if (Array.isArray(essay.annotations)) {
         setAnnotations(essay.annotations);
       }
     }
   }, [essay]);
+
+  // Mutação para acionar a pré-correção com IA (Human-in-the-Loop)
+  const aiPregradeMutation = useMutation({
+    mutationFn: async () => {
+      if (!id) throw new Error('Identificador da redação inválido.');
+      const res = await api.post<{ essay: any; aiDraft: EnemEssayAiDraft }>(
+        `/essays/${id}/ai-pregrade`,
+        {}
+      );
+      return res;
+    },
+    onSuccess: (data) => {
+      if (data?.aiDraft) {
+        applyAiDraftToForm(data.aiDraft);
+      }
+      queryClient.invalidateQueries({ queryKey: ['essay-detail', id] });
+    },
+    onError: (err: any) => {
+      Alert.alert(
+        'Erro na Pré-correção com IA',
+        err?.message || 'Não foi possível gerar a sugestão da IA no momento.'
+      );
+    },
+  });
 
   // Cálculo automático da nota final somando as 5 competências (0 a 1000)
   const finalScore =
@@ -246,7 +296,7 @@ export default function TeacherGradeEssayScreen() {
   };
 
   return (
-    <RoleGuard allowedRoles={['TEACHER', 'SCHOOL']}>
+    <RoleGuard allowedRoles={['TEACHER', 'SCHOOL', 'ADMIN']}>
       <SafeAreaView style={styles.safeArea} edges={['top', 'left', 'right']}>
         {/* Header Superior */}
         <View style={styles.header}>
@@ -267,6 +317,14 @@ export default function TeacherGradeEssayScreen() {
               {essay?.status === 'CORRECTED' && (
                 <View style={styles.correctedBadge}>
                   <Text style={styles.correctedBadgeText}>Já Corrigida</Text>
+                </View>
+              )}
+              {isAiSuggestionActive && (
+                <View style={styles.aiHeaderBadge}>
+                  <FontAwesome5 name="robot" size={10} color="#6D28D9" style={{ marginRight: 4 }} />
+                  <Text style={styles.aiHeaderBadgeText}>
+                    Sugestão da IA — aguardando revisão do professor
+                  </Text>
                 </View>
               )}
             </View>
@@ -580,6 +638,120 @@ export default function TeacherGradeEssayScreen() {
                 contentContainerStyle={styles.gradingFormContent}
                 showsVerticalScrollIndicator={false}
               >
+                {/* Assistente de Pré-Correção com IA (Human-in-the-Loop) */}
+                <View style={styles.aiPregradeCard}>
+                  <View style={styles.aiPregradeTopRow}>
+                    <View style={{ flex: 1 }}>
+                      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                        <FontAwesome5 name="magic" size={13} color="#7C3AED" />
+                        <Text style={styles.aiPregradeTitle}>
+                          Copiloto de Pré-Correção ENEM (IA)
+                        </Text>
+                      </View>
+                      <Text style={styles.aiPregradeSubtitle}>
+                        Extrai a caligrafia (OCR), sugere notas de C1 a C5 e rascunha a devolutiva para sua revisão final.
+                      </Text>
+                    </View>
+
+                    <TouchableOpacity
+                      style={[
+                        styles.aiPregradeBtn,
+                        aiPregradeMutation.isPending && { opacity: 0.7 },
+                      ]}
+                      onPress={() => aiPregradeMutation.mutate()}
+                      disabled={aiPregradeMutation.isPending}
+                      activeOpacity={0.85}
+                    >
+                      {aiPregradeMutation.isPending ? (
+                        <>
+                          <ActivityIndicator size="small" color="#FFFFFF" />
+                          <Text style={styles.aiPregradeBtnText}>Analisando...</Text>
+                        </>
+                      ) : (
+                        <>
+                          <FontAwesome5 name="robot" size={13} color="#FFFFFF" />
+                          <Text style={styles.aiPregradeBtnText}>
+                            Pré-corrigir com IA
+                          </Text>
+                        </>
+                      )}
+                    </TouchableOpacity>
+                  </View>
+
+                  {isAiSuggestionActive && (
+                    <View style={styles.aiSuggestionBanner}>
+                      <View style={styles.aiSuggestionBadgeRow}>
+                        <View style={styles.aiSuggestionPill}>
+                          <FontAwesome5 name="exclamation-circle" size={11} color="#7C3AED" />
+                          <Text style={styles.aiSuggestionPillText}>
+                            Sugestão da IA — aguardando revisão do professor
+                          </Text>
+                        </View>
+                      </View>
+                      <Text style={styles.aiSuggestionHint}>
+                        As notas C1–C5 e os comentários abaixo foram preenchidos como rascunho. Você pode editar livremente qualquer valor antes de salvar a correção oficial.
+                      </Text>
+
+                      {aiDraft && (
+                        <View style={styles.aiInsightsBox}>
+                          {aiDraft.pontosFortes?.length > 0 && (
+                            <View style={{ marginBottom: 6 }}>
+                              <Text style={styles.aiInsightSectionLabel}>
+                                ✓ Pontos Fortes Identificados:
+                              </Text>
+                              {aiDraft.pontosFortes.map((pf, idx) => (
+                                <Text key={`pf-${idx}`} style={styles.aiInsightItemText}>
+                                  • {pf}
+                                </Text>
+                              ))}
+                            </View>
+                          )}
+
+                          {aiDraft.pontosAMelhorar?.length > 0 && (
+                            <View>
+                              <Text style={[styles.aiInsightSectionLabel, { color: '#B45309' }]}>
+                                ⚠ Pontos a Melhorar:
+                              </Text>
+                              {aiDraft.pontosAMelhorar.map((pm, idx) => (
+                                <Text key={`pm-${idx}`} style={styles.aiInsightItemText}>
+                                  • {pm}
+                                </Text>
+                              ))}
+                            </View>
+                          )}
+
+                          {Boolean(aiDraft.transcribedText) && (
+                            <View style={{ marginTop: 8 }}>
+                              <TouchableOpacity
+                                onPress={() => setShowTranscription((prev) => !prev)}
+                                style={styles.aiTranscriptToggleBtn}
+                              >
+                                <FontAwesome5
+                                  name={showTranscription ? 'chevron-up' : 'file-alt'}
+                                  size={11}
+                                  color="#6D28D9"
+                                />
+                                <Text style={styles.aiTranscriptToggleText}>
+                                  {showTranscription
+                                    ? 'Ocultar transcrição OCR da folha'
+                                    : 'Ver transcrição OCR extraída pela IA'}
+                                </Text>
+                              </TouchableOpacity>
+                              {showTranscription && (
+                                <View style={styles.aiTranscriptBox}>
+                                  <Text style={styles.aiTranscriptText}>
+                                    {aiDraft.transcribedText}
+                                  </Text>
+                                </View>
+                              )}
+                            </View>
+                          )}
+                        </View>
+                      )}
+                    </View>
+                  )}
+                </View>
+
                 {/* Banner de Somatório Total (0 a 1000) */}
                 <View style={styles.scoreBanner}>
                   <View style={styles.scoreBannerTop}>
@@ -664,6 +836,21 @@ export default function TeacherGradeEssayScreen() {
                             );
                           })}
                         </View>
+
+                        {aiDraft?.feedbackPorCompetencia && (
+                          <View style={styles.aiCompRationaleBox}>
+                            <Text style={styles.aiCompRationaleText}>
+                              <Text style={{ fontWeight: '800', color: '#6D28D9' }}>
+                                Parecer IA ({comp.name}):{' '}
+                              </Text>
+                              {
+                                aiDraft.feedbackPorCompetencia[
+                                  `c${comp.index}` as keyof typeof aiDraft.feedbackPorCompetencia
+                                ]
+                              }
+                            </Text>
+                          </View>
+                        )}
                       </View>
                     );
                   })}
@@ -824,6 +1011,150 @@ const baseStyles = StyleSheet.create({
     color: '#34D399',
     fontSize: 10,
     fontWeight: '700',
+  },
+  aiHeaderBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#EDE9FE',
+    borderWidth: 1,
+    borderColor: '#C4B5FD',
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+    borderRadius: 6,
+  },
+  aiHeaderBadgeText: {
+    color: '#6D28D9',
+    fontSize: 10,
+    fontWeight: '800',
+  },
+  aiPregradeCard: {
+    backgroundColor: '#FFFFFF',
+    borderRadius: 16,
+    padding: 16,
+    borderWidth: 1.5,
+    borderColor: '#C4B5FD',
+    marginBottom: 16,
+  },
+  aiPregradeTopRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 12,
+    flexWrap: 'wrap',
+  },
+  aiPregradeTitle: {
+    fontSize: 14,
+    fontWeight: '800',
+    color: '#4C1D95',
+  },
+  aiPregradeSubtitle: {
+    fontSize: 11.5,
+    color: '#64748B',
+    marginTop: 3,
+    lineHeight: 16,
+  },
+  aiPregradeBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 7,
+    backgroundColor: '#7C3AED',
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+    borderRadius: 10,
+  },
+  aiPregradeBtnText: {
+    color: '#FFFFFF',
+    fontSize: 12.5,
+    fontWeight: '800',
+  },
+  aiSuggestionBanner: {
+    marginTop: 12,
+    paddingTop: 12,
+    borderTopWidth: 1,
+    borderTopColor: '#EDE9FE',
+  },
+  aiSuggestionBadgeRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 6,
+  },
+  aiSuggestionPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    backgroundColor: '#F3E8FF',
+    borderWidth: 1,
+    borderColor: '#C4B5FD',
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 999,
+  },
+  aiSuggestionPillText: {
+    fontSize: 11,
+    fontWeight: '800',
+    color: '#6D28D9',
+  },
+  aiSuggestionHint: {
+    fontSize: 11.5,
+    color: '#475569',
+    lineHeight: 16,
+  },
+  aiInsightsBox: {
+    marginTop: 10,
+    backgroundColor: '#FAF5FF',
+    borderRadius: 10,
+    padding: 10,
+    borderWidth: 1,
+    borderColor: '#E9D5FF',
+  },
+  aiInsightSectionLabel: {
+    fontSize: 11,
+    fontWeight: '800',
+    color: '#15803D',
+    marginBottom: 2,
+  },
+  aiInsightItemText: {
+    fontSize: 11.5,
+    color: '#334155',
+    lineHeight: 16,
+  },
+  aiTranscriptToggleBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    paddingVertical: 4,
+  },
+  aiTranscriptToggleText: {
+    fontSize: 11.5,
+    fontWeight: '800',
+    color: '#6D28D9',
+  },
+  aiTranscriptBox: {
+    marginTop: 6,
+    padding: 10,
+    borderRadius: 8,
+    backgroundColor: '#FFFFFF',
+    borderWidth: 1,
+    borderColor: '#DDD6FE',
+  },
+  aiTranscriptText: {
+    fontSize: 11.5,
+    color: '#334155',
+    lineHeight: 17,
+    fontStyle: 'italic',
+  },
+  aiCompRationaleBox: {
+    marginTop: 10,
+    padding: 8,
+    borderRadius: 8,
+    backgroundColor: '#F5F3FF',
+    borderWidth: 1,
+    borderColor: '#DDD6FE',
+  },
+  aiCompRationaleText: {
+    fontSize: 11.5,
+    color: '#334155',
+    lineHeight: 16,
   },
   headerTitle: {
     fontSize: 16,

@@ -177,6 +177,29 @@ export class EssayController {
     }
   }
 
+  /**
+   * POST /essays/:id/ai-pregrade
+   * Aciona o pipeline de pré-correção com IA (Human-in-the-Loop) para auxiliar o professor.
+   */
+  async pregradeWithAi(req: Request, res: Response): Promise<Response> {
+    try {
+      const actorId = extractUserIdFromRequest(req);
+      if (!actorId) {
+        throw new AppError(
+          "Não autenticado. Identifique-se como professor ou coordenação para pré-corrigir.",
+          401
+        );
+      }
+
+      const id = String(req.params.id);
+      const result = await essayService.pregradeEssayWithAi(id, actorId);
+
+      return res.status(200).json(result);
+    } catch (error) {
+      return this.handleError(error, res);
+    }
+  }
+
   async listRubrics(req: Request, res: Response): Promise<Response> {
     try {
       const items = await essayService.listRubricPresets(req.user!.id);

@@ -1,5 +1,14 @@
 import { describe, it, expect } from "vitest";
-import { GradeEssayInputSchema } from "@minuto-enem/shared";
+import {
+  GradeEssayInputSchema,
+  EnemEssayPreGradingSchema,
+  StudentTutorRequestSchema,
+  ClassroomAnalystRequestSchema,
+} from "@minuto-enem/shared";
+import { getAiModel, getAiProviderName } from "../ai/provider";
+import { trackAgentExecution } from "../ai/observability";
+import { runEssayGraderAgent } from "../ai/agents/essay-grader.agent";
+import { runStudentTutorAgent } from "../ai/agents/tutor.agent";
 import { triService } from "../services/tri.service";
 import { spacedRepetitionService } from "../services/spaced-repetition.service";
 import {
@@ -209,6 +218,134 @@ describe("Minuto ENEM — Regras Críticas de Negócio e Infraestrutura", () => 
       expect(Buffer.isBuffer(pdfBuffer)).toBe(true);
       expect(pdfBuffer.length).toBeGreaterThan(1000);
       expect(pdfBuffer.subarray(0, 5).toString("ascii")).toBe("%PDF-");
+    });
+  });
+
+  describe("Camada de IA — Schemas Zod, Provider e Observabilidade", () => {
+    it("valida notas múltiplas de 40 e soma consistente na pré-correção de redação", () => {
+      const valid = EnemEssayPreGradingSchema.safeParse({
+        c1: 160,
+        c2: 200,
+        c3: 160,
+        c4: 160,
+        c5: 200,
+        notaTotal: 880,
+        feedbackPorCompetencia: {
+          c1: "Excelente domínio da norma padrão.",
+          c2: "Repertório sociocultural produtivo e legitimado.",
+          c3: "Projeto de texto bem articulado.",
+          c4: "Bom uso de conectivos inter e intraparágrafos.",
+          c5: "Proposta completa com os 5 elementos exigidos.",
+        },
+        pontosFortes: ["Repertório legitimado", "Proposta de intervenção completa"],
+        pontosAMelhorar: ["Evitar repetição de conectivos no D2"],
+      });
+      expect(valid.success).toBe(true);
+
+      const invalidMultiple = EnemEssayPreGradingSchema.safeParse({
+        c1: 150, // inválido: não é múltiplo de 40
+        c2: 200,
+        c3: 160,
+        c4: 160,
+        c5: 200,
+        notaTotal: 870,
+        feedbackPorCompetencia: {
+          c1: "Feedback C1",
+          c2: "Feedback C2",
+          c3: "Feedback C3",
+          c4: "Feedback C4",
+          c5: "Feedback C5",
+        },
+        pontosFortes: ["Bom"],
+        pontosAMelhorar: ["Revisar"],
+      });
+      expect(invalidMultiple.success).toBe(false);
+    });
+
+    it("valida contratos do Agente Tutor e do Agente Analista de Turma", () => {
+      const tutorReq = StudentTutorRequestSchema.safeParse({
+        message: "Como calcular a variação de entalpia pela Lei de Hess?",
+        subject: "Química",
+        topic: "Termoquímica",
+      });
+      expect(tutorReq.success).toBe(true);
+
+      const analystReq = ClassroomAnalystRequestSchema.safeParse({
+        classroomId: "classroom-123",
+      });
+      expect(analystReq.success).toBe(true);
+      if (analystReq.success) {
+        expect(analystReq.data.periodDays).toBe(30);
+      }
+    });
+
+    it("resolve provider de IA e executa trackAgentExecution de forma resiliente", async () => {
+      expect(["google", "openai"]).toContain(getAiProviderName());
+      const resolved = getAiModel();
+      expect(resolved.modelName.length).toBeGreaterThan(0);
+
+      const output = await trackAgentExecution(
+        {
+          userId: "test-user-ai",
+          schoolId: "test-school-ai",
+          role: "STUDENT",
+          agentName: "StudentTutorAgent",
+          toolsUsed: ["searchQuestions"],
+        },
+        async () => ({
+          result: { answer: "A Lei de Hess soma as entalpias das etapas." },
+          usage: { promptTokens: 120, completionTokens: 85 },
+          toolsUsed: ["getTopicSummary"],
+        })
+      );
+
+      expect(output.answer).toContain("Lei de Hess");
+    });
+
+    it("executa pipeline runEssayGraderAgent em 3 etapas com saída validada pelo Zod", async () => {
+      const draft = await runEssayGraderAgent({
+        essayId: "essay-test-001",
+        imageUrl: "/uploads/essays/mock.jpg",
+        themeTitle: "Desafios para a valorização de comunidades tradicionais no Brasil",
+        themeTopic: "Direitos Humanos e Meio Ambiente",
+        studentName: "Gabriel Costa",
+        actor: {
+          userId: "teacher-test-01",
+          schoolId: "school-test-01",
+          role: "TEACHER",
+        },
+      });
+
+      expect(draft.c1 % 40).toBe(0);
+      expect(draft.c2 % 40).toBe(0);
+      expect(draft.c3 % 40).toBe(0);
+      expect(draft.c4 % 40).toBe(0);
+      expect(draft.c5 % 40).toBe(0);
+      expect(draft.notaTotal).toBe(draft.c1 + draft.c2 + draft.c3 + draft.c4 + draft.c5);
+      expect(draft.pontosFortes.length).toBeGreaterThan(0);
+      expect(draft.pontosAMelhorar.length).toBeGreaterThan(0);
+      expect(draft.synthesizedFeedback.length).toBeGreaterThan(20);
+    });
+
+    it("executa Agente Tutor Socrático com Tool Calling automático e isolamento por userId", async () => {
+      const tutorRes = await runStudentTutorAgent({
+        authenticatedUserId: "student-test-001",
+        schoolId: "school-test-01",
+        role: "STUDENT",
+        request: {
+          message: "Por onde devo estudar esta semana no meu cronograma para subir minha nota TRI no SISU?",
+          stillSolving: false,
+          history: [],
+        },
+      });
+
+      expect(tutorRes.answer.length).toBeGreaterThan(20);
+      expect(tutorRes.toolsUsed).toContain("getStudentWeakTopics");
+      expect(tutorRes.toolsUsed).toContain("getStudentTriAndSisuGoal");
+      expect(tutorRes.toolsUsed).toContain("suggestStudyPlanAdjustment");
+      expect(tutorRes.toolLabels.length).toBeGreaterThanOrEqual(3);
+      expect(tutorRes.stepByStep.length).toBeGreaterThan(0);
+      expect(tutorRes.followUpQuestions.length).toBeGreaterThan(0);
     });
   });
 });

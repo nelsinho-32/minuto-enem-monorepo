@@ -27,20 +27,30 @@ enum AnnouncementAudience {
   CLASSROOM
 }
 
+enum AiPlanTier {
+  ESSENTIAL
+  PRO
+}
+
 model School {
-  id            String         @id @default(uuid())
-  name          String
-  cnpj          String?        @unique
-  code          String         @unique
-  slug          String         @unique
-  isActive      Boolean        @default(true)
-  settings      Json?          @default("{}")
-  users              User[]
-  classrooms         Classroom[]
-  announcements      Announcement[]
-  institutionalExams InstitutionalExam[]
-  createdAt          DateTime            @default(now())
-  updatedAt     DateTime       @default(now()) @updatedAt
+  id                        String              @id @default(uuid())
+  name                      String
+  cnpj                      String?             @unique
+  code                      String              @unique
+  slug                      String              @unique
+  isActive                  Boolean             @default(true)
+  settings                  Json?               @default("{}")
+  aiPlanTier                AiPlanTier          @default(ESSENTIAL)
+  monthlyEssayPregradeLimit Int                 @default(300)
+  monthlyTutorCallsLimit    Int                 @default(1500)
+  monthlyAnalystCallsLimit  Int                 @default(100)
+  monthlyTokenBudget        Int                 @default(2000000)
+  users                     User[]
+  classrooms                Classroom[]
+  announcements             Announcement[]
+  institutionalExams        InstitutionalExam[]
+  createdAt                 DateTime            @default(now())
+  updatedAt                 DateTime            @default(now()) @updatedAt
 
   @@index([code])
   @@index([slug])
@@ -236,6 +246,9 @@ model EssaySubmission {
   finalScore      Int?      // 0 a 1000 (soma de c1 a c5 gerada automaticamente)
   generalFeedback String?   @db.Text
   annotations     Json?     @default("[]") // Marcações visuais sobre a foto da redação
+  aiStatus        String?   @default("IDLE") // "IDLE" | "PROCESSING" | "COMPLETED" | "ERROR"
+  aiDraftFeedback Json?     // Sugestão estruturada da IA (HITL) sem sobrescrever a nota oficial do professor
+  aiGradedAt      DateTime?
   correctedById   String?
   correctedBy     User?     @relation("EssayCorrector", fields: [correctedById], references: [id], onDelete: SetNull)
   correctedAt     DateTime?
@@ -807,4 +820,34 @@ model FocusSession {
 
   @@index([userId])
   @@index([userId, createdAt])
+}
+
+// ==========================================
+// OBSERVABILIDADE E AUDITORIA DE CUSTO DE IA
+// ==========================================
+
+enum AiExecutionStatus {
+  SUCCESS
+  ERROR
+}
+
+model AiExecutionLog {
+  id               String            @id @default(uuid())
+  userId           String
+  schoolId         String?
+  role             String            @default("STUDENT")
+  agentName        String
+  model            String
+  promptTokens     Int               @default(0)
+  completionTokens Int               @default(0)
+  latencyMs        Int               @default(0)
+  toolsUsed        String[]          @default([])
+  status           AiExecutionStatus @default(SUCCESS)
+  errorMessage     String?           @db.Text
+  createdAt        DateTime          @default(now())
+
+  @@index([schoolId])
+  @@index([agentName])
+  @@index([createdAt])
+  @@index([userId])
 }

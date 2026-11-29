@@ -699,5 +699,37 @@ describe("Integração E2E com PostgreSQL — Rotas Críticas do Minuto ENEM", (
     expect(acadCalRes.body.totalEvents).toBeGreaterThanOrEqual(1);
     expect(acadCalRes.headers || auditRes.headers["x-page"]).toBeTruthy();
     expect(auditRes.headers["x-page"]).toBe("1");
+
+    // 10. Agentes de IA: Tutor Socrático (STUDENT), Intervenção de Turma (TEACHER/SCHOOL) e Resumo Semanal (SCHOOL)
+    const tutorE2eRes = await request(app)
+      .post("/api/ai/tutor")
+      .set("Authorization", `Bearer ${studentToken}`)
+      .send({
+        message: "Por onde devo estudar esta semana para melhorar minha nota TRI?",
+        stillSolving: false,
+      });
+    expect(tutorE2eRes.status).toBe(200);
+    expect(Array.isArray(tutorE2eRes.body.toolsUsed)).toBe(true);
+    expect(tutorE2eRes.body.toolsUsed.length).toBeGreaterThan(0);
+
+    // Aluno não pode acionar intervenção pedagógica de turma (403)
+    const forbiddenIntervention = await request(app)
+      .post(`/api/ai/classrooms/${secondRoom.id}/intervention`)
+      .set("Authorization", `Bearer ${studentToken}`);
+    expect(forbiddenIntervention.status).toBe(403);
+
+    const interventionRes = await request(app)
+      .post(`/api/ai/classrooms/${secondRoom.id}/intervention`)
+      .set("Authorization", `Bearer ${schoolToken}`);
+    expect(interventionRes.status).toBe(200);
+    expect(interventionRes.body.classroomId).toBe(secondRoom.id);
+    expect(Array.isArray(interventionRes.body.topBottlenecks)).toBe(true);
+    expect(interventionRes.body.suggestedTaskDraft).toBeTruthy();
+
+    const digestRes = await request(app)
+      .post("/api/ai/school/weekly-digest")
+      .set("Authorization", `Bearer ${schoolToken}`);
+    expect(digestRes.status).toBe(200);
+    expect(digestRes.body.announcementDraft.title.length).toBeGreaterThan(3);
   });
 });

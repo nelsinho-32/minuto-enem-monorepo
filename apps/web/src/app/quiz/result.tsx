@@ -16,6 +16,7 @@ import { useUserStore } from "@/store/useUserStore";
 import { QuizHeader } from "@/components/QuizHeader";
 import { OptionButton } from "@/components/OptionButton";
 import { QuestionContentRenderer } from "@/components/QuestionContentRenderer";
+import { AiTutorDrawer } from "@/components/AiTutorDrawer";
 import { useQuestionsQuery } from "@/hooks/useQuestionsQuery";
 
 const OPTION_LETTERS = ["A", "B", "C", "D", "E"];
@@ -37,6 +38,12 @@ export default function ResultScreen() {
   const [expandedQuestionId, setExpandedQuestionId] = useState<string | null>(
     null
   );
+  const [tutorDrawerState, setTutorDrawerState] = useState<{
+    visible: boolean;
+    questionId?: string;
+    questionLabel?: string;
+    initialPrompt?: string;
+  }>({ visible: false });
 
   const totalQuestions = lastQuizSession?.totalQuestions || 10;
   const correctCount = lastQuizSession?.correctAnswers || 0;
@@ -320,6 +327,47 @@ export default function ResultScreen() {
                           </Text>
                         </View>
                       ) : null}
+
+                      {/* Botão para abrir o Tutor Socrático nesta questão (passando questionId) */}
+                      <TouchableOpacity
+                        style={{
+                          marginTop: 12,
+                          flexDirection: "row",
+                          alignItems: "center",
+                          justifyContent: "center",
+                          gap: 8,
+                          backgroundColor: "#F3E8FF",
+                          borderWidth: 1,
+                          borderColor: "#C4B5FD",
+                          paddingVertical: 10,
+                          paddingHorizontal: 14,
+                          borderRadius: 12,
+                        }}
+                        activeOpacity={0.8}
+                        onPress={() =>
+                          setTutorDrawerState({
+                            visible: true,
+                            questionId: item.questionId,
+                            questionLabel: `Questão ${idx + 1}`,
+                            initialPrompt: item.isCorrect
+                              ? "Acertei essa questão! Quais conceitos-chave ela cobra no ENEM?"
+                              : "Por que errei essa questão? Me guie pelo raciocínio socrático.",
+                          })
+                        }
+                      >
+                        <FontAwesome5 name="graduation-cap" size={13} color="#7C3AED" />
+                        <Text
+                          style={{
+                            fontSize: 12.5,
+                            fontWeight: "800",
+                            color: "#6D28D9",
+                          }}
+                        >
+                          {item.isCorrect
+                            ? "Aprofundar Conceito com Tutor Socrático (IA)"
+                            : "Por que errei? Analisar com Tutor Socrático (IA)"}
+                        </Text>
+                      </TouchableOpacity>
                     </View>
                   )}
                 </View>
@@ -328,6 +376,14 @@ export default function ResultScreen() {
           </View>
         )}
       </ScrollView>
+
+      <AiTutorDrawer
+        visible={tutorDrawerState.visible}
+        onClose={() => setTutorDrawerState({ visible: false })}
+        questionId={tutorDrawerState.questionId}
+        questionLabel={tutorDrawerState.questionLabel}
+        initialPrompt={tutorDrawerState.initialPrompt}
+      />
 
       {/* FOOTER COM BOTÕES DE AÇÃO */}
       <View style={styles.footer}>

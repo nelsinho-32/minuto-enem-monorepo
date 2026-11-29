@@ -2,7 +2,7 @@ import { Router } from "express";
 import { Role } from "@prisma/client";
 import { essayController } from "../controllers/essay.controller";
 import { auth, requireRole } from "../middlewares/auth.middleware";
-import { uploadRateLimiter } from "../middlewares/rate-limit.middleware";
+import { aiRateLimiter, uploadRateLimiter } from "../middlewares/rate-limit.middleware";
 import { uploadEssayImageMiddleware } from "../middlewares/upload.middleware";
 
 const essayRoutes = Router();
@@ -48,6 +48,14 @@ essayRoutes.post("/upload", uploadRateLimiter, uploadEssayImageMiddleware, (req,
 
 // Detalhes da redação
 essayRoutes.get("/:id", (req, res) => essayController.getById(req, res));
+
+// Pré-correção automatizada com IA (Human-in-the-Loop para Professor e Coordenação/Escola)
+essayRoutes.post(
+  "/:id/ai-pregrade",
+  requireRole([Role.TEACHER, Role.SCHOOL, Role.ADMIN]),
+  aiRateLimiter,
+  (req, res) => essayController.pregradeWithAi(req, res)
+);
 
 // Avaliação/Correção pelo professor (Notas C1 a C5 + Comentários gerais)
 essayRoutes.patch("/:id/grade", (req, res) =>
