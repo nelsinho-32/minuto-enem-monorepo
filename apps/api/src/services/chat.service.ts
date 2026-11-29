@@ -258,10 +258,17 @@ export class ChatService {
 
   /**
    * Verifica se o usuário tem permissão para acessar a sala.
+   * Suporta o alias "global" / "FORUM" resolvendo automaticamente a sala global do Fórum.
    */
   async assertRoomAccess(roomId: string, userId: string) {
+    let targetRoomId = roomId;
+    if (roomId === "global" || roomId === "FORUM") {
+      const globalRoom = await this.ensureGlobalRoom();
+      targetRoomId = globalRoom.id;
+    }
+
     const room = await prisma.chatRoom.findUnique({
-      where: { id: roomId },
+      where: { id: targetRoomId },
       include: {
         participants: { select: { id: true } },
         classroom: {
@@ -313,12 +320,12 @@ export class ChatService {
    * Lista as mensagens de uma sala em ordem cronológica.
    */
   async getRoomMessages(roomId: string, userId: string, limit = 60) {
-    await this.assertRoomAccess(roomId, userId);
+    const room = await this.assertRoomAccess(roomId, userId);
 
     const safeLimit = Math.min(Math.max(Number(limit) || 60, 1), 150);
 
     const messages = await prisma.chatMessage.findMany({
-      where: { roomId },
+      where: { roomId: room.id },
       orderBy: { createdAt: "desc" },
       take: safeLimit,
       include: {
@@ -364,6 +371,7 @@ export class ChatService {
     }
 
     const room = await this.assertRoomAccess(roomId, senderId);
+    const resolvedRoomId = room.id;
 
     const normalizedCategory = VALID_CHAT_CATEGORIES.includes(
       (category || "").toUpperCase() as ChatCategoryType
@@ -373,7 +381,7 @@ export class ChatService {
 
     const created = await prisma.chatMessage.create({
       data: {
-        roomId,
+        roomId: resolvedRoomId,
         senderId,
         content: cleanContent,
         category: normalizedCategory,
@@ -387,7 +395,7 @@ export class ChatService {
     });
 
     await prisma.chatRoom.update({
-      where: { id: roomId },
+      where: { id: resolvedRoomId },
       data: { updatedAt: new Date() },
     });
 

@@ -9,12 +9,13 @@ import {
   FlatList,
   ScrollView,
   KeyboardAvoidingView,
+  Keyboard,
   Platform,
   ActivityIndicator,
   Modal,
   useWindowDimensions,
 } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import { FontAwesome5 } from '@expo/vector-icons';
 import { io, Socket } from 'socket.io-client';
@@ -30,6 +31,7 @@ import {
 } from '@/store/useChatStore';
 
 const FORUM_OPT_IN_KEY = '@minuto_enem:forum_opt_in_v1';
+const ADDED_COLLEAGUES_KEY = '@minuto_enem:added_colleagues_v1';
 
 const CATEGORIES: Array<{
   key: ChatCategory;
@@ -44,7 +46,19 @@ const CATEGORIES: Array<{
   { key: 'QUESTAO', label: 'Questão', color: '#0284C7', bg: '#E0F2FE', icon: 'book-open' },
 ];
 
-type RoleFilter = 'ALL' | 'TEACHER' | 'SCHOOL' | 'STUDENT';
+type RoleFilter = 'ALL' | 'STUDENT' | 'TEACHER' | 'SCHOOL' | 'CLASSROOM';
+
+const ROLE_FILTER_TABS: Array<{
+  key: RoleFilter;
+  label: string;
+  icon: string;
+}> = [
+  { key: 'ALL', label: 'Todos', icon: 'layer-group' },
+  { key: 'STUDENT', label: 'Colegas', icon: 'user-graduate' },
+  { key: 'TEACHER', label: 'Professores', icon: 'chalkboard-teacher' },
+  { key: 'SCHOOL', label: 'Coordenação', icon: 'user-shield' },
+  { key: 'CLASSROOM', label: 'Turmas', icon: 'graduation-cap' },
+];
 
 function getRoleBadge(role?: string) {
   switch (role) {
@@ -79,6 +93,30 @@ export default function UserChatsAndForumScreen() {
   }>();
   const { width } = useWindowDimensions();
   const isWide = width >= 820;
+  const insets = useSafeAreaInsets();
+  const [isKeyboardVisible, setIsKeyboardVisible] = useState(false);
+
+  useEffect(() => {
+    const showSub = Keyboard.addListener(
+      Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow',
+      () => {
+        setIsKeyboardVisible(true);
+        setTimeout(() => {
+          flatListRef.current?.scrollToEnd({ animated: true });
+        }, 120);
+      }
+    );
+    const hideSub = Keyboard.addListener(
+      Platform.OS === 'ios' ? 'keyboardWillHide' : 'keyboardDidHide',
+      () => {
+        setIsKeyboardVisible(false);
+      }
+    );
+    return () => {
+      showSub.remove();
+      hideSub.remove();
+    };
+  }, []);
 
   const user = useUserStore((s) => s.user);
   const token = useUserStore((s) => s.token);
@@ -122,28 +160,50 @@ export default function UserChatsAndForumScreen() {
   const [roleFilter, setRoleFilter] = useState<RoleFilter>('ALL');
   const [directoryUsers, setDirectoryUsers] = useState<ChatUserOption[]>([]);
   const [isSearchingUsers, setIsSearchingUsers] = useState(false);
+  const [addedColleagueIds, setAddedColleagueIds] = useState<string[]>([]);
 
   const socketRef = useRef<Socket | null>(null);
   const flatListRef = useRef<FlatList<ChatMessageItem>>(null);
   const typingTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  // Carrega decisão local do usuário sobre participar do Fórum
+  // Carrega decisão local do usuário sobre participar do Fórum e lista de colegas adicionados
   useEffect(() => {
     AsyncStorage.getItem(FORUM_OPT_IN_KEY)
       .then((val) => {
         if (val === 'true') setHasJoinedForum(true);
       })
       .catch(() => {});
+
+    AsyncStorage.getItem(ADDED_COLLEAGUES_KEY)
+      .then((raw) => {
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) setAddedColleagueIds(parsed);
+        }
+      })
+      .catch(() => {});
   }, []);
+
+  const handleToggleAddColleague = async (targetUserId: string) => {
+    setAddedColleagueIds((prev) => {
+      const exists = prev.includes(targetUserId);
+      const next = exists
+        ? prev.filter((id) => id !== targetUserId)
+        : [...prev, targetUserId];
+      AsyncStorage.setItem(ADDED_COLLEAGUES_KEY, JSON.stringify(next)).catch(
+        () => {}
+      );
+      return next;
+    });
+  };
 
   const handleJoinForum = async () => {
     setHasJoinedForum(true);
     try {
       await AsyncStorage.setItem(FORUM_OPT_IN_KEY, 'true');
     } catch {}
-    if (globalRoom?.id) {
-      setActiveRoomId(globalRoom.id);
-    }
+    await fetchRooms();
+    setActiveRoomId(globalRoom?.id || 'global');
   };
 
   const handleLeaveForum = async () => {
@@ -270,6 +330,7 @@ export default function UserChatsAndForumScreen() {
 
   const filteredDirectoryUsers = useMemo(() => {
     if (roleFilter === 'ALL') return directoryUsers;
+    if (roleFilter === 'CLASSROOM') return [];
     if (roleFilter === 'SCHOOL') {
       return directoryUsers.filter(
         (u) => u.role === 'SCHOOL' || u.role === 'ADMIN'
@@ -278,13 +339,161 @@ export default function UserChatsAndForumScreen() {
     return directoryUsers.filter((u) => u.role === roleFilter);
   }, [directoryUsers, roleFilter]);
 
+  const directRoomByPeerId = useMemo(() => {
+    const map = new Map<string, ChatRoomItem>();
+    for (const dr of directRooms) {
+      if (dr.peer?.id) {
+        map.set(dr.peer.id, dr);
+      }
+    }
+    return map;
+  }, [directRooms]);
+
+  const matchesSearch = (text?: string | null) => {
+    const q = userSearchQuery.trim().toLowerCase();
+    if (!q) return true;
+    return (text || '').toLowerCase().includes(q);
+  };
+
+  // Lista unificada por Role para exibição direta na lista de chats (sem precisar abrir modal!)
+  const filteredClassrooms = useMemo(() => {
+    if (roleFilter !== 'ALL' && roleFilter !== 'CLASSROOM') return [];
+    return classroomRooms.filter((cr) => matchesSearch(cr.name));
+  }, [classroomRooms, roleFilter, userSearchQuery]);
+
+  const teacherContacts = useMemo(() => {
+    if (roleFilter !== 'ALL' && roleFilter !== 'TEACHER') return [];
+    const items: Array<{ user: ChatUserOption; room?: ChatRoomItem }> = [];
+    const seenIds = new Set<string>();
+
+    for (const dr of directRooms) {
+      if (dr.peer?.role === 'TEACHER' && matchesSearch(dr.name)) {
+        seenIds.add(dr.peer.id);
+        items.push({
+          user: {
+            id: dr.peer.id,
+            name: dr.peer.name,
+            email: dr.peer.email || '',
+            role: dr.peer.role,
+          },
+          room: dr,
+        });
+      }
+    }
+    for (const u of directoryUsers) {
+      if (u.role === 'TEACHER' && !seenIds.has(u.id) && matchesSearch(u.name)) {
+        seenIds.add(u.id);
+        items.push({ user: u, room: directRoomByPeerId.get(u.id) });
+      }
+    }
+    return items;
+  }, [directRooms, directoryUsers, directRoomByPeerId, roleFilter, userSearchQuery]);
+
+  const coordinationContacts = useMemo(() => {
+    if (roleFilter !== 'ALL' && roleFilter !== 'SCHOOL') return [];
+    const items: Array<{ user: ChatUserOption; room?: ChatRoomItem }> = [];
+    const seenIds = new Set<string>();
+
+    for (const dr of directRooms) {
+      if (
+        (dr.peer?.role === 'SCHOOL' || dr.peer?.role === 'ADMIN') &&
+        matchesSearch(dr.name)
+      ) {
+        seenIds.add(dr.peer.id);
+        items.push({
+          user: {
+            id: dr.peer.id,
+            name: dr.peer.name,
+            email: dr.peer.email || '',
+            role: dr.peer.role,
+          },
+          room: dr,
+        });
+      }
+    }
+    for (const u of directoryUsers) {
+      if (
+        (u.role === 'SCHOOL' || u.role === 'ADMIN') &&
+        !seenIds.has(u.id) &&
+        matchesSearch(u.name)
+      ) {
+        seenIds.add(u.id);
+        items.push({ user: u, room: directRoomByPeerId.get(u.id) });
+      }
+    }
+    return items;
+  }, [directRooms, directoryUsers, directRoomByPeerId, roleFilter, userSearchQuery]);
+
+  const colleagueContacts = useMemo(() => {
+    if (roleFilter !== 'ALL' && roleFilter !== 'STUDENT') {
+      return { added: [], discover: [] };
+    }
+    const added: Array<{ user: ChatUserOption; room?: ChatRoomItem }> = [];
+    const discover: Array<{ user: ChatUserOption; room?: ChatRoomItem }> = [];
+    const seenIds = new Set<string>();
+
+    // 1. Colegas que já possuem conversa direta iniciada
+    for (const dr of directRooms) {
+      if (
+        (!dr.peer?.role || dr.peer.role === 'STUDENT') &&
+        dr.peer?.id &&
+        matchesSearch(dr.name)
+      ) {
+        seenIds.add(dr.peer.id);
+        added.push({
+          user: {
+            id: dr.peer.id,
+            name: dr.peer.name,
+            email: dr.peer.email || '',
+            role: dr.peer.role || 'STUDENT',
+          },
+          room: dr,
+        });
+      }
+    }
+
+    // 2. Colegas do diretório (adicionados vs outros estudantes disponíveis para adicionar)
+    for (const u of directoryUsers) {
+      if (
+        (!u.role || u.role === 'STUDENT') &&
+        !seenIds.has(u.id) &&
+        matchesSearch(u.name)
+      ) {
+        seenIds.add(u.id);
+        const existingRoom = directRoomByPeerId.get(u.id);
+        if (addedColleagueIds.includes(u.id) || existingRoom) {
+          added.push({ user: u, room: existingRoom });
+        } else {
+          discover.push({ user: u, room: existingRoom });
+        }
+      }
+    }
+
+    return { added, discover };
+  }, [
+    directRooms,
+    directoryUsers,
+    directRoomByPeerId,
+    addedColleagueIds,
+    roleFilter,
+    userSearchQuery,
+  ]);
+
   const privateAndClassroomRooms = useMemo(
     () => [...directRooms, ...classroomRooms],
     [directRooms, classroomRooms]
   );
 
   const activeRoom = useMemo(() => {
-    if (mainTab === 'FORUM') return globalRoom;
+    if (mainTab === 'FORUM') {
+      return (
+        globalRoom || {
+          id: 'global',
+          name: 'Comunidade ENEM',
+          type: 'GLOBAL' as const,
+        }
+      );
+    }
     return (
       privateAndClassroomRooms.find((r) => r.id === activeRoomId) ||
       privateAndClassroomRooms[0] ||
@@ -292,7 +501,15 @@ export default function UserChatsAndForumScreen() {
     );
   }, [mainTab, globalRoom, privateAndClassroomRooms, activeRoomId]);
 
-  const rawMessages = activeRoom?.id ? messagesByRoom[activeRoom.id] || [] : [];
+  const rawMessages = useMemo(() => {
+    if (!activeRoom?.id) return [];
+    const byId = messagesByRoom[activeRoom.id];
+    if (byId && byId.length > 0) return byId;
+    if (mainTab === 'FORUM' && messagesByRoom['global']) {
+      return messagesByRoom['global'];
+    }
+    return [];
+  }, [activeRoom, messagesByRoom, mainTab]);
 
   const messages = useMemo(() => {
     if (mainTab === 'FORUM' && forumTopicFilter !== 'ALL') {
@@ -326,20 +543,31 @@ export default function UserChatsAndForumScreen() {
   };
 
   const handleSend = async () => {
-    if (!activeRoom?.id || !inputText.trim() || isSending) return;
+    const targetRoomId =
+      mainTab === 'FORUM' ? activeRoom?.id || 'global' : activeRoom?.id;
+    if (!targetRoomId || !inputText.trim() || isSending) return;
     const textToSend = inputText.trim();
     setInputText('');
 
+    // Se o usuário estiver filtrando um tópico diferente no Fórum, sincroniza para exibir a mensagem enviada
+    if (
+      mainTab === 'FORUM' &&
+      forumTopicFilter !== 'ALL' &&
+      forumTopicFilter !== selectedCategory
+    ) {
+      setForumTopicFilter(selectedCategory);
+    }
+
     if (socketRef.current) {
       socketRef.current.emit('chat:typing', {
-        roomId: activeRoom.id,
+        roomId: targetRoomId,
         userName: user?.name || 'Usuário',
         isTyping: false,
       });
     }
 
     await sendMessage({
-      roomId: activeRoom.id,
+      roomId: targetRoomId,
       content: textToSend,
       category: selectedCategory,
       subjectTag: subjectTag || undefined,
@@ -350,12 +578,29 @@ export default function UserChatsAndForumScreen() {
     }, 100);
   };
 
-  const handleStartDirect = async (target: ChatUserOption) => {
+  const handleStartDirect = async (
+    target: ChatUserOption,
+    markAsAddedColleague = true
+  ) => {
+    if (
+      markAsAddedColleague &&
+      (!target.role || target.role === 'STUDENT') &&
+      !addedColleagueIds.includes(target.id)
+    ) {
+      handleToggleAddColleague(target.id);
+    }
+    const existing = directRoomByPeerId.get(target.id);
+    if (existing) {
+      setMainTab('CHATS');
+      setActiveRoomId(existing.id);
+      setIsNewDmOpen(false);
+      setMobileShowRooms(false);
+      return;
+    }
     const room = await startDirectChat(target.id);
     if (room) {
       setMainTab('CHATS');
       setIsNewDmOpen(false);
-      setUserSearchQuery('');
       setMobileShowRooms(false);
     }
   };
@@ -414,110 +659,268 @@ export default function UserChatsAndForumScreen() {
     );
   };
 
-  const renderSidebar = () => (
+  const renderContactOrRoomRow = (
+    item: { user: ChatUserOption; room?: ChatRoomItem },
+    isColleagueSection = false,
+    isDiscoverColleague = false
+  ) => {
+    const { user: contact, room } = item;
+    const isActive = Boolean(room && activeRoom?.id === room.id);
+    const roleInfo = getRoleBadge(contact.role);
+    const isAddedColleague =
+      addedColleagueIds.includes(contact.id) || Boolean(room);
+
+    return (
+      <TouchableOpacity
+        key={room ? `room-${room.id}` : `user-${contact.id}`}
+        style={[styles.roomItem, isActive && styles.roomItemActive]}
+        onPress={() =>
+          room ? handleSelectRoom(room) : handleStartDirect(contact, true)
+        }
+        activeOpacity={0.8}
+      >
+        <View
+          style={[
+            styles.roomIconCircle,
+            {
+              backgroundColor: roleInfo.bg,
+            },
+          ]}
+        >
+          <FontAwesome5 name={roleInfo.icon} size={14} color={roleInfo.color} />
+        </View>
+        <View style={{ flex: 1 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+            <Text
+              style={[styles.roomName, isActive && styles.roomNameActive]}
+              numberOfLines={1}
+            >
+              {contact.name}
+            </Text>
+            <View style={[styles.rolePill, { backgroundColor: roleInfo.bg }]}>
+              <Text style={[styles.rolePillText, { color: roleInfo.color }]}>
+                {roleInfo.label}
+              </Text>
+            </View>
+          </View>
+          <Text style={styles.roomLastMsg} numberOfLines={1}>
+            {room?.lastMessage
+              ? `${room.lastMessage.senderName}: ${room.lastMessage.content}`
+              : room
+              ? 'Conversa aberta • Toque para enviar mensagem'
+              : isDiscoverColleague
+              ? 'Toque para adicionar como colega e conversar'
+              : 'Toque para iniciar conversa direta'}
+          </Text>
+        </View>
+
+        {isColleagueSection && (
+          <TouchableOpacity
+            style={[
+              styles.colleagueActionPill,
+              isAddedColleague
+                ? styles.colleagueActionPillAdded
+                : styles.colleagueActionPillAdd,
+            ]}
+            onPress={() => {
+              if (!isAddedColleague) {
+                handleStartDirect(contact, true);
+              } else {
+                handleToggleAddColleague(contact.id);
+              }
+            }}
+            activeOpacity={0.8}
+          >
+            <FontAwesome5
+              name={isAddedColleague ? 'user-check' : 'user-plus'}
+              size={10}
+              color={isAddedColleague ? '#15803D' : '#0284C7'}
+            />
+            <Text
+              style={[
+                styles.colleagueActionPillText,
+                { color: isAddedColleague ? '#15803D' : '#0284C7' },
+              ]}
+            >
+              {isAddedColleague ? 'Colega' : '+ Colega'}
+            </Text>
+          </TouchableOpacity>
+        )}
+      </TouchableOpacity>
+    );
+  };
+
+  const renderRoleFilteredChatsList = (fullWidthMode = false) => (
     <View
       style={[
         styles.sidebar,
-        isWide ? styles.sidebarWide : styles.sidebarMobile,
+        fullWidthMode
+          ? { flex: 1, borderRightWidth: 0 }
+          : isWide
+          ? styles.sidebarWide
+          : styles.sidebarMobile,
       ]}
     >
       <View style={styles.sidebarHeader}>
-        <Text style={styles.sidebarTitle}>Meus Contatos & Turmas</Text>
-        <TouchableOpacity
-          style={styles.newDmBtn}
-          onPress={() => setIsNewDmOpen(true)}
-          activeOpacity={0.8}
+        <View style={{ flex: 1 }}>
+          <Text style={styles.sidebarTitle}>Conversas por Perfil (Role)</Text>
+          <Text style={styles.sidebarSubtitle}>
+            Selecione uma role e toque direto na pessoa para conversar
+          </Text>
+        </View>
+      </View>
+
+      {/* Abas de filtro direto por Role do outro usuário */}
+      <View style={styles.inlineRoleFilterBar}>
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={styles.inlineRoleFilterScroll}
         >
-          <FontAwesome5 name="plus" size={10} color="#FFF" />
-          <Text style={styles.newDmBtnText}>Novo Chat</Text>
-        </TouchableOpacity>
+          {ROLE_FILTER_TABS.map((tab) => {
+            const active = roleFilter === tab.key;
+            return (
+              <TouchableOpacity
+                key={tab.key}
+                style={[
+                  styles.inlineRoleChip,
+                  active && styles.inlineRoleChipActive,
+                ]}
+                onPress={() => setRoleFilter(tab.key)}
+                activeOpacity={0.8}
+              >
+                <FontAwesome5
+                  name={tab.icon}
+                  size={11}
+                  color={active ? '#FFFFFF' : '#475569'}
+                />
+                <Text
+                  style={[
+                    styles.inlineRoleChipText,
+                    active && styles.inlineRoleChipTextActive,
+                  ]}
+                >
+                  {tab.label}
+                </Text>
+              </TouchableOpacity>
+            );
+          })}
+        </ScrollView>
+      </View>
+
+      {/* Busca rápida integrada diretamente na lista (sem modal) */}
+      <View style={styles.inlineSearchBox}>
+        <FontAwesome5 name="search" size={12} color="#94A3B8" />
+        <TextInput
+          style={styles.inlineSearchInput}
+          placeholder="Filtrar colega, professor, coordenação ou turma..."
+          placeholderTextColor="#94A3B8"
+          value={userSearchQuery}
+          onChangeText={setUserSearchQuery}
+        />
+        {userSearchQuery.length > 0 && (
+          <TouchableOpacity onPress={() => setUserSearchQuery('')}>
+            <FontAwesome5 name="times-circle" size={14} color="#94A3B8" />
+          </TouchableOpacity>
+        )}
       </View>
 
       <ScrollView
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{ paddingBottom: 24 }}
       >
-        {/* Salas das Turmas */}
-        <View style={styles.roomGroup}>
-          <Text style={styles.roomGroupTitle}>
-            MINHAS TURMAS ({classroomRooms.length})
-          </Text>
-          {classroomRooms.length === 0 ? (
-            <Text style={styles.emptyGroupHint}>
-              Entre em uma turma na tela inicial para conversar com sua sala.
-            </Text>
-          ) : (
-            classroomRooms.map((cr) => renderRoomItem(cr))
-          )}
-        </View>
-
-        {/* Conversas Diretas com Professores, Escola e Colegas */}
-        <View style={styles.roomGroup}>
-          <Text style={styles.roomGroupTitle}>
-            COLEGAS, PROFESSORES & ESCOLA ({directRooms.length})
-          </Text>
-          {directRooms.length === 0 ? (
-            <Text style={styles.emptyGroupHint}>
-              Escolha alguém abaixo ou toque em "Novo Chat" para iniciar uma conversa individual.
-            </Text>
-          ) : (
-            directRooms.map((dr) => renderRoomItem(dr))
-          )}
-        </View>
-
-        {/* Sugestões Rápidas de Pessoas (Professores, Escola e Colegas) */}
-        {directoryUsers.length > 0 && (
+        {/* 1. COLEGAS (ESTUDANTES ADICIONADOS & SUGESTÕES) */}
+        {(roleFilter === 'ALL' || roleFilter === 'STUDENT') && (
           <View style={styles.roomGroup}>
             <Text style={styles.roomGroupTitle}>
-              INICIAR CONVERSA RÁPIDA
+              MEUS COLEGAS ({colleagueContacts.added.length})
             </Text>
-            {directoryUsers.slice(0, 8).map((u) => {
-              const badge = getRoleBadge(u.role);
-              return (
-                <TouchableOpacity
-                  key={u.id}
-                  style={styles.quickContactRow}
-                  onPress={() => handleStartDirect(u)}
-                  activeOpacity={0.75}
-                >
-                  <View
-                    style={[
-                      styles.quickContactAvatar,
-                      { backgroundColor: badge.bg },
-                    ]}
-                  >
-                    <FontAwesome5
-                      name={badge.icon}
-                      size={12}
-                      color={badge.color}
-                    />
-                  </View>
-                  <View style={{ flex: 1 }}>
-                    <Text style={styles.quickContactName} numberOfLines={1}>
-                      {u.name}
-                    </Text>
-                    <Text
-                      style={[
-                        styles.quickContactRole,
-                        { color: badge.color },
-                      ]}
-                    >
-                      {badge.label}
-                    </Text>
-                  </View>
-                  <FontAwesome5
-                    name="comment-dots"
-                    size={13}
-                    color="#0284C7"
-                  />
-                </TouchableOpacity>
-              );
-            })}
+            {colleagueContacts.added.length === 0 ? (
+              <Text style={styles.emptyGroupHint}>
+                Você ainda não adicionou colegas à sua lista rápida. Toque em "+ Colega" em um estudante abaixo para iniciar a conversa!
+              </Text>
+            ) : (
+              colleagueContacts.added.map((item) =>
+                renderContactOrRoomRow(item, true, false)
+              )
+            )}
+
+            {colleagueContacts.discover.length > 0 && (
+              <View style={{ marginTop: 10 }}>
+                <Text style={styles.roomGroupTitle}>
+                  ESTUDANTES PARA ADICIONAR COMO COLEGA (
+                  {colleagueContacts.discover.length})
+                </Text>
+                {colleagueContacts.discover.map((item) =>
+                  renderContactOrRoomRow(item, true, true)
+                )}
+              </View>
+            )}
+          </View>
+        )}
+
+        {/* 2. PROFESSORES */}
+        {(roleFilter === 'ALL' || roleFilter === 'TEACHER') && (
+          <View style={styles.roomGroup}>
+            <Text style={styles.roomGroupTitle}>
+              PROFESSORES ({teacherContacts.length})
+            </Text>
+            {teacherContacts.length === 0 ? (
+              <Text style={styles.emptyGroupHint}>
+                Nenhum professor encontrado para o filtro atual.
+              </Text>
+            ) : (
+              teacherContacts.map((item) =>
+                renderContactOrRoomRow(item, false, false)
+              )
+            )}
+          </View>
+        )}
+
+        {/* 3. COORDENAÇÃO / ESCOLA */}
+        {(roleFilter === 'ALL' || roleFilter === 'SCHOOL') && (
+          <View style={styles.roomGroup}>
+            <Text style={styles.roomGroupTitle}>
+              COORDENAÇÃO & ESCOLA ({coordinationContacts.length})
+            </Text>
+            {coordinationContacts.length === 0 ? (
+              <Text style={styles.emptyGroupHint}>
+                Nenhum contato da coordenação ou escola encontrado.
+              </Text>
+            ) : (
+              coordinationContacts.map((item) =>
+                renderContactOrRoomRow(item, false, false)
+              )
+            )}
+          </View>
+        )}
+
+        {/* 4. SALAS DAS TURMAS */}
+        {(roleFilter === 'ALL' || roleFilter === 'CLASSROOM') && (
+          <View style={styles.roomGroup}>
+            <Text style={styles.roomGroupTitle}>
+              MINHAS TURMAS ({filteredClassrooms.length})
+            </Text>
+            {filteredClassrooms.length === 0 ? (
+              <Text style={styles.emptyGroupHint}>
+                Entre em uma turma na tela inicial para conversar com sua sala.
+              </Text>
+            ) : (
+              filteredClassrooms.map((cr) => renderRoomItem(cr))
+            )}
+          </View>
+        )}
+
+        {isSearchingUsers && (
+          <View style={{ paddingVertical: 14, alignItems: 'center' }}>
+            <ActivityIndicator size="small" color="#0284C7" />
           </View>
         )}
       </ScrollView>
     </View>
   );
+
+  const renderSidebar = () => renderRoleFilteredChatsList(false);
 
   const renderMessage = ({ item }: { item: ChatMessageItem }) => {
     const isMe = item.senderId === user?.id;
@@ -536,6 +939,11 @@ export default function UserChatsAndForumScreen() {
           style={[
             styles.msgBubble,
             isMe ? styles.msgBubbleMe : styles.msgBubbleOther,
+            {
+              borderColor: catInfo.color,
+              borderWidth: 2,
+              borderLeftWidth: 6,
+            },
           ]}
         >
           <View style={styles.msgHeader}>
@@ -553,27 +961,32 @@ export default function UserChatsAndForumScreen() {
                 </Text>
               </View>
             )}
-            {item.category !== 'GERAL' && (
-              <View
+            <View
+              style={[
+                styles.catPill,
+                {
+                  backgroundColor: isMe
+                    ? 'rgba(255,255,255,0.22)'
+                    : catInfo.bg,
+                  borderWidth: 1,
+                  borderColor: isMe ? 'rgba(255,255,255,0.45)' : catInfo.color,
+                },
+              ]}
+            >
+              <FontAwesome5
+                name={catInfo.icon}
+                size={9}
+                color={isMe ? '#FFFFFF' : catInfo.color}
+              />
+              <Text
                 style={[
-                  styles.catPill,
-                  {
-                    backgroundColor: isMe
-                      ? 'rgba(255,255,255,0.2)'
-                      : catInfo.bg,
-                  },
+                  styles.catPillText,
+                  { color: isMe ? '#FFF' : catInfo.color },
                 ]}
               >
-                <Text
-                  style={[
-                    styles.catPillText,
-                    { color: isMe ? '#FFF' : catInfo.color },
-                  ]}
-                >
-                  {catInfo.label}
-                </Text>
-              </View>
-            )}
+                {catInfo.label}
+              </Text>
+            </View>
             {item.subjectTag ? (
               <View
                 style={[
@@ -830,8 +1243,10 @@ export default function UserChatsAndForumScreen() {
           {(isWide || !mobileShowRooms || mainTab === 'FORUM') && (
             <KeyboardAvoidingView
               style={styles.chatPane}
-              behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-              keyboardVerticalOffset={Platform.OS === 'ios' ? 90 : 0}
+              behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+              keyboardVerticalOffset={
+                Platform.OS === 'ios' ? insets.top + 108 : 24
+              }
             >
               {/* Filtro de tópicos do Fórum quando estiver na aba Fórum */}
               {mainTab === 'FORUM' && (
@@ -866,7 +1281,10 @@ export default function UserChatsAndForumScreen() {
                             styles.forumFilterChip,
                             active && { backgroundColor: c.color },
                           ]}
-                          onPress={() => setForumTopicFilter(c.key)}
+                          onPress={() => {
+                            setForumTopicFilter(c.key);
+                            setSelectedCategory(c.key);
+                          }}
                         >
                           <FontAwesome5
                             name={c.icon}
@@ -888,29 +1306,23 @@ export default function UserChatsAndForumScreen() {
                 </View>
               )}
 
-              {/* Se o usuário está em CHATS mas ainda não selecionou/iniciou nenhuma conversa */}
+              {/* Se o usuário está em CHATS mas ainda não selecionou/iniciou nenhuma conversa, exibe a lista por Role diretamente sem modal */}
               {mainTab === 'CHATS' && !activeRoom ? (
-                <View style={styles.emptyChatBox}>
-                  <View style={styles.emptyChatCircle}>
-                    <FontAwesome5 name="user-friends" size={28} color="#0284C7" />
-                  </View>
-                  <Text style={styles.emptyChatTitle}>
-                    Converse com Colegas, Professores e Escola
-                  </Text>
-                  <Text style={styles.emptyChatSub}>
-                    Selecione uma turma ou escolha um professor, colega ou coordenação escolar para iniciar um chat direto.
-                  </Text>
-                  <TouchableOpacity
-                    style={styles.startFirstChatBtn}
-                    onPress={() => setIsNewDmOpen(true)}
-                    activeOpacity={0.85}
-                  >
-                    <FontAwesome5 name="plus" size={12} color="#FFF" />
-                    <Text style={styles.startFirstChatText}>
-                      Escolher Pessoa para Conversar
+                isWide ? (
+                  <View style={styles.emptyChatBox}>
+                    <View style={styles.emptyChatCircle}>
+                      <FontAwesome5 name="user-friends" size={28} color="#0284C7" />
+                    </View>
+                    <Text style={styles.emptyChatTitle}>
+                      Selecione alguém na lista ao lado
                     </Text>
-                  </TouchableOpacity>
-                </View>
+                    <Text style={styles.emptyChatSub}>
+                      Filtre por Colegas, Professores, Coordenação ou Turmas na barra lateral e clique direto na pessoa para conversar.
+                    </Text>
+                  </View>
+                ) : (
+                  renderRoleFilteredChatsList(true)
+                )
               ) : isLoadingRooms ||
                 (isLoadingMessages && messages.length === 0) ? (
                 <View style={styles.centerBox}>
@@ -959,7 +1371,16 @@ export default function UserChatsAndForumScreen() {
 
               {/* COMPOSER DE MENSAGEM */}
               {activeRoom && (
-                <View style={styles.composerContainer}>
+                <View
+                  style={[
+                    styles.composerContainer,
+                    {
+                      paddingBottom: isKeyboardVisible
+                        ? 10
+                        : Math.max(insets.bottom, 12),
+                    },
+                  ]}
+                >
                   <ScrollView
                     horizontal
                     showsHorizontalScrollIndicator={false}
@@ -1032,6 +1453,11 @@ export default function UserChatsAndForumScreen() {
                       placeholderTextColor="#94A3B8"
                       value={inputText}
                       onChangeText={handleTextChange}
+                      onFocus={() => {
+                        setTimeout(() => {
+                          flatListRef.current?.scrollToEnd({ animated: true });
+                        }, 160);
+                      }}
                       multiline
                       maxLength={2000}
                       onSubmitEditing={
@@ -1441,7 +1867,7 @@ const baseStyles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingHorizontal: 16,
-    paddingVertical: 14,
+    paddingVertical: 12,
     borderBottomWidth: 1,
     borderBottomColor: '#F1F5F9',
   },
@@ -1449,6 +1875,81 @@ const baseStyles = StyleSheet.create({
     fontSize: 14,
     fontWeight: '800',
     color: '#0F172A',
+  },
+  sidebarSubtitle: {
+    fontSize: 11,
+    color: '#64748B',
+    marginTop: 2,
+  },
+  inlineRoleFilterBar: {
+    borderBottomWidth: 1,
+    borderBottomColor: '#F1F5F9',
+    paddingVertical: 8,
+  },
+  inlineRoleFilterScroll: {
+    paddingHorizontal: 12,
+    gap: 6,
+  },
+  inlineRoleChip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderRadius: 16,
+    backgroundColor: '#F1F5F9',
+  },
+  inlineRoleChipActive: {
+    backgroundColor: '#0284C7',
+  },
+  inlineRoleChipText: {
+    fontSize: 11,
+    fontWeight: '700',
+    color: '#475569',
+  },
+  inlineRoleChipTextActive: {
+    color: '#FFFFFF',
+  },
+  inlineSearchBox: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    marginHorizontal: 12,
+    marginTop: 10,
+    marginBottom: 4,
+    paddingHorizontal: 10,
+    paddingVertical: 8,
+    borderRadius: 10,
+    backgroundColor: '#F8FAFC',
+    borderWidth: 1,
+    borderColor: '#E2E8F0',
+  },
+  inlineSearchInput: {
+    flex: 1,
+    fontSize: 12,
+    color: '#0F172A',
+    paddingVertical: 0,
+  },
+  colleagueActionPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    paddingHorizontal: 8,
+    paddingVertical: 5,
+    borderRadius: 10,
+    borderWidth: 1,
+  },
+  colleagueActionPillAdd: {
+    backgroundColor: '#E0F2FE',
+    borderColor: '#7DD3FC',
+  },
+  colleagueActionPillAdded: {
+    backgroundColor: '#DCFCE7',
+    borderColor: '#86EFAC',
+  },
+  colleagueActionPillText: {
+    fontSize: 10,
+    fontWeight: '800',
   },
   newDmBtn: {
     flexDirection: 'row',
@@ -1651,6 +2152,9 @@ const baseStyles = StyleSheet.create({
     textTransform: 'uppercase',
   },
   catPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
     paddingHorizontal: 6,
     paddingVertical: 2,
     borderRadius: 6,

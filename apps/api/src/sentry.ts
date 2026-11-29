@@ -1,6 +1,18 @@
 import * as Sentry from "@sentry/node";
-import { nodeProfilingIntegration } from "@sentry/profiling-node";
 import type { RequestHandler, ErrorRequestHandler, Express } from "express";
+
+function getOptionalProfilingIntegration() {
+  try {
+    // Carrega dinamicamente para não quebrar caso o Windows bloqueie o binário nativo (.node)
+    const mod = require("@sentry/profiling-node");
+    if (typeof mod?.nodeProfilingIntegration === "function") {
+      return mod.nodeProfilingIntegration();
+    }
+  } catch {
+    // Ignora silenciosamente se o binário nativo estiver bloqueado pelo sistema operacional
+  }
+  return null;
+}
 
 const SENTRY_DSN = process.env.SENTRY_DSN;
 
@@ -31,8 +43,7 @@ export function initSentry() {
     integrations: [
       // Rastreamento automático de queries e transações do Prisma (Tracing)
       Sentry.prismaIntegration(),
-      // Profiling de execução Node.js
-      nodeProfilingIntegration(),
+      ...(getOptionalProfilingIntegration() ? [getOptionalProfilingIntegration()!] : []),
     ],
 
     // Filtra erros operacionais comuns (ex: 400 Bad Request, 404 Not Found) para evitar ruído

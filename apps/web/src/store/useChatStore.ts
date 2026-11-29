@@ -74,8 +74,14 @@ interface ChatState {
   searchUsers: (query: string) => Promise<ChatUserOption[]>;
 }
 
+const FALLBACK_GLOBAL_ROOM: ChatRoomItem = {
+  id: 'global',
+  name: 'Comunidade ENEM',
+  type: 'GLOBAL',
+};
+
 export const useChatStore = create<ChatState>((set, get) => ({
-  globalRoom: null,
+  globalRoom: FALLBACK_GLOBAL_ROOM,
   classroomRooms: [],
   directRooms: [],
   activeRoomId: null,
@@ -95,30 +101,48 @@ export const useChatStore = create<ChatState>((set, get) => ({
       }>('/chat/rooms');
 
       const currentActive = get().activeRoomId;
+      const resolvedGlobal = data.global || get().globalRoom || FALLBACK_GLOBAL_ROOM;
       const privateAndClassRooms = [
         ...(data.directs || []),
         ...(data.classrooms || []),
       ];
       const allRooms = [
         ...privateAndClassRooms,
-        ...(data.global ? [data.global] : []),
+        resolvedGlobal,
       ];
-      const stillExists = allRooms.some((r) => r.id === currentActive);
-      // Prioriza chats com colegas/professores/escola e turmas no lugar do chat global
-      const nextActive = stillExists
-        ? currentActive
-        : privateAndClassRooms[0]?.id || null;
+      const stillExists =
+        currentActive === 'global' || allRooms.some((r) => r.id === currentActive);
+      const nextActive =
+        currentActive === 'global'
+          ? resolvedGlobal.id
+          : stillExists
+            ? currentActive
+            : privateAndClassRooms[0]?.id || null;
 
-      set({
-        globalRoom: data.global || null,
-        classroomRooms: data.classrooms || [],
-        directRooms: data.directs || [],
-        activeRoomId: nextActive,
-        isLoadingRooms: false,
+      set((state) => {
+        const nextMessages = { ...state.messagesByRoom };
+        if (
+          resolvedGlobal.id !== 'global' &&
+          nextMessages['global'] &&
+          !nextMessages[resolvedGlobal.id]
+        ) {
+          nextMessages[resolvedGlobal.id] = nextMessages['global'];
+        }
+        return {
+          globalRoom: resolvedGlobal,
+          classroomRooms: data.classrooms || [],
+          directRooms: data.directs || [],
+          activeRoomId: nextActive,
+          messagesByRoom: nextMessages,
+          isLoadingRooms: false,
+        };
       });
 
       if (nextActive) {
         await get().fetchMessages(nextActive);
+      }
+      if (resolvedGlobal?.id && resolvedGlobal.id !== nextActive) {
+        get().fetchMessages(resolvedGlobal.id);
       }
     } catch (err: any) {
       set({
@@ -204,8 +228,17 @@ export const useChatStore = create<ChatState>((set, get) => ({
         messagesByRoom: {
           ...state.messagesByRoom,
           [msg.roomId]: [...existing, msg],
+          ...(state.globalRoom?.id === msg.roomId || state.globalRoom?.id === 'global'
+            ? { global: [...existing, msg] }
+            : {}),
         },
-        globalRoom: state.globalRoom ? updateRoomMeta(state.globalRoom) : null,
+        globalRoom: state.globalRoom
+          ? state.globalRoom.id === 'global' &&
+            !state.classroomRooms.some((r) => r.id === msg.roomId) &&
+            !state.directRooms.some((r) => r.id === msg.roomId)
+            ? updateRoomMeta({ ...state.globalRoom, id: msg.roomId })
+            : updateRoomMeta(state.globalRoom)
+          : null,
         classroomRooms: state.classroomRooms.map(updateRoomMeta),
         directRooms: state.directRooms.map(updateRoomMeta),
       };

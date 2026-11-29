@@ -97,7 +97,10 @@ export class ChatController {
       });
 
       // Transmite em tempo real via Socket.IO para todos os usuários conectados na sala
-      io.to(`chat:${roomId}`).emit("chat:new_message", message);
+      io.to(`chat:${message.roomId}`).emit("chat:new_message", message);
+      if (roomId !== message.roomId) {
+        io.to(`chat:${roomId}`).emit("chat:new_message", message);
+      }
 
       return res.status(201).json(message);
     } catch (error) {

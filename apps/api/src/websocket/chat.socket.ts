@@ -26,9 +26,12 @@ export function setupChatWebSocket(io: Server): void {
       }
 
       try {
-        await chatService.assertRoomAccess(roomId, authUser.id);
+        const room = await chatService.assertRoomAccess(roomId, authUser.id);
         await socket.join(`chat:${roomId}`);
-        socket.emit("chat:room_joined", { roomId });
+        if (room.id !== roomId) {
+          await socket.join(`chat:${room.id}`);
+        }
+        socket.emit("chat:room_joined", { roomId: room.id });
       } catch (err: any) {
         socket.emit("chat:error", {
           error: err?.message || "Acesso negado à sala de chat.",
