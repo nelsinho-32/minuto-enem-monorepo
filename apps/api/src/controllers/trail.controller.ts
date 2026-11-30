@@ -1,31 +1,14 @@
 import { Request, Response } from "express";
-import jwt from "jsonwebtoken";
 import { trailService } from "../services/trail.service";
 import { AppError } from "../errors/AppError";
-import { JwtPayloadData } from "../middlewares/auth.middleware";
-
-const JWT_SECRET = process.env.JWT_SECRET || "enem-super-secret-jwt-key-2026";
+import {
+  resolveAuthenticatedUserId,
+  resolveScopedTargetUserId,
+} from "../utils/request-identity";
 
 export class TrailController {
   private resolveUserId(req: Request): string | undefined {
-    if (req.user?.id) return req.user.id;
-    if (req.body?.userId) return String(req.body.userId);
-    if (req.query?.userId) return String(req.query.userId);
-    if (req.params?.userId) return String(req.params.userId);
-
-    if (req.headers.authorization) {
-      const [, token] = req.headers.authorization.split(" ");
-      if (token) {
-        try {
-          const decoded = jwt.verify(token, JWT_SECRET) as JwtPayloadData;
-          return decoded.sub;
-        } catch {
-          return undefined;
-        }
-      }
-    }
-
-    return undefined;
+    return resolveAuthenticatedUserId(req);
   }
 
   async list(req: Request, res: Response): Promise<Response> {
@@ -112,13 +95,10 @@ export class TrailController {
 
   async listUserProgress(req: Request, res: Response): Promise<Response> {
     try {
-      const userId = (req.params.userId || this.resolveUserId(req)) as string;
-      if (!userId) {
-        throw new AppError(
-          "ID de usuário não fornecido ou usuário não autenticado.",
-          401
-        );
-      }
+      const userId = await resolveScopedTargetUserId(
+        req,
+        req.params.userId as string | undefined
+      );
       const progresses = await trailService.listUserProgress(userId);
       return res.status(200).json(progresses);
     } catch (error) {

@@ -1,10 +1,21 @@
 import { z } from "zod";
 
+export const ErrorRootCauseSchema = z.enum([
+  "THEORY_GAP",
+  "INTERPRETATION",
+  "DISTRACTOR",
+  "UNIT_CALC",
+  "TIME_FATIGUE",
+]);
+
+export type ErrorRootCause = z.infer<typeof ErrorRootCauseSchema>;
+
 export const SpacedRepetitionSchema = z.object({
   id: z.string(),
   userId: z.string(),
   questionId: z.string(),
   subjectId: z.string().nullable().optional(),
+  errorRootCause: ErrorRootCauseSchema.nullable().optional(),
   interval: z.number().int().nonnegative().default(0),
   repetitions: z.number().int().nonnegative().default(0),
   easinessFactor: z.number().nonnegative().default(2.5),
@@ -22,6 +33,7 @@ export const SubmitReviewInputSchema = z.object({
   isCorrect: z.boolean().optional(),
   timeSpentMs: z.coerce.number().int().nonnegative().optional(),
   selectedAnswer: z.coerce.number().int().nonnegative().optional(),
+  errorRootCause: ErrorRootCauseSchema.optional(),
 });
 
 export type SubmitReviewInput = z.infer<typeof SubmitReviewInputSchema>;

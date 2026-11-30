@@ -1,6 +1,7 @@
 import { Socket } from "socket.io";
 import jwt from "jsonwebtoken";
 import { prisma } from "../lib/prisma";
+import { getJwtSecret } from "../config/security";
 
 export interface SocketUserContext {
   id: string;
@@ -10,8 +11,6 @@ export interface SocketUserContext {
   schoolId?: string | null;
   isAuthenticated: boolean;
 }
-
-const JWT_SECRET = process.env.JWT_SECRET || "enem-super-secret-jwt-key-2026";
 
 /**
  * Extrai o token JWT bruto do handshake do Socket.IO (auth, header Authorization ou query).
@@ -94,7 +93,7 @@ export async function socketAuthMiddleware(
     };
 
     try {
-      decoded = jwt.verify(token, JWT_SECRET) as typeof decoded;
+      decoded = jwt.verify(token, getJwtSecret()) as typeof decoded;
     } catch {
       return next(new Error("Token WebSocket inválido ou expirado."));
     }

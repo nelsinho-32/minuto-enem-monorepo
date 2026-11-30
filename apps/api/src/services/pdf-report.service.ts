@@ -171,7 +171,15 @@ export function renderClassroomReportPdfBuffer(
     cursorY += 10;
 
     // 3. Desempenho por Área do ENEM
-    doc.fillColor(dark).font("Helvetica-Bold").fontSize(13).text("3. Desempenho por Grande Área do ENEM", 42, cursorY);
+    doc
+      .fillColor(dark)
+      .font("Helvetica-Bold")
+      .fontSize(13)
+      .text(
+        "3. Desempenho por Grande Área do ENEM (Ref.: Matriz de Referência INEP & Microdados 2024–2025)",
+        42,
+        cursorY
+      );
     cursorY += 18;
     doc
       .moveTo(42, cursorY)
@@ -280,6 +288,24 @@ export function renderClassroomReportPdfBuffer(
           .stroke();
       }
     }
+
+    // Rodapé oficial com atribuição explícita das fontes do INEP
+    cursorY = Math.min(doc.page.height - 52, Math.max(cursorY + 14, doc.page.height - 62));
+    doc
+      .moveTo(42, cursorY)
+      .lineTo(doc.page.width - 42, cursorY)
+      .strokeColor(border)
+      .stroke();
+    doc
+      .fillColor(muted)
+      .font("Helvetica-Bold")
+      .fontSize(8)
+      .text(
+        "Fontes Oficiais: Gabaritos Oficiais INEP 2024–2026 • Microdados INEP 2024–2025 • Matriz de Referência INEP",
+        42,
+        cursorY + 6,
+        { width: doc.page.width - 84, align: "center" }
+      );
 
     doc.end();
   });
@@ -580,6 +606,16 @@ export class PdfReportService {
           );
         }
       }
+
+      doc.moveDown(2);
+      doc
+        .fillColor("#64748B")
+        .font("Helvetica-Bold")
+        .fontSize(8.5)
+        .text(
+          "Fontes Oficiais: Gabaritos Oficiais INEP 2024–2026 • Microdados INEP 2024–2025 • Matriz de Referência INEP",
+          { align: "center" }
+        );
 
       doc.end();
     });

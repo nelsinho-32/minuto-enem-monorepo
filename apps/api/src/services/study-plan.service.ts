@@ -1,3 +1,5 @@
+import fs from "fs";
+import path from "path";
 import { prisma } from "../lib/prisma";
 import { AppError } from "../errors/AppError";
 import { streakService } from "./streak.service";
@@ -8,6 +10,114 @@ export interface StudyPlanGenerationInput {
   focusAreas?: string[];
 }
 
+export interface IpeTaxonomyEntry {
+  area: "LC" | "CH" | "CN" | "MT";
+  areaLabel: string;
+  discipline: string;
+  subjectSlug: string;
+  topic: string;
+  ipeScore: number;
+  priorityTier: "MAXIMA" | "ALTA" | "MEDIA" | "COMPLEMENTAR";
+  isEmerging: boolean;
+  cycle: number; // 1 a 4
+  prerequisites: string[];
+}
+
+export interface RankedTopicRecommendation extends IpeTaxonomyEntry {
+  userErrorRate: number; // 0..1
+  criticalPriority: number;
+  prerequisiteLocked: boolean;
+  blockingPrerequisites: string[];
+}
+
+export const STUDY_CYCLES_METADATA: Record<
+  number,
+  { cycle: number; title: string; weeks: string; objective: string }
+> = {
+  1: {
+    cycle: 1,
+    title: "Ciclo 1: Blindagem da Base e Zona Verde TRI",
+    weeks: "Semanas 1–10",
+    objective:
+      "Eliminar erros em itens fáceis e médios (b < 1,0), consolidando o piso de coerência acima de 600–650 pontos.",
+  },
+  2: {
+    cycle: 2,
+    title: "Ciclo 2: Núcleo de Alta Incidência (Prioridade Máxima)",
+    weeks: "Semanas 11–22",
+    objective:
+      "Conquistar volume consistente nos blocos de maior IPE (>= 82,0), rompendo a barreira dos 700+ em MT/CN/CH e 650+ em LC.",
+  },
+  3: {
+    cycle: 3,
+    title: "Ciclo 3: Aprofundamento Discriminativo e Emergentes 2027+",
+    weeks: "Semanas 23–30",
+    objective:
+      "Capturar itens de alta discriminação (b >= 1,5) e vetores emergentes (IA, Transição Energética, Testlets).",
+  },
+  4: {
+    cycle: 4,
+    title: "Ciclo 4: Simulação Real, Revisão Cirúrgica e Retenção Final",
+    weeks: "Semanas 31–36",
+    objective:
+      "Calibrar gestão de tempo (~3 min/questão), resistência à fadiga e revisão ativa 1–7–21–45 dias pelo Caderno de Erros.",
+  },
+};
+
+let cachedTaxonomy: IpeTaxonomyEntry[] | null = null;
+
+function loadIpeTaxonomy(): IpeTaxonomyEntry[] {
+  if (cachedTaxonomy) return cachedTaxonomy;
+  try {
+    const filePath = path.resolve(__dirname, "../../prisma/data/ipe-taxonomy.json");
+    if (fs.existsSync(filePath)) {
+      cachedTaxonomy = JSON.parse(fs.readFileSync(filePath, "utf-8")) as IpeTaxonomyEntry[];
+      return cachedTaxonomy;
+    }
+  } catch {
+    // fallback abaixo
+  }
+  cachedTaxonomy = [
+    {
+      area: "LC",
+      areaLabel: "Linguagens e Códigos",
+      discipline: "Língua Portuguesa",
+      subjectSlug: "lingua-portuguesa",
+      topic: "Interpretação/Leitura",
+      ipeScore: 100.0,
+      priorityTier: "MAXIMA",
+      isEmerging: false,
+      cycle: 1,
+      prerequisites: ["Leitura de enunciados longos"],
+    },
+    {
+      area: "CN",
+      areaLabel: "Ciências da Natureza",
+      discipline: "Biologia",
+      subjectSlug: "biologia",
+      topic: "Ecologia e Impactos",
+      ipeScore: 98.7,
+      priorityTier: "MAXIMA",
+      isEmerging: false,
+      cycle: 1,
+      prerequisites: ["Citologia básica e bioquímica elementar"],
+    },
+    {
+      area: "MT",
+      areaLabel: "Matemática",
+      discipline: "Matemática",
+      subjectSlug: "matematica",
+      topic: "Razão, Proporção, Regra de Três e Escalas",
+      ipeScore: 98.5,
+      priorityTier: "MAXIMA",
+      isEmerging: false,
+      cycle: 1,
+      prerequisites: ["Aritmética de frações e decimais"],
+    },
+  ];
+  return cachedTaxonomy;
+}
+
 function getMondayIsoDate(reference = new Date()): string {
   const d = new Date(reference);
   const day = d.getDay(); // 0=Dom..6=Sab
@@ -16,37 +126,130 @@ function getMondayIsoDate(reference = new Date()): string {
   return d.toISOString().slice(0, 10);
 }
 
-const DEFAULT_ENEM_POOL: Array<{
-  subject: string;
-  area: string;
-  topic: string;
-}> = [
-  { subject: "Matemática", area: "Matemática", topic: "Porcentagem, Razão e Proporção" },
-  { subject: "Biologia", area: "Natureza", topic: "Citologia e Ecologia no ENEM" },
-  { subject: "Física", area: "Natureza", topic: "Cinemática, Energia e Eletrodinâmica" },
-  { subject: "Química", area: "Natureza", topic: "Estequiometria e Físico-Química" },
-  { subject: "História", area: "Humanas", topic: "Brasil República e Era Vargas" },
-  { subject: "Geografia", area: "Humanas", topic: "Geopolítica e Questões Ambientais" },
-  { subject: "Português", area: "Linguagens", topic: "Interpretação Textual e Figuras de Linguagem" },
-  { subject: "Redação", area: "Linguagens", topic: "Estrutura Dissertativa e Proposta de Intervenção (C5)" },
-];
-
 export class StudyPlanService {
+  /**
+   * Fórmula oficial do Relatório 8 (Minuto Enem):
+   * criticalPriority = ipeScore * (0.4 + 0.6 * userErrorRate)
+   * onde `userErrorRate` está no intervalo [0, 1].
+   */
+  computeCriticalPriority(ipeScore: number, userErrorRateInput: number): number {
+    const clampedErrorRate = Math.min(1, Math.max(0, Number(userErrorRateInput) || 0));
+    const safeIpe = Math.min(100, Math.max(0, Number(ipeScore) || 0));
+    return Number((safeIpe * (0.4 + 0.6 * clampedErrorRate)).toFixed(2));
+  }
+
+  /**
+   * Ordena os 89 conteúdos da taxonomia IPE combinando:
+   * 1. Sequência de Pré-Requisitos e 4 Ciclos:
+   *    - Enquanto uma disciplina apresentar taxa de erro alta (>= 45%) nos tópicos de base (Ciclo 1),
+   *      os tópicos do Ciclo 1 daquela disciplina precedem os tópicos avançados (Ciclos 2, 3 e 4).
+   * 2. Dentro do ciclo liberado, ordena por `criticalPriority = ipeScore * (0.4 + 0.6 * userErrorRate)`.
+   */
+  rankTopicsByCriticalPriority(
+    errorRateByDisciplineOrTopic: Record<string, number>,
+    totalResolvedQuestions = 0
+  ): {
+    recommendedCycle: number;
+    cycleMeta: { cycle: number; title: string; weeks: string; objective: string };
+    recommendations: RankedTopicRecommendation[];
+  } {
+    const taxonomy = loadIpeTaxonomy();
+
+    // Verifica por disciplina se a base (Ciclo 1) está vulnerável (errorRate >= 0.45)
+    const cycle1WeakDisciplines = new Set<string>();
+    for (const entry of taxonomy) {
+      if (entry.cycle === 1) {
+        const err =
+          errorRateByDisciplineOrTopic[entry.topic.toLowerCase()] ??
+          errorRateByDisciplineOrTopic[entry.discipline.toLowerCase()] ??
+          0.5;
+        if (err >= 0.45) {
+          cycle1WeakDisciplines.add(entry.discipline.toLowerCase());
+        }
+      }
+    }
+
+    const enriched: RankedTopicRecommendation[] = taxonomy.map((entry) => {
+      const rawErr =
+        errorRateByDisciplineOrTopic[entry.topic.toLowerCase()] ??
+        errorRateByDisciplineOrTopic[entry.discipline.toLowerCase()] ??
+        0.5;
+      const userErrorRate = Number(Math.min(1, Math.max(0, rawErr)).toFixed(2));
+      const criticalPriority = this.computeCriticalPriority(
+        entry.ipeScore,
+        userErrorRate
+      );
+
+      // Se o tópico é de Ciclo >= 2 e a disciplina ainda tem base fraca no Ciclo 1, sinaliza pré-requisito pendente
+      const prerequisiteLocked =
+        entry.cycle > 1 && cycle1WeakDisciplines.has(entry.discipline.toLowerCase());
+
+      const blockingPrerequisites = prerequisiteLocked ? entry.prerequisites : [];
+
+      return {
+        ...entry,
+        userErrorRate,
+        criticalPriority,
+        prerequisiteLocked,
+        blockingPrerequisites,
+      };
+    });
+
+    enriched.sort((a, b) => {
+      // 1. Tópicos com pré-requisitos liberados vêm antes dos bloqueados
+      if (a.prerequisiteLocked !== b.prerequisiteLocked) {
+        return a.prerequisiteLocked ? 1 : -1;
+      }
+      // 2. Respeita a progressão dos 4 ciclos (Ciclo 1 -> Ciclo 2 -> Ciclo 3 -> Ciclo 4)
+      if (a.cycle !== b.cycle) {
+        return a.cycle - b.cycle;
+      }
+      // 3. Dentro do mesmo ciclo, ordena por criticalPriority decrescente
+      return b.criticalPriority - a.criticalPriority || b.ipeScore - a.ipeScore;
+    });
+
+    // Determina o ciclo atual recomendado para o aluno
+    let recommendedCycle = 1;
+    if (totalResolvedQuestions >= 180 && cycle1WeakDisciplines.size === 0) {
+      recommendedCycle = 3;
+    } else if (totalResolvedQuestions >= 60 && cycle1WeakDisciplines.size <= 2) {
+      recommendedCycle = 2;
+    }
+
+    return {
+      recommendedCycle,
+      cycleMeta: STUDY_CYCLES_METADATA[recommendedCycle] || STUDY_CYCLES_METADATA[1],
+      recommendations: enriched,
+    };
+  }
+
   /**
    * Retorna o cronograma semanal da semana atual.
    * Se o aluno ainda não gerou plano para esta semana, gera automaticamente com base nos erros reais.
    */
   async getCurrentWeekPlan(userId: string) {
     const weekStart = getMondayIsoDate();
-    let items = await prisma.studyPlanItem.findMany({
+    const items = await prisma.studyPlanItem.findMany({
       where: { userId, weekStart },
       orderBy: [{ dayOfWeek: "asc" }, { slotOrder: "asc" }],
     });
 
     if (items.length === 0) {
-      const generated = await this.generateAdaptivePlan(userId, {});
-      return generated;
+      return this.generateAdaptivePlan(userId, {});
     }
+
+    const attempts = await prisma.questionAttempt.findMany({
+      where: { userId },
+      take: 250,
+      orderBy: { createdAt: "desc" },
+      select: {
+        isCorrect: true,
+        question: { select: { subject: true, topic: true } },
+      },
+    });
+
+    const errorMap = this.buildUserErrorRateMap(attempts);
+    const ranked = this.rankTopicsByCriticalPriority(errorMap, attempts.length);
 
     const completedCount = items.filter((i) => i.completed).length;
     return {
@@ -55,25 +258,59 @@ export class StudyPlanService {
       completedCount,
       progressPercent:
         items.length > 0 ? Math.round((completedCount / items.length) * 100) : 0,
+      currentCycle: ranked.recommendedCycle,
+      cycleMeta: ranked.cycleMeta,
+      topRecommendations: ranked.recommendations.slice(0, 8),
       items,
     };
   }
 
+  private buildUserErrorRateMap(
+    attempts: Array<{
+      isCorrect: boolean;
+      question?: { subject?: string | null; topic?: string | null } | null;
+    }>
+  ): Record<string, number> {
+    const counts = new Map<string, { total: number; wrong: number }>();
+    for (const att of attempts) {
+      const keys = [
+        att.question?.subject?.toLowerCase().trim(),
+        att.question?.topic?.toLowerCase().trim(),
+      ].filter((k): k is string => Boolean(k));
+
+      for (const key of keys) {
+        const cur = counts.get(key) || { total: 0, wrong: 0 };
+        cur.total += 1;
+        if (!att.isCorrect) cur.wrong += 1;
+        counts.set(key, cur);
+      }
+    }
+
+    const map: Record<string, number> = {};
+    for (const [key, stats] of counts.entries()) {
+      map[key] = stats.total > 0 ? stats.wrong / stats.total : 0.5;
+    }
+    return map;
+  }
+
   /**
    * Gera (ou regenera) o Cronograma Semanal Adaptativo cruzando:
-   * - Taxa de erro real do aluno em `QuestionAttempt` (prioriza as 3 matérias com mais erros)
-   * - Revisões pendentes do SM-2 (`SpacedRepetition`)
-   * - Prática semanal de Redação (Oficina Nota 1000) e Mini-Simulado no fim de semana
+   * - Fórmula `criticalPriority = ipeScore * (0.4 + 0.6 * userErrorRate)`
+   * - Sequência dos 4 ciclos (Ciclo 1: Zona Verde -> Ciclo 2: Prioridade Máxima -> Ciclo 3: Emergentes -> Ciclo 4: Simulação)
+   * - Revisões pendentes do SM-2 / Ciclo 1–7–21–45 dias (`SpacedRepetition`)
    */
   async generateAdaptivePlan(
     userId: string,
     input: StudyPlanGenerationInput = {}
   ) {
     const weekStart = getMondayIsoDate();
-    const dailyMinutes = Math.min(Math.max(Number(input.dailyMinutes) || 60, 30), 240);
+    const dailyMinutes = Math.min(
+      Math.max(Number(input.dailyMinutes) || 60, 30),
+      240
+    );
     const slotMinutes = Math.max(20, Math.round(dailyMinutes / 2));
 
-    // 1. Identifica matérias com maior índice de erro do aluno
+    // 1. Consulta histórico recente do aluno
     const attempts = await prisma.questionAttempt.findMany({
       where: { userId },
       take: 250,
@@ -84,44 +321,20 @@ export class StudyPlanService {
       },
     });
 
-    const subjectStats = new Map<
-      string,
-      { subject: string; area: string; topic: string; total: number; wrong: number }
-    >();
-    for (const att of attempts) {
-      const subj = att.question?.subject || "Matemática";
-      const current = subjectStats.get(subj) || {
-        subject: subj,
-        area: att.question?.area || "Geral",
-        topic: att.question?.topic || `Revisão dirigida de ${subj}`,
-        total: 0,
-        wrong: 0,
-      };
-      current.total += 1;
-      if (!att.isCorrect) current.wrong += 1;
-      subjectStats.set(subj, current);
-    }
+    const errorMap = this.buildUserErrorRateMap(attempts);
+    const ranked = this.rankTopicsByCriticalPriority(errorMap, attempts.length);
 
-    const prioritizedWeak = Array.from(subjectStats.values())
-      .map((s) => ({ ...s, errorRate: s.total > 0 ? s.wrong / s.total : 0.5 }))
-      .sort((a, b) => b.errorRate - a.errorRate);
+    // Seleciona os melhores tópicos desbloqueados respeitando Ciclo 1 -> 4 e criticalPriority
+    const subjectQueue = ranked.recommendations.slice(0, 10).map((rec) => ({
+      subject: rec.discipline,
+      area: rec.areaLabel,
+      topic: `[Ciclo ${rec.cycle} • IPE ${rec.ipeScore.toFixed(1)}] ${rec.topic}`,
+      rawTopic: rec.topic,
+      criticalPriority: rec.criticalPriority,
+      cycle: rec.cycle,
+    }));
 
-    // 2. Combina fraquezas reais com grade essencial do ENEM
-    const subjectQueue: Array<{ subject: string; area: string; topic: string }> = [];
-    for (const weak of prioritizedWeak.slice(0, 4)) {
-      subjectQueue.push({
-        subject: weak.subject,
-        area: weak.area,
-        topic: weak.topic,
-      });
-    }
-    for (const fallback of DEFAULT_ENEM_POOL) {
-      if (!subjectQueue.some((s) => s.subject.toLowerCase() === fallback.subject.toLowerCase())) {
-        subjectQueue.push(fallback);
-      }
-    }
-
-    // 3. Verifica revisões SM-2 pendentes
+    // 2. Verifica revisões espaçadas pendentes (ciclo 1–7–21–45 dias / SM-2)
     const dueSm2Count = await prisma.spacedRepetition.count({
       where: { userId, nextReviewDate: { lte: new Date() } },
     });
@@ -159,26 +372,28 @@ export class StudyPlanService {
         userId,
         dayOfWeek: day,
         slotOrder: 1,
-        subject: dueSm2Count > 0 && day % 2 === 0 ? "Revisão SM-2" : secondary.subject,
-        area: dueSm2Count > 0 && day % 2 === 0 ? "Multidisciplinar" : secondary.area,
+        subject:
+          dueSm2Count > 0 && day % 2 === 0 ? "Revisão 1-7-21-45d" : secondary.subject,
+        area:
+          dueSm2Count > 0 && day % 2 === 0 ? "Multidisciplinar" : secondary.area,
         topic:
           dueSm2Count > 0 && day % 2 === 0
-            ? `Reforço espaçado (${Math.min(dueSm2Count, 10)} questões prioritárias)`
-            : `Bateria de 10 questões — ${secondary.topic}`,
+            ? `Revisão Ativa Espaçada 1–7–21–45 dias (${Math.min(dueSm2Count, 10)} questões prioritárias)`
+            : `Bateria Zona Verde (8–12 questões) — ${secondary.rawTopic}`,
         durationMinutes: slotMinutes,
         activityType: dueSm2Count > 0 && day % 2 === 0 ? "SM2" : "QUESTIONS",
         weekStart,
       });
     }
 
-    // Sábado (6): Oficina de Redação Nota 1000 + Revisão
+    // Sábado (6): Oficina de Redação Nota 1000 (Cartilha 2026) + Revisão Crítica IPE
     newItems.push({
       userId,
       dayOfWeek: 6,
       slotOrder: 0,
       subject: "Redação",
-      area: "Linguagens",
-      topic: "Prática Dissertativa-Argumentativa (Oficina Nota 1000)",
+      area: "Linguagens e Códigos",
+      topic: "Oficina Nota 1000 (Cartilha INEP 2026 — Repertório Produtivo e 5 Elementos C5)",
       durationMinutes: Math.max(45, slotMinutes),
       activityType: "ESSAY",
       weekStart,
@@ -189,20 +404,20 @@ export class StudyPlanService {
       slotOrder: 1,
       subject: subjectQueue[0].subject,
       area: subjectQueue[0].area,
-      topic: `Reforço no maior ponto de atenção: ${subjectQueue[0].subject}`,
+      topic: `Prioridade Crítica (${subjectQueue[0].criticalPriority} pts): ${subjectQueue[0].rawTopic}`,
       durationMinutes: slotMinutes,
       activityType: "QUESTIONS",
       weekStart,
     });
 
-    // Domingo (7): Mini-Simulado Cronometrado + Análise TRI
+    // Domingo (7): Simulado Cronometrado + Diagnóstico Zona Verde TRI
     newItems.push({
       userId,
       dayOfWeek: 7,
       slotOrder: 0,
       subject: "Simulado ENEM",
       area: "Todas as Áreas",
-      topic: `Simulado Cronometrado + Simulador SISU${input.targetCourse ? ` (${input.targetCourse})` : ""}`,
+      topic: `Simulado Cronometrado + Diagnóstico Zona Verde TRI${input.targetCourse ? ` (${input.targetCourse})` : ""}`,
       durationMinutes: Math.max(45, dailyMinutes),
       activityType: "SIMULADO",
       weekStart,
@@ -227,7 +442,12 @@ export class StudyPlanService {
       totalItems: saved.length,
       completedCount: 0,
       progressPercent: 0,
-      prioritizedSubjects: prioritizedWeak.slice(0, 3).map((w) => w.subject),
+      currentCycle: ranked.recommendedCycle,
+      cycleMeta: ranked.cycleMeta,
+      prioritizedSubjects: Array.from(
+        new Set(ranked.recommendations.slice(0, 4).map((w) => w.discipline))
+      ).slice(0, 3),
+      topRecommendations: ranked.recommendations.slice(0, 8),
       items: saved,
     };
   }

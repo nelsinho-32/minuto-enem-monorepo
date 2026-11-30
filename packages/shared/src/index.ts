@@ -17,3 +17,4 @@ export * from "./schemas/spaced-repetition.schema";
 export * from "./schemas/essay.schema";
 export * from "./schemas/ai.schema";
 export * from "./constants/sisu-courses";
+export * from "./constants/enem-essays";

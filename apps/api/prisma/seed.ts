@@ -32,11 +32,48 @@ interface RawQuestionData {
   year?: number;
   area: string;
   subject?: string;
+  topic?: string | null;
   text: string;
   options: string[];
   correctAnswer: number;
   explanation?: string;
   errorRate?: number | null;
+  questionNumber?: string | null;
+  sourceReference?: string | null;
+  applicationType?: "REGULAR" | "PPL_REAPLICACAO" | "ESPECIAL" | "INEDITO";
+  isAnnulled?: boolean;
+  nationalAccuracyPct?: number | null;
+  testletGroupId?: string | null;
+}
+
+interface IpeTaxonomySeedEntry {
+  area: string;
+  areaLabel: string;
+  discipline: string;
+  subjectSlug: string;
+  topic: string;
+  ipeScore: number;
+  priorityTier: "MAXIMA" | "ALTA" | "MEDIA" | "COMPLEMENTAR";
+  isEmerging: boolean;
+  cycle: number;
+  prerequisites: string[];
+}
+
+interface EnemAuditSeedEntry {
+  year: number;
+  applicationType: "REGULAR" | "PPL_REAPLICACAO" | "ESPECIAL" | "INEDITO";
+  bookletColor: string;
+  questionNumber: string;
+  area: string;
+  areaLabel: string;
+  discipline: string;
+  officialAnswer: string;
+  isAnnulled: boolean;
+  topicAndContext: string;
+  nationalAccuracyPct: number | null;
+  testletGroupId: string | null;
+  sourceCode: string;
+  sourceReference: string;
 }
 
 const AREA_LABELS: Record<string, string> = {
@@ -528,6 +565,110 @@ async function main() {
   );
 
   // =========================================================================
+  // ETAPA 1B: TAXONOMIA PADRONIZADA IPE (89 CONTEÚDOS OFICIAIS + 4 CICLOS)
+  // =========================================================================
+  console.log("\n==================================================");
+  console.log("📊 ETAPA 1B: Importando Taxonomia Padronizada IPE (89 Conteúdos)...");
+  console.log("==================================================");
+
+  const ipeTaxonomyPath = path.join(dataDir, "ipe-taxonomy.json");
+  let totalIpeTopicsUpserted = 0;
+
+  if (fs.existsSync(ipeTaxonomyPath)) {
+    const ipeEntries: IpeTaxonomySeedEntry[] = JSON.parse(
+      fs.readFileSync(ipeTaxonomyPath, "utf-8")
+    );
+
+    for (const entry of ipeEntries) {
+      let subjectRecord =
+        subjectMap.get(entry.subjectSlug) ||
+        subjectMap.get(entry.discipline.toLowerCase());
+
+      if (!subjectRecord) {
+        const resolved = await questionService.resolveSubject(
+          entry.subjectSlug || entry.discipline
+        );
+        if (resolved) {
+          subjectRecord = resolved;
+          subjectMap.set(entry.subjectSlug, resolved);
+        }
+      }
+      if (!subjectRecord) continue;
+
+      const ipeTopicSlug =
+        slugifyText(entry.topic) || `${subjectRecord.slug}-ipe`;
+
+      await prisma.topic.upsert({
+        where: {
+          subjectId_slug: {
+            subjectId: subjectRecord.id,
+            slug: ipeTopicSlug,
+          },
+        },
+        create: {
+          name: entry.topic,
+          slug: ipeTopicSlug,
+          description: `Conteúdo padronizado da Matriz ENEM (${entry.discipline} • ${entry.areaLabel}) — IPE ${entry.ipeScore.toFixed(1)} (${entry.priorityTier}) • Ciclo ${entry.cycle}.`,
+          ipeScore: entry.ipeScore,
+          priorityTier: entry.priorityTier,
+          isEmerging: Boolean(entry.isEmerging),
+          studyCycle: entry.cycle,
+          prerequisites: Array.isArray(entry.prerequisites)
+            ? entry.prerequisites
+            : [],
+          subjectId: subjectRecord.id,
+        },
+        update: {
+          name: entry.topic,
+          ipeScore: entry.ipeScore,
+          priorityTier: entry.priorityTier,
+          isEmerging: Boolean(entry.isEmerging),
+          studyCycle: entry.cycle,
+          prerequisites: Array.isArray(entry.prerequisites)
+            ? entry.prerequisites
+            : [],
+        },
+      });
+      totalIpeTopicsUpserted++;
+    }
+
+    // Também enriquece os tópicos originados do materias.json com o IPE mais próximo da mesma matéria
+    const allTopics = await prisma.topic.findMany({
+      where: { ipeScore: null },
+      include: { subject: { select: { slug: true } } },
+    });
+    for (const orphanTopic of allTopics) {
+      const sameSubjectIpe = ipeEntries.filter(
+        (e) => e.subjectSlug === orphanTopic.subject.slug
+      );
+      if (sameSubjectIpe.length === 0) continue;
+
+      const normName = slugifyText(orphanTopic.name);
+      const bestMatch =
+        sameSubjectIpe.find(
+          (e) =>
+            normName.includes(slugifyText(e.topic)) ||
+            slugifyText(e.topic).includes(normName)
+        ) || sameSubjectIpe[0];
+
+      await prisma.topic.update({
+        where: { id: orphanTopic.id },
+        data: {
+          ipeScore: bestMatch.ipeScore,
+          priorityTier: bestMatch.priorityTier,
+          isEmerging: Boolean(bestMatch.isEmerging),
+          studyCycle: bestMatch.cycle,
+          prerequisites: bestMatch.prerequisites,
+        },
+      });
+    }
+
+    console.log(
+      `✅ [Etapa 1B Concluída] ${totalIpeTopicsUpserted} conteúdos padronizados IPE sincronizados com Ciclo e Pré-requisitos!`
+    );
+  }
+
+  // =========================================================================
   // ETAPA 2: QUESTÕES, ENUNCIADOS, ALTERNATIVAS, TAXA DE ERRO E PARÂMETROS TRI
   // =========================================================================
   console.log("\n==================================================");
@@ -789,6 +930,141 @@ async function main() {
   console.log(
     `✅ [Etapa 2 Concluída] ${totalQuestionsProcessed} Questões importadas e calibradas com métricas TRI!`
   );
+
+  // =========================================================================
+  // ETAPA 2B: BANCO AUDITADO INEP 2024–2026 (555 QUESTÕES REGULAR CADERNO AZUL)
+  // =========================================================================
+  console.log("\n==================================================");
+  console.log("🏛️  ETAPA 2B: Importando Base Auditada INEP 2024–2026 (555 Questões Caderno Azul)...");
+  console.log("==================================================");
+
+  const enemAuditPath = path.join(dataDir, "enem-audit-2024-2026.json");
+  let totalAuditedQuestionsUpserted = 0;
+
+  if (fs.existsSync(enemAuditPath)) {
+    const auditItems: EnemAuditSeedEntry[] = JSON.parse(
+      fs.readFileSync(enemAuditPath, "utf-8")
+    );
+
+    const AUDIT_BATCH_SIZE = 50;
+    for (let i = 0; i < auditItems.length; i += AUDIT_BATCH_SIZE) {
+      const batch = auditItems.slice(i, i + AUDIT_BATCH_SIZE);
+
+      await prisma.$transaction(async (tx) => {
+        for (const item of batch) {
+          const officialLetter = String(item.officialAnswer || "A").toUpperCase();
+          const correctIdx =
+            letterToIdx[officialLetter] !== undefined
+              ? letterToIdx[officialLetter]
+              : 0;
+
+          const nationalAcc =
+            item.nationalAccuracyPct !== null &&
+            item.nationalAccuracyPct !== undefined
+              ? Number(item.nationalAccuracyPct)
+              : null;
+
+          // Quando há taxa oficial de acerto nacional nos Microdados INEP (2024–2025),
+          // o errorRate oficial é (100 - nationalAccuracyPct)
+          const computedErrorRate =
+            nationalAcc !== null
+              ? Number(Math.max(0, Math.min(100, 100 - nationalAcc)).toFixed(1))
+              : estimateQuestionErrorRate(
+                  item.topicAndContext,
+                  item.year,
+                  item.questionNumber
+                );
+
+          const triMetrics = triService.calculateQuestionWeight(computedErrorRate);
+
+          const [parsedTopicTitle] = String(item.topicAndContext || "").split(":");
+          const topicLabel = (parsedTopicTitle || item.topicAndContext || item.discipline).trim();
+
+          // Metadado oficial auditado INEP (sem enunciado/alternativas extraídos do PDF ainda).
+          // `hasRealStatement: false` garante que este registro fique oculto de quizzes/simulados do aluno.
+          const auditedStatement =
+            `[Referência Oficial INEP ${item.year} • Caderno ${item.bookletColor} • Questão ${item.questionNumber} — ${item.discipline}]\n\n` +
+            `Contexto e Habilidade Auditada: ${item.topicAndContext}.\n` +
+            `Fonte: ${item.sourceReference}.`;
+
+          const auditedOptions: string[] = [];
+
+          const auditedExplanation = item.isAnnulled
+            ? `Item oficialmente ANULADO pelo INEP (${item.sourceReference}). Conforme regra psicométrica da TRI, questões anuladas não entram na estimação da proficiência.`
+            : `Gabarito Oficial INEP: Alternativa ${officialLetter}. Tópico/Contexto: ${item.topicAndContext}. ` +
+              (nationalAcc !== null
+                ? `Taxa de acerto nacional (Microdados INEP ${item.year}): ${nationalAcc.toFixed(1)}% (${
+                    nationalAcc >= 45
+                      ? "Zona Verde TRI — prioridade máxima de coerência pedagógica"
+                      : nationalAcc < 31
+                        ? "Questão Gargalo (<31% de acerto nacional)"
+                        : "Dificuldade intermediária"
+                  }). `
+                : `Aplicação ${item.year} (${item.sourceCode}) — aguardando liberação de microdados para taxa nacional. `) +
+              `Fonte: ${item.sourceReference}.`;
+
+          const existingAudited = await tx.question.findFirst({
+            where: {
+              year: item.year,
+              questionNumber: item.questionNumber,
+              applicationType: item.applicationType || "REGULAR",
+            },
+          });
+
+          if (existingAudited) {
+            await tx.question.update({
+              where: { id: existingAudited.id },
+              data: {
+                area: item.areaLabel,
+                subject: item.discipline,
+                topic: topicLabel,
+                difficulty: triMetrics.difficultyTier,
+                errorRate: triMetrics.errorRate,
+                questionNumber: item.questionNumber,
+                sourceReference: item.sourceReference,
+                applicationType: item.applicationType || "REGULAR",
+                isAnnulled: Boolean(item.isAnnulled),
+                hasRealStatement: false,
+                nationalAccuracyPct: nationalAcc,
+                testletGroupId: item.testletGroupId || null,
+                text: auditedStatement,
+                options: auditedOptions,
+                correctAnswer: correctIdx,
+                explanation: auditedExplanation,
+              },
+            });
+          } else {
+            await tx.question.create({
+              data: {
+                year: item.year,
+                area: item.areaLabel,
+                subject: item.discipline,
+                topic: topicLabel,
+                difficulty: triMetrics.difficultyTier,
+                errorRate: triMetrics.errorRate,
+                questionNumber: item.questionNumber,
+                sourceReference: item.sourceReference,
+                applicationType: item.applicationType || "REGULAR",
+                isAnnulled: Boolean(item.isAnnulled),
+                hasRealStatement: false,
+                nationalAccuracyPct: nationalAcc,
+                testletGroupId: item.testletGroupId || null,
+                text: auditedStatement,
+                options: auditedOptions,
+                correctAnswer: correctIdx,
+                explanation: auditedExplanation,
+              },
+            });
+          }
+          totalAuditedQuestionsUpserted++;
+        }
+      });
+    }
+
+    console.log(
+      `✅ [Etapa 2B Concluída] ${totalAuditedQuestionsUpserted} questões auditadas (2024–2026 Regular Azul) sincronizadas com Microdados INEP e referências oficiais!`
+    );
+  }
 
   console.log("🔗 Sincronizando vínculos entre Matérias, Tópicos, Lições e Questões...");
   await questionService.ensureAllSubjectsSynchronized();

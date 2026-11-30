@@ -21,7 +21,16 @@ import { QuestionContentRenderer } from '@/components/QuestionContentRenderer';
 import { OptionButton } from '@/components/OptionButton';
 import { SisuCoursePickerModal } from '@/components/SisuCoursePickerModal';
 import { TriHistoryChart } from '@/components/TriHistoryChart';
-import { searchSisuCourses, type QuizQuestion } from '@minuto-enem/shared';
+import {
+  searchSisuCourses,
+  ENEM_TRI_AREA_SCALES,
+  ENEM_OFFICIAL_NATIONAL_AVERAGES_2021_2025,
+  TRI_SOURCE_BADGE,
+  resolveTriAreaCode,
+  calculateAsymmetricAreaTriScore,
+  type QuizQuestion,
+  type TriCoherenceAlert,
+} from '@minuto-enem/shared';
 
 interface SimuladoPreset {
   id: string;
@@ -121,57 +130,211 @@ function estimateTriScore(
 ): {
   triScore: number;
   correctCount: number;
+  validQuestionsCount: number;
+  annulledExcludedCount: number;
+  uneditedQuestionsCount: number;
+  isOfficialInepCalibration: boolean;
+  calibrationDisclaimer: string;
   accuracyPercent: number;
   coherenceLabel: string;
+  coherenceAlert: TriCoherenceAlert;
 } {
+  const emptyAlert: TriCoherenceAlert = {
+    detected: false,
+    severity: 'NONE',
+    title: 'Sem dados suficientes',
+    message: 'Responda questões válidas para gerar o diagnóstico de coerência na Zona Verde.',
+    greenZoneTotal: 0,
+    greenZoneCorrect: 0,
+    greenZoneMissedCount: 0,
+    greenZoneAccuracyPercent: 100,
+    hardTotal: 0,
+    hardCorrectCount: 0,
+    estimatedPenaltyPoints: 0,
+    sourceReference: TRI_SOURCE_BADGE,
+  };
+
   if (questions.length === 0) {
-    return { triScore: 300, correctCount: 0, accuracyPercent: 0, coherenceLabel: 'Sem dados' };
+    return {
+      triScore: 312.6,
+      correctCount: 0,
+      validQuestionsCount: 0,
+      annulledExcludedCount: 0,
+      uneditedQuestionsCount: 0,
+      isOfficialInepCalibration: false,
+      calibrationDisclaimer: 'Sem questões válidas para cálculo.',
+      accuracyPercent: 0,
+      coherenceLabel: 'Sem dados',
+      coherenceAlert: emptyAlert,
+    };
   }
 
-  let totalWeight = 0;
-  let earnedWeight = 0;
+  let annulledExcludedCount = 0;
+  let uneditedQuestionsCount = 0;
   let correctCount = 0;
-  let easyTotal = 0;
-  let easyCorrect = 0;
-  let hardCorrect = 0;
+  let greenZoneTotal = 0;
+  let greenZoneCorrect = 0;
+  let hardTotal = 0;
+  let hardCorrectCount = 0;
+
+  const areaBuckets: Record<
+    string,
+    { total: number; correct: number; greenMissed: number; hardHits: number }
+  > = {};
 
   questions.forEach((q, idx) => {
-    const errRate = Math.min(Math.max(Number(q.errorRate ?? 50), 10), 90);
-    const weight = 1 + (100 - errRate) / 100;
-    totalWeight += weight;
-
-    const isCorrect = answers[idx] === q.correctAnswer;
-    if (errRate < 45) {
-      easyTotal++;
-      if (isCorrect) easyCorrect++;
+    if (q.isAnnulled) {
+      annulledExcludedCount++;
+      return;
     }
-    if (errRate > 70 && isCorrect) {
-      hardCorrect++;
+    if (q.isCustom || q.applicationType === 'INEDITO') {
+      uneditedQuestionsCount++;
+    }
+
+    const derivedError =
+      typeof q.nationalAccuracyPct === 'number'
+        ? 100 - q.nationalAccuracyPct
+        : Number(q.errorRate ?? 50);
+    const errRate = Math.min(Math.max(derivedError, 5), 95);
+    const isCorrect = answers[idx] === q.correctAnswer;
+    const areaCode = resolveTriAreaCode(q.area, q.subject);
+
+    if (!areaBuckets[areaCode]) {
+      areaBuckets[areaCode] = { total: 0, correct: 0, greenMissed: 0, hardHits: 0 };
+    }
+    areaBuckets[areaCode].total++;
+
+    if (errRate <= 55) {
+      greenZoneTotal++;
+      if (isCorrect) greenZoneCorrect++;
+      else areaBuckets[areaCode].greenMissed++;
+    }
+    if (errRate > 70) {
+      hardTotal++;
+      if (isCorrect) {
+        hardCorrectCount++;
+        areaBuckets[areaCode].hardHits++;
+      }
     }
     if (isCorrect) {
       correctCount++;
-      earnedWeight += weight;
+      areaBuckets[areaCode].correct++;
     }
   });
 
-  const weightedRatio = totalWeight > 0 ? earnedWeight / totalWeight : 0;
-  // Penalidade leve de coerência TRI se acertou difíceis mas errou muitas fáceis
-  let coherenceFactor = 1.0;
-  let coherenceLabel = 'Alta Coerência TRI';
-  if (easyTotal >= 3 && easyCorrect / easyTotal < 0.45 && hardCorrect >= 2) {
-    coherenceFactor = 0.91;
-    coherenceLabel = 'Atenção: Padrão de Chute Detectado';
-  } else if (weightedRatio < 0.4) {
-    coherenceLabel = 'Coerência em Desenvolvimento';
+  const validQuestionsCount = questions.length - annulledExcludedCount;
+  if (validQuestionsCount <= 0) {
+    return {
+      triScore: 312.6,
+      correctCount: 0,
+      validQuestionsCount: 0,
+      annulledExcludedCount,
+      uneditedQuestionsCount,
+      isOfficialInepCalibration: false,
+      calibrationDisclaimer:
+        'Todas as questões do caderno foram marcadas como anuladas e excluídas do cálculo TRI.',
+      accuracyPercent: 0,
+      coherenceLabel: 'Questões anuladas excluídas',
+      coherenceAlert: emptyAlert,
+    };
   }
 
-  const triScore = Math.round(320 + weightedRatio * 640 * coherenceFactor);
-  const accuracyPercent = Math.round((correctCount / questions.length) * 100);
+  const greenZoneMissedCount = greenZoneTotal - greenZoneCorrect;
+  const greenZoneAccuracyRatio =
+    greenZoneTotal > 0 ? greenZoneCorrect / greenZoneTotal : 0.75;
+  const greenZoneAccuracyPercent = Number((greenZoneAccuracyRatio * 100).toFixed(1));
+
+  const incoherenceDetected =
+    greenZoneTotal > 0 &&
+    greenZoneMissedCount >= 1 &&
+    hardCorrectCount >= 1 &&
+    (greenZoneAccuracyRatio < 0.65 || (greenZoneMissedCount >= 2 && hardCorrectCount >= 1));
+
+  let weightedAreaScoreSum = 0;
+  let unpenalizedAreaScoreSum = 0;
+
+  Object.entries(areaBuckets).forEach(([areaCode, stats]) => {
+    const rawRatio = stats.correct / Math.max(stats.total, 1);
+    const penaltyMult =
+      incoherenceDetected && stats.greenMissed > 0 && stats.hardHits > 0
+        ? Math.max(0.75, 1 - Math.min(0.22, (stats.greenMissed / Math.max(stats.total, 1)) * 0.45))
+        : 1.0;
+
+    const unpenalized = calculateAsymmetricAreaTriScore(areaCode, rawRatio, 1.0);
+    const penalized = calculateAsymmetricAreaTriScore(areaCode, rawRatio, penaltyMult);
+
+    unpenalizedAreaScoreSum += unpenalized * stats.total;
+    weightedAreaScoreSum += penalized * stats.total;
+  });
+
+  const triScore = Math.round(weightedAreaScoreSum / validQuestionsCount);
+  const unpenalizedTri = Math.round(unpenalizedAreaScoreSum / validQuestionsCount);
+  const estimatedPenaltyPoints = incoherenceDetected
+    ? Math.max(10, unpenalizedTri - triScore)
+    : 0;
+
+  const severity: 'NONE' | 'WARNING' | 'CRITICAL' = !incoherenceDetected
+    ? 'NONE'
+    : greenZoneAccuracyRatio < 0.45 && hardCorrectCount >= 2
+      ? 'CRITICAL'
+      : 'WARNING';
+
+  const coherenceAlert: TriCoherenceAlert = incoherenceDetected
+    ? {
+        detected: true,
+        severity,
+        title:
+          severity === 'CRITICAL'
+            ? 'Alerta Crítico: Incoerência na Zona Verde TRI'
+            : 'Atenção: Incoerência na Zona Verde Detectada',
+        message: `Você acertou ${hardCorrectCount} questão(ões) difícil(eis), mas errou ${greenZoneMissedCount} de ${greenZoneTotal} questão(ões) de alta taxa de acerto nacional (Zona Verde < 600 pts). No modelo TRI 3PL do INEP, esse padrão reduz o peso dos acertos difíceis pelo parâmetro c (chute casual), descontando ~${estimatedPenaltyPoints} pts.`,
+        greenZoneTotal,
+        greenZoneCorrect,
+        greenZoneMissedCount,
+        greenZoneAccuracyPercent,
+        hardTotal,
+        hardCorrectCount,
+        estimatedPenaltyPoints,
+        sourceReference: TRI_SOURCE_BADGE,
+      }
+    : {
+        detected: false,
+        severity: 'NONE',
+        title: 'Zona Verde Blindada (Alta Coerência TRI)',
+        message: `Excelente consistência: ${greenZoneCorrect}/${greenZoneTotal} acertos na Zona Verde (${greenZoneAccuracyPercent}%). Seus acertos em questões médias e difíceis foram integralmente valorizados na régua assimétrica por área.`,
+        greenZoneTotal,
+        greenZoneCorrect,
+        greenZoneMissedCount,
+        greenZoneAccuracyPercent,
+        hardTotal,
+        hardCorrectCount,
+        estimatedPenaltyPoints: 0,
+        sourceReference: TRI_SOURCE_BADGE,
+      };
+
+  const coherenceLabel = incoherenceDetected
+    ? 'Atenção: Incoerência na Zona Verde'
+    : greenZoneAccuracyRatio >= 0.7
+      ? 'Alta Coerência TRI (Zona Verde Blindada)'
+      : 'Coerência em Desenvolvimento';
+
+  const isOfficialInepCalibration = uneditedQuestionsCount === 0;
+  const calibrationDisclaimer = isOfficialInepCalibration
+    ? 'Escala assimétrica por área calibrada sobre os Microdados Oficiais do INEP (2015–2025).'
+    : 'Estimativa Pedagógica: este simulado contém questões inéditas/autorais; a nota é uma estimativa pedagógica e não calibração TRI oficial do INEP.';
+
+  const accuracyPercent = Math.round((correctCount / validQuestionsCount) * 100);
   return {
     triScore: Math.min(1000, Math.max(300, triScore)),
     correctCount,
+    validQuestionsCount,
+    annulledExcludedCount,
+    uneditedQuestionsCount,
+    isOfficialInepCalibration,
+    calibrationDisclaimer,
     accuracyPercent,
     coherenceLabel,
+    coherenceAlert,
   };
 }
 
@@ -449,20 +612,31 @@ export default function SimuladoScreen() {
   );
 
   const areaBreakdown = useMemo(() => {
-    const map = new Map<string, { total: number; correct: number }>();
+    const map = new Map<string, { total: number; correct: number; subject?: string }>();
     questions.forEach((q, idx) => {
+      if (q.isAnnulled) return;
       const area = q.area || 'Geral';
-      const acc = map.get(area) || { total: 0, correct: 0 };
+      const acc = map.get(area) || { total: 0, correct: 0, subject: q.subject };
       acc.total += 1;
       if (answers[idx] === q.correctAnswer) acc.correct += 1;
       map.set(area, acc);
     });
-    return Array.from(map.entries()).map(([area, stats]) => ({
-      area,
-      total: stats.total,
-      correct: stats.correct,
-      pct: Math.round((stats.correct / Math.max(stats.total, 1)) * 100),
-    }));
+    return Array.from(map.entries()).map(([area, stats]) => {
+      const ratio = stats.correct / Math.max(stats.total, 1);
+      const areaCode = resolveTriAreaCode(area, stats.subject);
+      const scale = ENEM_TRI_AREA_SCALES[areaCode];
+      const triAreaScore = calculateAsymmetricAreaTriScore(areaCode, ratio, 1.0);
+      return {
+        area,
+        areaCode,
+        total: stats.total,
+        correct: stats.correct,
+        pct: Math.round(ratio * 100),
+        triAreaScore,
+        nationalAvg2025: scale.nationalAvg2025,
+        ceiling2025: scale.ceiling2025,
+      };
+    });
   }, [questions, answers]);
 
   const currentQuestion = questions[currentIdx];
@@ -871,12 +1045,21 @@ export default function SimuladoScreen() {
               },
             ]}
           >
-            <Text style={styles.scoreHeroEyebrow}>NOTA TRI ESTIMADA</Text>
+            <Text style={styles.scoreHeroEyebrow}>
+              {resultMetrics.isOfficialInepCalibration
+                ? 'NOTA TRI ESTIMADA (ESCALA ASSIMÉTRICA INEP)'
+                : 'NOTA TRI — ESTIMATIVA PEDAGÓGICA'}
+            </Text>
             <Text style={styles.scoreHeroNumber}>{resultMetrics.triScore}</Text>
             <Text style={styles.scoreHeroSub}>
-              {resultMetrics.correctCount} de {questions.length} acertos (
+              {resultMetrics.correctCount} de {resultMetrics.validQuestionsCount} acertos válidos (
               {resultMetrics.accuracyPercent}%) • {resultMetrics.coherenceLabel}
             </Text>
+            {resultMetrics.annulledExcludedCount > 0 && (
+              <Text style={{ color: '#FCD34D', fontSize: 11.5, fontWeight: '700', marginTop: 4 }}>
+                {resultMetrics.annulledExcludedCount} questão(ões) anulada(s) excluída(s) do cálculo oficial
+              </Text>
+            )}
 
             <View style={styles.goalCompareBox}>
               <FontAwesome5
@@ -892,6 +1075,157 @@ export default function SimuladoScreen() {
             </View>
           </View>
 
+          {/* CARD COMPACTO: DIAGNÓSTICO TRI & ZONA VERDE + MÉDIAS NACIONAIS INEP (2021–2025) */}
+          <View
+            style={[
+              styles.sectionCard,
+              {
+                backgroundColor: theme.surface,
+                borderColor: resultMetrics.coherenceAlert.detected ? '#F59E0B' : theme.border,
+              },
+            ]}
+          >
+            <View
+              style={{
+                flexDirection: 'row',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                flexWrap: 'wrap',
+                gap: 8,
+              }}
+            >
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                <FontAwesome5
+                  name={
+                    resultMetrics.coherenceAlert.detected
+                      ? 'exclamation-triangle'
+                      : 'shield-alt'
+                  }
+                  size={15}
+                  color={resultMetrics.coherenceAlert.detected ? '#D97706' : '#16A34A'}
+                />
+                <Text style={[styles.sectionTitle, { color: theme.text }]}>
+                  Diagnóstico TRI
+                </Text>
+              </View>
+              <View
+                style={{
+                  backgroundColor: theme.isDark ? '#0C4A6E' : '#E0F2FE',
+                  borderColor: theme.isDark ? '#0369A1' : '#BAE6FD',
+                  borderWidth: 1,
+                  borderRadius: 999,
+                  paddingHorizontal: 10,
+                  paddingVertical: 3,
+                }}
+              >
+                <Text
+                  style={{
+                    fontSize: 10.5,
+                    fontWeight: '800',
+                    color: theme.isDark ? '#38BDF8' : '#0369A1',
+                  }}
+                >
+                  {TRI_SOURCE_BADGE}
+                </Text>
+              </View>
+            </View>
+
+            <View
+              style={{
+                marginTop: 12,
+                padding: 12,
+                borderRadius: 12,
+                borderWidth: 1,
+                backgroundColor: resultMetrics.coherenceAlert.detected
+                  ? theme.isDark
+                    ? '#451A03'
+                    : '#FEF3C7'
+                  : theme.isDark
+                    ? '#052E16'
+                    : '#DCFCE7',
+                borderColor: resultMetrics.coherenceAlert.detected ? '#F59E0B' : '#86EFAC',
+              }}
+            >
+              <Text
+                style={{
+                  fontSize: 13,
+                  fontWeight: '800',
+                  color: resultMetrics.coherenceAlert.detected
+                    ? theme.isDark
+                      ? '#FCD34D'
+                      : '#92400E'
+                    : theme.isDark
+                      ? '#4ADE80'
+                      : '#166534',
+                }}
+              >
+                {resultMetrics.coherenceAlert.title}
+              </Text>
+              <Text
+                style={{
+                  fontSize: 12,
+                  lineHeight: 17,
+                  marginTop: 4,
+                  color: resultMetrics.coherenceAlert.detected
+                    ? theme.isDark
+                      ? '#FDE68A'
+                      : '#78350F'
+                    : theme.isDark
+                      ? '#BBF7D0'
+                      : '#15803D',
+                }}
+              >
+                {resultMetrics.coherenceAlert.message}
+              </Text>
+            </View>
+
+            {/* Comparativo com Médias Nacionais Oficiais do INEP (2021–2025) */}
+            <View style={{ marginTop: 12, gap: 8 }}>
+              <Text style={{ fontSize: 12.5, fontWeight: '800', color: theme.text }}>
+                Comparativo com Médias Nacionais Oficiais do INEP (2021–2025)
+              </Text>
+              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+                {ENEM_OFFICIAL_NATIONAL_AVERAGES_2021_2025.map((ed) => {
+                  const diff = Math.round(resultMetrics.triScore - ed.objectiveAverage);
+                  return (
+                    <View
+                      key={ed.year}
+                      style={{
+                        flexGrow: 1,
+                        minWidth: 92,
+                        padding: 8,
+                        borderRadius: 10,
+                        borderWidth: 1,
+                        borderColor: theme.border,
+                        backgroundColor: theme.surfaceMuted,
+                        alignItems: 'center',
+                      }}
+                    >
+                      <Text style={{ fontSize: 10.5, fontWeight: '700', color: theme.textMuted }}>
+                        ENEM {ed.year}
+                      </Text>
+                      <Text style={{ fontSize: 13.5, fontWeight: '900', color: theme.text }}>
+                        {ed.objectiveAverage.toFixed(1).replace('.', ',')}
+                      </Text>
+                      <Text
+                        style={{
+                          fontSize: 10,
+                          fontWeight: '800',
+                          color: diff >= 0 ? '#16A34A' : '#D97706',
+                        }}
+                      >
+                        {diff >= 0 ? `+${diff} pts` : `${diff} pts`}
+                      </Text>
+                    </View>
+                  );
+                })}
+              </View>
+              <Text style={{ fontSize: 11, color: theme.textMuted, lineHeight: 16 }}>
+                {resultMetrics.calibrationDisclaimer}
+              </Text>
+            </View>
+          </View>
+
           {/* DESEMPENHO POR ÁREA */}
           <View
             style={[
@@ -900,7 +1234,7 @@ export default function SimuladoScreen() {
             ]}
           >
             <Text style={[styles.sectionTitle, { color: theme.text }]}>
-              Desempenho por Área
+              Desempenho por Área (Escala Assimétrica TRI)
             </Text>
             {areaBreakdown.map((item) => (
               <View key={item.area} style={{ marginTop: 12 }}>
@@ -909,7 +1243,9 @@ export default function SimuladoScreen() {
                     {item.area}
                   </Text>
                   <Text style={[styles.areaValue, { color: theme.primary }]}>
-                    {item.correct}/{item.total} ({item.pct}%)
+                    {item.correct}/{item.total} ({item.pct}%) • ~{item.triAreaScore} TRI (Média INEP:{' '}
+                    {item.nationalAvg2025.toFixed(1).replace('.', ',')} | Teto:{' '}
+                    {item.ceiling2025.toFixed(1).replace('.', ',')})
                   </Text>
                 </View>
                 <View
@@ -1033,6 +1369,11 @@ export default function SimuladoScreen() {
             targetScore={targetScore}
             targetCourse={targetCourse}
             targetInstitution={targetInstitution}
+            coherenceAlert={resultMetrics.coherenceAlert}
+            currentTriScore={resultMetrics.triScore}
+            isOfficialInepCalibration={resultMetrics.isOfficialInepCalibration}
+            calibrationDisclaimer={resultMetrics.calibrationDisclaimer}
+            annulledExcludedCount={resultMetrics.annulledExcludedCount}
           />
 
           <TouchableOpacity

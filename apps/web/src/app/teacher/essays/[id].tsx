@@ -22,6 +22,9 @@ import { RoleGuard } from '@/components/RoleGuard';
 import {
   ENEM_COMPETENCIES,
   CompetencyLevelValues,
+  ENEM_ZERO_SCORE_SITUATIONS_2026,
+  ENEM_CARTILHA_2026_ALERTS,
+  ENEM_ESSAY_CARTILHA_SOURCE,
   type EssayAnnotation,
   type EnemEssayAiDraft,
 } from '@minuto-enem/shared';
@@ -56,6 +59,88 @@ export default function TeacherGradeEssayScreen() {
   const [aiDraft, setAiDraft] = useState<EnemEssayAiDraft | null>(null);
   const [isAiSuggestionActive, setIsAiSuggestionActive] = useState<boolean>(false);
   const [showTranscription, setShowTranscription] = useState<boolean>(false);
+
+  // Estados Cartilha do Participante INEP 2026 (C2 Repertório de Bolso, C5 5 Elementos, 10 Situações Nota Zero)
+  const [pocketRepertoireFlag, setPocketRepertoireFlag] = useState<boolean>(false);
+  const [observeVsProposeFlag, setObserveVsProposeFlag] = useState<boolean>(false);
+  const [selectedZeroSituation, setSelectedZeroSituation] = useState<string | null>(null);
+  const [c5Elements, setC5Elements] = useState<{
+    agente: boolean;
+    acao: boolean;
+    meio: boolean;
+    efeito: boolean;
+    detalhamento: boolean;
+  }>({
+    agente: true,
+    acao: true,
+    meio: true,
+    efeito: false,
+    detalhamento: false,
+  });
+
+  const handleTogglePocketRepertoire = () => {
+    const next = !pocketRepertoireFlag;
+    setPocketRepertoireFlag(next);
+    if (next) {
+      if (competency2 > 120) setCompetency2(120);
+      if (!generalFeedback.includes('Repertório de Bolso')) {
+        handleInsertRubric(ENEM_CARTILHA_2026_ALERTS.pocketRepertoireWarning);
+      }
+    }
+  };
+
+  const handleToggleObserveVsPropose = () => {
+    const next = !observeVsProposeFlag;
+    setObserveVsProposeFlag(next);
+    if (next && !generalFeedback.includes('Constatar vs. Propor')) {
+      handleInsertRubric(ENEM_CARTILHA_2026_ALERTS.observeVsProposeWarning);
+    }
+  };
+
+  const handleToggleC5Element = (key: keyof typeof c5Elements) => {
+    const next = { ...c5Elements, [key]: !c5Elements[key] };
+    setC5Elements(next);
+    const count = Object.values(next).filter(Boolean).length;
+    setCompetency5(count * 40);
+  };
+
+  const handleApplyZeroSituation = (code: string) => {
+    if (selectedZeroSituation === code) {
+      setSelectedZeroSituation(null);
+      setCompetency1(120);
+      setCompetency2(120);
+      setCompetency3(120);
+      setCompetency4(120);
+      setCompetency5(120);
+      return;
+    }
+    const found = ENEM_ZERO_SCORE_SITUATIONS_2026.find((s) => s.code === code);
+    setSelectedZeroSituation(code);
+    setCompetency1(0);
+    setCompetency2(0);
+    setCompetency3(0);
+    setCompetency4(0);
+    setCompetency5(0);
+    if (found) {
+      handleInsertRubric(
+        `[Nota Zero Oficial — Cartilha INEP 2026] ${found.label}: ${found.description}`
+      );
+    }
+  };
+
+  const handleApplyTangenciamentoLock = () => {
+    setCompetency2(40);
+    setCompetency3(40);
+    setCompetency5(40);
+    if (!generalFeedback.includes('Alerta de Tangenciamento')) {
+      handleInsertRubric(ENEM_CARTILHA_2026_ALERTS.tangenciamentoWarning);
+    }
+  };
+
+  const hasTangenciamentoRisk =
+    selectedZeroSituation === null &&
+    ((competency2 === 40 && (competency3 > 40 || competency5 > 40)) ||
+      Math.abs(competency2 - competency3) >= 80);
 
   const applyAiDraftToForm = (draft: EnemEssayAiDraft) => {
     setAiDraft(draft);
@@ -787,10 +872,114 @@ export default function TeacherGradeEssayScreen() {
                 </View>
 
                 {/* Seletor de Notas das 5 Competências do ENEM */}
-                <Text style={styles.competenciesHeading}>Avaliação por Competência (ENEM)</Text>
+                <View
+                  style={{
+                    flexDirection: 'row',
+                    justifyContent: 'space-between',
+                    alignItems: 'center',
+                    flexWrap: 'wrap',
+                    gap: 6,
+                  }}
+                >
+                  <Text style={styles.competenciesHeading}>
+                    Avaliação por Competência (Cartilha INEP 2026)
+                  </Text>
+                  <Text style={{ fontSize: 10.5, fontWeight: '800', color: '#38BDF8' }}>
+                    {ENEM_ESSAY_CARTILHA_SOURCE}
+                  </Text>
+                </View>
                 <Text style={styles.competenciesSub}>
-                  Atribua a pontuação em cada competência oficial (de 0 a 200 pontos):
+                  Atribua a pontuação em cada competência oficial (de 0 a 200 pontos em múltiplos de 40):
                 </Text>
+
+                {/* Seletor Rápido das 10 Situações Oficiais de Nota Zero (Cartilha 2026) */}
+                <View
+                  style={{
+                    backgroundColor: '#1E293B',
+                    borderRadius: 14,
+                    padding: 12,
+                    borderWidth: 1,
+                    borderColor: selectedZeroSituation ? '#DC2626' : '#334155',
+                    marginBottom: 12,
+                    gap: 8,
+                  }}
+                >
+                  <Text style={{ fontSize: 12, fontWeight: '800', color: '#F8FAFC' }}>
+                    Situações Oficiais de Nota Zero (Cartilha INEP 2026 — 10 motivos):
+                  </Text>
+                  <ScrollView
+                    horizontal
+                    showsHorizontalScrollIndicator={false}
+                    contentContainerStyle={{ gap: 6 }}
+                  >
+                    {ENEM_ZERO_SCORE_SITUATIONS_2026.map((sit) => {
+                      const active = selectedZeroSituation === sit.code;
+                      return (
+                        <TouchableOpacity
+                          key={sit.code}
+                          onPress={() => handleApplyZeroSituation(sit.code)}
+                          style={{
+                            paddingHorizontal: 10,
+                            paddingVertical: 6,
+                            borderRadius: 999,
+                            borderWidth: 1,
+                            backgroundColor: active ? '#DC2626' : '#0F172A',
+                            borderColor: active ? '#FCA5A5' : '#334155',
+                          }}
+                        >
+                          <Text
+                            style={{
+                              fontSize: 11,
+                              fontWeight: '800',
+                              color: active ? '#FFFFFF' : '#CBD5E1',
+                            }}
+                          >
+                            {sit.label}
+                          </Text>
+                        </TouchableOpacity>
+                      );
+                    })}
+                  </ScrollView>
+                </View>
+
+                {/* Alerta Automático de Discrepância / Risco de Tangenciamento */}
+                {hasTangenciamentoRisk && (
+                  <View
+                    style={{
+                      backgroundColor: '#FEF3C7',
+                      borderColor: '#F59E0B',
+                      borderWidth: 1,
+                      borderRadius: 12,
+                      padding: 12,
+                      marginBottom: 12,
+                      gap: 8,
+                    }}
+                  >
+                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                      <FontAwesome5 name="exclamation-triangle" size={13} color="#D97706" />
+                      <Text style={{ fontSize: 12.5, fontWeight: '800', color: '#92400E' }}>
+                        Alerta de Discrepância / Risco de Tangenciamento (C2 × C3 × C5)
+                      </Text>
+                    </View>
+                    <Text style={{ fontSize: 11.5, color: '#78350F', lineHeight: 16 }}>
+                      Na grade oficial do INEP, diferença superior a 80 pontos em uma competência aciona terceiro corretor, e o tangenciamento ao tema trava simultaneamente C2, C3 e C5 em 40 pontos.
+                    </Text>
+                    <TouchableOpacity
+                      onPress={handleApplyTangenciamentoLock}
+                      style={{
+                        alignSelf: 'flex-start',
+                        backgroundColor: '#D97706',
+                        paddingHorizontal: 10,
+                        paddingVertical: 6,
+                        borderRadius: 8,
+                      }}
+                    >
+                      <Text style={{ color: '#FFF', fontSize: 11, fontWeight: '800' }}>
+                        Aplicar Trava de Tangenciamento (40 pts em C2, C3 e C5)
+                      </Text>
+                    </TouchableOpacity>
+                  </View>
+                )}
 
                 <View style={styles.competenciesSection}>
                   {ENEM_COMPETENCIES.map((comp) => {
@@ -836,6 +1025,127 @@ export default function TeacherGradeEssayScreen() {
                             );
                           })}
                         </View>
+
+                        {/* Marcador Rápido C2: Repertório de Bolso / Não Produtivo (Cartilha 2026) */}
+                        {comp.index === 2 && (
+                          <View style={{ marginTop: 10, gap: 6 }}>
+                            <TouchableOpacity
+                              onPress={handleTogglePocketRepertoire}
+                              style={{
+                                flexDirection: 'row',
+                                alignItems: 'center',
+                                gap: 8,
+                                paddingHorizontal: 10,
+                                paddingVertical: 8,
+                                borderRadius: 10,
+                                borderWidth: 1,
+                                backgroundColor: pocketRepertoireFlag ? '#FEF3C7' : '#0F172A',
+                                borderColor: pocketRepertoireFlag ? '#F59E0B' : '#334155',
+                              }}
+                            >
+                              <FontAwesome5
+                                name="exclamation-circle"
+                                size={12}
+                                color={pocketRepertoireFlag ? '#D97706' : '#94A3B8'}
+                              />
+                              <Text
+                                style={{
+                                  fontSize: 11.5,
+                                  fontWeight: '800',
+                                  color: pocketRepertoireFlag ? '#92400E' : '#CBD5E1',
+                                  flex: 1,
+                                }}
+                              >
+                                Flag Cartilha 2026: "Repertório de bolso / não produtivo" (limita C2 a 120 pts)
+                              </Text>
+                            </TouchableOpacity>
+                          </View>
+                        )}
+
+                        {/* Marcadores Rápidos C5: Checklist dos 5 Elementos + Constatar vs. Propor */}
+                        {comp.index === 5 && (
+                          <View style={{ marginTop: 10, gap: 8 }}>
+                            <Text style={{ fontSize: 11.5, fontWeight: '800', color: '#CBD5E1' }}>
+                              Checklist dos 5 Elementos Obrigatórios (C5 — 40 pts cada):
+                            </Text>
+                            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+                              {(
+                                [
+                                  { key: 'agente', label: '1. Agente' },
+                                  { key: 'acao', label: '2. Ação' },
+                                  { key: 'meio', label: '3. Meio/Modo' },
+                                  { key: 'efeito', label: '4. Efeito' },
+                                  { key: 'detalhamento', label: '5. Detalhamento' },
+                                ] as const
+                              ).map((el) => {
+                                const checked = c5Elements[el.key];
+                                return (
+                                  <TouchableOpacity
+                                    key={el.key}
+                                    onPress={() => handleToggleC5Element(el.key)}
+                                    style={{
+                                      flexDirection: 'row',
+                                      alignItems: 'center',
+                                      gap: 5,
+                                      paddingHorizontal: 9,
+                                      paddingVertical: 5,
+                                      borderRadius: 8,
+                                      borderWidth: 1,
+                                      backgroundColor: checked ? '#DCFCE7' : '#0F172A',
+                                      borderColor: checked ? '#16A34A' : '#334155',
+                                    }}
+                                  >
+                                    <FontAwesome5
+                                      name={checked ? 'check-square' : 'square'}
+                                      size={11}
+                                      color={checked ? '#15803D' : '#64748B'}
+                                    />
+                                    <Text
+                                      style={{
+                                        fontSize: 11,
+                                        fontWeight: '800',
+                                        color: checked ? '#166534' : '#CBD5E1',
+                                      }}
+                                    >
+                                      {el.label}
+                                    </Text>
+                                  </TouchableOpacity>
+                                );
+                              })}
+                            </View>
+
+                            <TouchableOpacity
+                              onPress={handleToggleObserveVsPropose}
+                              style={{
+                                flexDirection: 'row',
+                                alignItems: 'center',
+                                gap: 8,
+                                paddingHorizontal: 10,
+                                paddingVertical: 8,
+                                borderRadius: 10,
+                                borderWidth: 1,
+                                backgroundColor: observeVsProposeFlag ? '#FEF3C7' : '#0F172A',
+                                borderColor: observeVsProposeFlag ? '#F59E0B' : '#334155',
+                              }}
+                            >
+                              <FontAwesome5
+                                name="bullhorn"
+                                size={12}
+                                color={observeVsProposeFlag ? '#D97706' : '#94A3B8'}
+                              />
+                              <Text
+                                style={{
+                                  fontSize: 11.5,
+                                  fontWeight: '800',
+                                  color: observeVsProposeFlag ? '#92400E' : '#CBD5E1',
+                                  flex: 1,
+                                }}
+                              >
+                                Alerta Cartilha 2026: "Constatar vs. Propor" (apenas constatou carência)
+                              </Text>
+                            </TouchableOpacity>
+                          </View>
+                        )}
 
                         {aiDraft?.feedbackPorCompetencia && (
                           <View style={styles.aiCompRationaleBox}>

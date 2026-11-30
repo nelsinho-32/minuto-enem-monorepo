@@ -1,31 +1,25 @@
 import { Request, Response } from "express";
-import jwt from "jsonwebtoken";
 import { spacedRepetitionService } from "../services/spaced-repetition.service";
 import { AppError } from "../errors/AppError";
-import { JwtPayloadData } from "../middlewares/auth.middleware";
-
-const JWT_SECRET = process.env.JWT_SECRET || "enem-super-secret-jwt-key-2026";
+import {
+  resolveAuthenticatedUserId,
+  resolveScopedTargetUserId,
+} from "../utils/request-identity";
 
 export class SpacedRepetitionController {
   private resolveUserId(req: Request): string | undefined {
-    if (req.user?.id) return req.user.id;
-    if (req.body?.userId) return String(req.body.userId);
-    if (req.query?.userId) return String(req.query.userId);
-    if (req.params?.userId) return String(req.params.userId);
+    return resolveAuthenticatedUserId(req);
+  }
 
-    if (req.headers.authorization) {
-      const [, token] = req.headers.authorization.split(" ");
-      if (token) {
-        try {
-          const decoded = jwt.verify(token, JWT_SECRET) as JwtPayloadData;
-          return decoded.sub;
-        } catch {
-          return undefined;
-        }
-      }
+  private async resolveScopedUserId(req: Request): Promise<string> {
+    if (req.params?.userId) {
+      return resolveScopedTargetUserId(req, String(req.params.userId));
     }
-
-    return undefined;
+    const userId = resolveAuthenticatedUserId(req);
+    if (!userId) {
+      throw new AppError("Usuário não autenticado.", 401);
+    }
+    return userId;
   }
 
   /**
@@ -59,14 +53,8 @@ export class SpacedRepetitionController {
    */
   async getDueQueue(req: Request, res: Response): Promise<Response> {
     try {
-      const userId = this.resolveUserId(req);
+      const userId = await this.resolveScopedUserId(req);
       const limit = req.query.limit ? Number(req.query.limit) : 20;
-
-      if (!userId) {
-        return res
-          .status(401)
-          .json({ error: "Usuário não autenticado ou userId não fornecido." });
-      }
 
       const result = await spacedRepetitionService.getDueFlashcards(
         userId,
@@ -145,14 +133,7 @@ export class SpacedRepetitionController {
    */
   async getStats(req: Request, res: Response): Promise<Response> {
     try {
-      const userId = this.resolveUserId(req);
-
-      if (!userId) {
-        return res
-          .status(401)
-          .json({ error: "Usuário não autenticado ou userId não fornecido." });
-      }
-
+      const userId = await this.resolveScopedUserId(req);
       const stats = await spacedRepetitionService.getStudentStats(userId);
       return res.status(200).json(stats);
     } catch (error) {

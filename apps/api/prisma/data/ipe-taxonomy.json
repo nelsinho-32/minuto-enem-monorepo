@@ -1,0 +1,1320 @@
+[
+  {
+    "area": "LC",
+    "areaLabel": "Linguagens e Códigos",
+    "discipline": "Língua Portuguesa",
+    "subjectSlug": "lingua-portuguesa",
+    "topic": "Interpretação/Leitura",
+    "ipeScore": 100,
+    "priorityTier": "MAXIMA",
+    "isEmerging": false,
+    "cycle": 1,
+    "prerequisites": [
+      "Leitura de enunciados longos",
+      "Identificação de gênero e propósito comunicativo"
+    ]
+  },
+  {
+    "area": "CN",
+    "areaLabel": "Ciências da Natureza",
+    "discipline": "Biologia",
+    "subjectSlug": "biologia",
+    "topic": "Ecologia e Impactos",
+    "ipeScore": 98.7,
+    "priorityTier": "MAXIMA",
+    "isEmerging": false,
+    "cycle": 1,
+    "prerequisites": [
+      "Citologia básica e bioquímica elementar (DNA/RNA, proteínas, membranas)"
+    ]
+  },
+  {
+    "area": "MT",
+    "areaLabel": "Matemática",
+    "discipline": "Matemática",
+    "subjectSlug": "matematica",
+    "topic": "Razão, Proporção, Regra de Três e Escalas",
+    "ipeScore": 98.5,
+    "priorityTier": "MAXIMA",
+    "isEmerging": false,
+    "cycle": 1,
+    "prerequisites": [
+      "Aritmética de frações e decimais",
+      "Operações com porcentagens e equações de 1º/2º grau"
+    ]
+  },
+  {
+    "area": "LC",
+    "areaLabel": "Linguagens e Códigos",
+    "discipline": "Língua Portuguesa",
+    "subjectSlug": "lingua-portuguesa",
+    "topic": "Gêneros/Multimodalidade",
+    "ipeScore": 97.2,
+    "priorityTier": "MAXIMA",
+    "isEmerging": false,
+    "cycle": 1,
+    "prerequisites": [
+      "Leitura de enunciados longos",
+      "Identificação de gênero e propósito comunicativo"
+    ]
+  },
+  {
+    "area": "CH",
+    "areaLabel": "Ciências Humanas",
+    "discipline": "Sociologia",
+    "subjectSlug": "sociologia",
+    "topic": "Cidadania/Estado/Mov. Sociais",
+    "ipeScore": 97,
+    "priorityTier": "MAXIMA",
+    "isEmerging": false,
+    "cycle": 1,
+    "prerequisites": [
+      "Léxico sociológico básico (cidadania, cultura, etnocentrismo, Estado)"
+    ]
+  },
+  {
+    "area": "CN",
+    "areaLabel": "Ciências da Natureza",
+    "discipline": "Física",
+    "subjectSlug": "fisica",
+    "topic": "Eletrodinâmica/Circuitos",
+    "ipeScore": 96.9,
+    "priorityTier": "MAXIMA",
+    "isEmerging": false,
+    "cycle": 2,
+    "prerequisites": [
+      "Conversão de unidades do SI e notação científica",
+      "Manipulação algébrica e leitura de gráficos"
+    ]
+  },
+  {
+    "area": "CH",
+    "areaLabel": "Ciências Humanas",
+    "discipline": "Geografia",
+    "subjectSlug": "geografia",
+    "topic": "Meio Ambiente/Clima",
+    "ipeScore": 96.2,
+    "priorityTier": "MAXIMA",
+    "isEmerging": true,
+    "cycle": 3,
+    "prerequisites": [
+      "Leitura de mapas, escalas e gráficos",
+      "Noção espacial dos domínios morfoclimáticos"
+    ]
+  },
+  {
+    "area": "CH",
+    "areaLabel": "Ciências Humanas",
+    "discipline": "Sociologia",
+    "subjectSlug": "sociologia",
+    "topic": "Cultura/Identidade/Povos",
+    "ipeScore": 95.7,
+    "priorityTier": "MAXIMA",
+    "isEmerging": false,
+    "cycle": 1,
+    "prerequisites": [
+      "Léxico sociológico básico (cidadania, cultura, etnocentrismo, Estado)"
+    ]
+  },
+  {
+    "area": "CH",
+    "areaLabel": "Ciências Humanas",
+    "discipline": "História",
+    "subjectSlug": "historia",
+    "topic": "Brasil República",
+    "ipeScore": 95.7,
+    "priorityTier": "MAXIMA",
+    "isEmerging": false,
+    "cycle": 2,
+    "prerequisites": [
+      "Linha temporal macro (Colônia–Império–República)",
+      "Leitura e comparação de fontes históricas"
+    ]
+  },
+  {
+    "area": "MT",
+    "areaLabel": "Matemática",
+    "discipline": "Matemática",
+    "subjectSlug": "matematica",
+    "topic": "Estatística, Gráficos e Tabelas",
+    "ipeScore": 94.9,
+    "priorityTier": "MAXIMA",
+    "isEmerging": false,
+    "cycle": 1,
+    "prerequisites": [
+      "Aritmética de frações e decimais",
+      "Operações com porcentagens e equações de 1º/2º grau"
+    ]
+  },
+  {
+    "area": "MT",
+    "areaLabel": "Matemática",
+    "discipline": "Matemática",
+    "subjectSlug": "matematica",
+    "topic": "Porcentagem e Aritmética Aplicada",
+    "ipeScore": 94.7,
+    "priorityTier": "MAXIMA",
+    "isEmerging": false,
+    "cycle": 1,
+    "prerequisites": [
+      "Aritmética de frações e decimais",
+      "Operações com porcentagens e equações de 1º/2º grau"
+    ]
+  },
+  {
+    "area": "CH",
+    "areaLabel": "Ciências Humanas",
+    "discipline": "Geografia",
+    "subjectSlug": "geografia",
+    "topic": "Urbanização",
+    "ipeScore": 93.6,
+    "priorityTier": "MAXIMA",
+    "isEmerging": false,
+    "cycle": 1,
+    "prerequisites": [
+      "Leitura de mapas, escalas e gráficos",
+      "Noção espacial dos domínios morfoclimáticos"
+    ]
+  },
+  {
+    "area": "CH",
+    "areaLabel": "Ciências Humanas",
+    "discipline": "Geografia",
+    "subjectSlug": "geografia",
+    "topic": "Espaço Agrário",
+    "ipeScore": 93.5,
+    "priorityTier": "MAXIMA",
+    "isEmerging": false,
+    "cycle": 2,
+    "prerequisites": [
+      "Leitura de mapas, escalas e gráficos",
+      "Noção espacial dos domínios morfoclimáticos"
+    ]
+  },
+  {
+    "area": "LC",
+    "areaLabel": "Linguagens e Códigos",
+    "discipline": "Inglês e Espanhol",
+    "subjectSlug": "ingles-ou-espanhou",
+    "topic": "Inglês/Espanhol Leitura e Cultura",
+    "ipeScore": 92.8,
+    "priorityTier": "MAXIMA",
+    "isEmerging": false,
+    "cycle": 1,
+    "prerequisites": [
+      "Leitura instrumental e vocabulário em contexto",
+      "Gêneros textuais multimodais"
+    ]
+  },
+  {
+    "area": "CN",
+    "areaLabel": "Ciências da Natureza",
+    "discipline": "Química",
+    "subjectSlug": "quimica",
+    "topic": "Química Orgânica",
+    "ipeScore": 92.8,
+    "priorityTier": "MAXIMA",
+    "isEmerging": false,
+    "cycle": 2,
+    "prerequisites": [
+      "Estrutura atômica e tabela periódica",
+      "Ligações químicas e proporções/potências de 10"
+    ]
+  },
+  {
+    "area": "CH",
+    "areaLabel": "Ciências Humanas",
+    "discipline": "História",
+    "subjectSlug": "historia",
+    "topic": "Brasil Colônia/Escravidão",
+    "ipeScore": 92.5,
+    "priorityTier": "MAXIMA",
+    "isEmerging": false,
+    "cycle": 1,
+    "prerequisites": [
+      "Linha temporal macro (Colônia–Império–República)",
+      "Leitura e comparação de fontes históricas"
+    ]
+  },
+  {
+    "area": "CN",
+    "areaLabel": "Ciências da Natureza",
+    "discipline": "Química",
+    "subjectSlug": "quimica",
+    "topic": "Ligações/Polaridade/Interações",
+    "ipeScore": 92.3,
+    "priorityTier": "MAXIMA",
+    "isEmerging": false,
+    "cycle": 1,
+    "prerequisites": [
+      "Estrutura atômica e tabela periódica",
+      "Ligações químicas e proporções/potências de 10"
+    ]
+  },
+  {
+    "area": "LC",
+    "areaLabel": "Linguagens e Códigos",
+    "discipline": "Língua Portuguesa",
+    "subjectSlug": "lingua-portuguesa",
+    "topic": "Argumentação/Coesão",
+    "ipeScore": 92.1,
+    "priorityTier": "MAXIMA",
+    "isEmerging": false,
+    "cycle": 2,
+    "prerequisites": [
+      "Leitura de enunciados longos",
+      "Identificação de gênero e propósito comunicativo"
+    ]
+  },
+  {
+    "area": "CH",
+    "areaLabel": "Ciências Humanas",
+    "discipline": "História",
+    "subjectSlug": "historia",
+    "topic": "Patrimônio/Memória Afro-Indígena",
+    "ipeScore": 92.1,
+    "priorityTier": "MAXIMA",
+    "isEmerging": true,
+    "cycle": 3,
+    "prerequisites": [
+      "Linha temporal macro (Colônia–Império–República)",
+      "Leitura e comparação de fontes históricas"
+    ]
+  },
+  {
+    "area": "CH",
+    "areaLabel": "Ciências Humanas",
+    "discipline": "Filosofia",
+    "subjectSlug": "filosofia",
+    "topic": "Filosofia Antiga",
+    "ipeScore": 91.4,
+    "priorityTier": "MAXIMA",
+    "isEmerging": false,
+    "cycle": 1,
+    "prerequisites": [
+      "Leitura conceitual de textos filosóficos",
+      "Mapa histórico dos filósofos clássicos e modernos"
+    ]
+  },
+  {
+    "area": "CH",
+    "areaLabel": "Ciências Humanas",
+    "discipline": "Filosofia",
+    "subjectSlug": "filosofia",
+    "topic": "Ética/Bioética",
+    "ipeScore": 91.2,
+    "priorityTier": "MAXIMA",
+    "isEmerging": true,
+    "cycle": 3,
+    "prerequisites": [
+      "Leitura conceitual de textos filosóficos",
+      "Mapa histórico dos filósofos clássicos e modernos"
+    ]
+  },
+  {
+    "area": "CN",
+    "areaLabel": "Ciências da Natureza",
+    "discipline": "Física",
+    "subjectSlug": "fisica",
+    "topic": "Termologia/Calorimetria/Termodinâmica",
+    "ipeScore": 91,
+    "priorityTier": "MAXIMA",
+    "isEmerging": false,
+    "cycle": 1,
+    "prerequisites": [
+      "Conversão de unidades do SI e notação científica",
+      "Manipulação algébrica e leitura de gráficos"
+    ]
+  },
+  {
+    "area": "LC",
+    "areaLabel": "Linguagens e Códigos",
+    "discipline": "Literatura",
+    "subjectSlug": "literatura",
+    "topic": "Contemporânea",
+    "ipeScore": 90.8,
+    "priorityTier": "MAXIMA",
+    "isEmerging": false,
+    "cycle": 2,
+    "prerequisites": [
+      "Interpretação textual e figuras de linguagem",
+      "Contexto histórico-cultural brasileiro"
+    ]
+  },
+  {
+    "area": "LC",
+    "areaLabel": "Linguagens e Códigos",
+    "discipline": "Literatura",
+    "subjectSlug": "literatura",
+    "topic": "Modernismo 30/45",
+    "ipeScore": 90.8,
+    "priorityTier": "MAXIMA",
+    "isEmerging": false,
+    "cycle": 2,
+    "prerequisites": [
+      "Interpretação textual e figuras de linguagem",
+      "Contexto histórico-cultural brasileiro"
+    ]
+  },
+  {
+    "area": "CH",
+    "areaLabel": "Ciências Humanas",
+    "discipline": "Filosofia",
+    "subjectSlug": "filosofia",
+    "topic": "Filosofia Política/Contratualismo",
+    "ipeScore": 90.5,
+    "priorityTier": "MAXIMA",
+    "isEmerging": false,
+    "cycle": 2,
+    "prerequisites": [
+      "Leitura conceitual de textos filosóficos",
+      "Mapa histórico dos filósofos clássicos e modernos"
+    ]
+  },
+  {
+    "area": "LC",
+    "areaLabel": "Linguagens e Códigos",
+    "discipline": "Língua Portuguesa",
+    "subjectSlug": "lingua-portuguesa",
+    "topic": "Variação Linguística",
+    "ipeScore": 90.3,
+    "priorityTier": "MAXIMA",
+    "isEmerging": false,
+    "cycle": 1,
+    "prerequisites": [
+      "Leitura de enunciados longos",
+      "Identificação de gênero e propósito comunicativo"
+    ]
+  },
+  {
+    "area": "LC",
+    "areaLabel": "Linguagens e Códigos",
+    "discipline": "TICs e Comunicação",
+    "subjectSlug": "lingua-portuguesa",
+    "topic": "Cultura Digital, Algoritmos e IA",
+    "ipeScore": 90.1,
+    "priorityTier": "MAXIMA",
+    "isEmerging": true,
+    "cycle": 3,
+    "prerequisites": [
+      "Competência leitora crítica",
+      "Gêneros digitais e multimodalidade"
+    ]
+  },
+  {
+    "area": "CH",
+    "areaLabel": "Ciências Humanas",
+    "discipline": "Geografia",
+    "subjectSlug": "geografia",
+    "topic": "Geopolítica/Recursos Estratégicos",
+    "ipeScore": 89.2,
+    "priorityTier": "MAXIMA",
+    "isEmerging": true,
+    "cycle": 3,
+    "prerequisites": [
+      "Leitura de mapas, escalas e gráficos",
+      "Noção espacial dos domínios morfoclimáticos"
+    ]
+  },
+  {
+    "area": "CN",
+    "areaLabel": "Ciências da Natureza",
+    "discipline": "Física",
+    "subjectSlug": "fisica",
+    "topic": "Mecânica Geral",
+    "ipeScore": 88.8,
+    "priorityTier": "MAXIMA",
+    "isEmerging": false,
+    "cycle": 1,
+    "prerequisites": [
+      "Conversão de unidades do SI e notação científica",
+      "Manipulação algébrica e leitura de gráficos"
+    ]
+  },
+  {
+    "area": "CN",
+    "areaLabel": "Ciências da Natureza",
+    "discipline": "Química",
+    "subjectSlug": "quimica",
+    "topic": "Química Ambiental/Biocombustíveis",
+    "ipeScore": 88.8,
+    "priorityTier": "MAXIMA",
+    "isEmerging": true,
+    "cycle": 3,
+    "prerequisites": [
+      "Estrutura atômica e tabela periódica",
+      "Ligações químicas e proporções/potências de 10"
+    ]
+  },
+  {
+    "area": "CN",
+    "areaLabel": "Ciências da Natureza",
+    "discipline": "Física",
+    "subjectSlug": "fisica",
+    "topic": "Ondulatória/Acústica",
+    "ipeScore": 88.6,
+    "priorityTier": "MAXIMA",
+    "isEmerging": false,
+    "cycle": 2,
+    "prerequisites": [
+      "Conversão de unidades do SI e notação científica",
+      "Manipulação algébrica e leitura de gráficos"
+    ]
+  },
+  {
+    "area": "LC",
+    "areaLabel": "Linguagens e Códigos",
+    "discipline": "Educação Física",
+    "subjectSlug": "educacao-fisica",
+    "topic": "Esporte, Corpo e Sociedade",
+    "ipeScore": 88.1,
+    "priorityTier": "MAXIMA",
+    "isEmerging": false,
+    "cycle": 1,
+    "prerequisites": [
+      "Compreensão de cultura corporal e saúde coletiva"
+    ]
+  },
+  {
+    "area": "LC",
+    "areaLabel": "Linguagens e Códigos",
+    "discipline": "Artes",
+    "subjectSlug": "artes",
+    "topic": "Arte Contemporânea/Indígena/Afro",
+    "ipeScore": 87.6,
+    "priorityTier": "MAXIMA",
+    "isEmerging": true,
+    "cycle": 3,
+    "prerequisites": [
+      "Leitura de imagem e multimodalidade",
+      "História cultural e patrimônio"
+    ]
+  },
+  {
+    "area": "MT",
+    "areaLabel": "Matemática",
+    "discipline": "Matemática",
+    "subjectSlug": "matematica",
+    "topic": "Geometria Plana",
+    "ipeScore": 87.4,
+    "priorityTier": "MAXIMA",
+    "isEmerging": false,
+    "cycle": 2,
+    "prerequisites": [
+      "Aritmética de frações e decimais",
+      "Operações com porcentagens e equações de 1º/2º grau"
+    ]
+  },
+  {
+    "area": "CN",
+    "areaLabel": "Ciências da Natureza",
+    "discipline": "Química",
+    "subjectSlug": "quimica",
+    "topic": "Estequiometria",
+    "ipeScore": 87,
+    "priorityTier": "MAXIMA",
+    "isEmerging": false,
+    "cycle": 2,
+    "prerequisites": [
+      "Estrutura atômica e tabela periódica",
+      "Ligações químicas e proporções/potências de 10"
+    ]
+  },
+  {
+    "area": "CN",
+    "areaLabel": "Ciências da Natureza",
+    "discipline": "Física",
+    "subjectSlug": "fisica",
+    "topic": "Fontes e Eficiência Energética",
+    "ipeScore": 86.9,
+    "priorityTier": "MAXIMA",
+    "isEmerging": true,
+    "cycle": 3,
+    "prerequisites": [
+      "Conversão de unidades do SI e notação científica",
+      "Manipulação algébrica e leitura de gráficos"
+    ]
+  },
+  {
+    "area": "CN",
+    "areaLabel": "Ciências da Natureza",
+    "discipline": "Biologia",
+    "subjectSlug": "biologia",
+    "topic": "Fisiologia/Imunologia/Saúde",
+    "ipeScore": 86.2,
+    "priorityTier": "MAXIMA",
+    "isEmerging": false,
+    "cycle": 2,
+    "prerequisites": [
+      "Citologia básica e bioquímica elementar (DNA/RNA, proteínas, membranas)"
+    ]
+  },
+  {
+    "area": "CH",
+    "areaLabel": "Ciências Humanas",
+    "discipline": "Sociologia",
+    "subjectSlug": "sociologia",
+    "topic": "Trabalho/Capitalismo",
+    "ipeScore": 86,
+    "priorityTier": "MAXIMA",
+    "isEmerging": false,
+    "cycle": 2,
+    "prerequisites": [
+      "Léxico sociológico básico (cidadania, cultura, etnocentrismo, Estado)"
+    ]
+  },
+  {
+    "area": "MT",
+    "areaLabel": "Matemática",
+    "discipline": "Matemática",
+    "subjectSlug": "matematica",
+    "topic": "Geometria Espacial",
+    "ipeScore": 85.9,
+    "priorityTier": "MAXIMA",
+    "isEmerging": false,
+    "cycle": 2,
+    "prerequisites": [
+      "Aritmética de frações e decimais",
+      "Operações com porcentagens e equações de 1º/2º grau"
+    ]
+  },
+  {
+    "area": "CH",
+    "areaLabel": "Ciências Humanas",
+    "discipline": "Filosofia",
+    "subjectSlug": "filosofia",
+    "topic": "Contemporânea/Frankfurt/Arendt",
+    "ipeScore": 85,
+    "priorityTier": "MAXIMA",
+    "isEmerging": false,
+    "cycle": 2,
+    "prerequisites": [
+      "Leitura conceitual de textos filosóficos",
+      "Mapa histórico dos filósofos clássicos e modernos"
+    ]
+  },
+  {
+    "area": "CH",
+    "areaLabel": "Ciências Humanas",
+    "discipline": "Geografia",
+    "subjectSlug": "geografia",
+    "topic": "Fontes de Energia/Transição",
+    "ipeScore": 84.8,
+    "priorityTier": "MAXIMA",
+    "isEmerging": true,
+    "cycle": 3,
+    "prerequisites": [
+      "Leitura de mapas, escalas e gráficos",
+      "Noção espacial dos domínios morfoclimáticos"
+    ]
+  },
+  {
+    "area": "CH",
+    "areaLabel": "Ciências Humanas",
+    "discipline": "História",
+    "subjectSlug": "historia",
+    "topic": "Brasil Império",
+    "ipeScore": 84.7,
+    "priorityTier": "MAXIMA",
+    "isEmerging": false,
+    "cycle": 1,
+    "prerequisites": [
+      "Linha temporal macro (Colônia–Império–República)",
+      "Leitura e comparação de fontes históricas"
+    ]
+  },
+  {
+    "area": "LC",
+    "areaLabel": "Linguagens e Códigos",
+    "discipline": "Educação Física",
+    "subjectSlug": "educacao-fisica",
+    "topic": "Saúde e Ativ. Física",
+    "ipeScore": 84.6,
+    "priorityTier": "MAXIMA",
+    "isEmerging": false,
+    "cycle": 1,
+    "prerequisites": [
+      "Compreensão de cultura corporal e saúde coletiva"
+    ]
+  },
+  {
+    "area": "CN",
+    "areaLabel": "Ciências da Natureza",
+    "discipline": "Química",
+    "subjectSlug": "quimica",
+    "topic": "Eletroquímica/Células Combustível",
+    "ipeScore": 84.5,
+    "priorityTier": "MAXIMA",
+    "isEmerging": true,
+    "cycle": 3,
+    "prerequisites": [
+      "Estrutura atômica e tabela periódica",
+      "Ligações químicas e proporções/potências de 10"
+    ]
+  },
+  {
+    "area": "CN",
+    "areaLabel": "Ciências da Natureza",
+    "discipline": "Química",
+    "subjectSlug": "quimica",
+    "topic": "Separação de Misturas",
+    "ipeScore": 84.5,
+    "priorityTier": "MAXIMA",
+    "isEmerging": false,
+    "cycle": 1,
+    "prerequisites": [
+      "Estrutura atômica e tabela periódica",
+      "Ligações químicas e proporções/potências de 10"
+    ]
+  },
+  {
+    "area": "MT",
+    "areaLabel": "Matemática",
+    "discipline": "Matemática",
+    "subjectSlug": "matematica",
+    "topic": "Funções Afim e Quadrática",
+    "ipeScore": 84.5,
+    "priorityTier": "MAXIMA",
+    "isEmerging": false,
+    "cycle": 2,
+    "prerequisites": [
+      "Aritmética de frações e decimais",
+      "Operações com porcentagens e equações de 1º/2º grau"
+    ]
+  },
+  {
+    "area": "CH",
+    "areaLabel": "Ciências Humanas",
+    "discipline": "Filosofia",
+    "subjectSlug": "filosofia",
+    "topic": "Moderna/Epistemologia",
+    "ipeScore": 83.4,
+    "priorityTier": "MAXIMA",
+    "isEmerging": false,
+    "cycle": 2,
+    "prerequisites": [
+      "Leitura conceitual de textos filosóficos",
+      "Mapa histórico dos filósofos clássicos e modernos"
+    ]
+  },
+  {
+    "area": "CH",
+    "areaLabel": "Ciências Humanas",
+    "discipline": "História",
+    "subjectSlug": "historia",
+    "topic": "Idade Contemporânea",
+    "ipeScore": 83.2,
+    "priorityTier": "MAXIMA",
+    "isEmerging": false,
+    "cycle": 2,
+    "prerequisites": [
+      "Linha temporal macro (Colônia–Império–República)",
+      "Leitura e comparação de fontes históricas"
+    ]
+  },
+  {
+    "area": "LC",
+    "areaLabel": "Linguagens e Códigos",
+    "discipline": "Literatura",
+    "subjectSlug": "literatura",
+    "topic": "Intertextualidade/Afro-Lusófona",
+    "ipeScore": 82.3,
+    "priorityTier": "MAXIMA",
+    "isEmerging": true,
+    "cycle": 3,
+    "prerequisites": [
+      "Interpretação textual e figuras de linguagem",
+      "Contexto histórico-cultural brasileiro"
+    ]
+  },
+  {
+    "area": "CN",
+    "areaLabel": "Ciências da Natureza",
+    "discipline": "Biologia",
+    "subjectSlug": "biologia",
+    "topic": "Citologia/Bioquímica/Bioenergética",
+    "ipeScore": 82.1,
+    "priorityTier": "MAXIMA",
+    "isEmerging": false,
+    "cycle": 1,
+    "prerequisites": [
+      "Citologia básica e bioquímica elementar (DNA/RNA, proteínas, membranas)"
+    ]
+  },
+  {
+    "area": "LC",
+    "areaLabel": "Linguagens e Códigos",
+    "discipline": "Artes",
+    "subjectSlug": "artes",
+    "topic": "Patrimônio, Dança, Música e Teatro",
+    "ipeScore": 81.6,
+    "priorityTier": "ALTA",
+    "isEmerging": false,
+    "cycle": 3,
+    "prerequisites": [
+      "Leitura de imagem e multimodalidade",
+      "História cultural e patrimônio"
+    ]
+  },
+  {
+    "area": "CN",
+    "areaLabel": "Ciências da Natureza",
+    "discipline": "Biologia",
+    "subjectSlug": "biologia",
+    "topic": "Genética e Biologia Molecular",
+    "ipeScore": 81.6,
+    "priorityTier": "ALTA",
+    "isEmerging": false,
+    "cycle": 3,
+    "prerequisites": [
+      "Citologia básica e bioquímica elementar (DNA/RNA, proteínas, membranas)"
+    ]
+  },
+  {
+    "area": "CH",
+    "areaLabel": "Ciências Humanas",
+    "discipline": "Geografia",
+    "subjectSlug": "geografia",
+    "topic": "Geografia Física — Geologia, Relevo, Clima e Solos",
+    "ipeScore": 81.3,
+    "priorityTier": "ALTA",
+    "isEmerging": false,
+    "cycle": 3,
+    "prerequisites": [
+      "Leitura de mapas, escalas e gráficos",
+      "Noção espacial dos domínios morfoclimáticos"
+    ]
+  },
+  {
+    "area": "LC",
+    "areaLabel": "Linguagens e Códigos",
+    "discipline": "Língua Portuguesa",
+    "subjectSlug": "lingua-portuguesa",
+    "topic": "Funções e Figuras de Linguagem",
+    "ipeScore": 80.9,
+    "priorityTier": "ALTA",
+    "isEmerging": false,
+    "cycle": 3,
+    "prerequisites": [
+      "Leitura de enunciados longos",
+      "Identificação de gênero e propósito comunicativo"
+    ]
+  },
+  {
+    "area": "CH",
+    "areaLabel": "Ciências Humanas",
+    "discipline": "História",
+    "subjectSlug": "historia",
+    "topic": "Idade Moderna — Iluminismo e Navegações",
+    "ipeScore": 80.8,
+    "priorityTier": "ALTA",
+    "isEmerging": false,
+    "cycle": 3,
+    "prerequisites": [
+      "Linha temporal macro (Colônia–Império–República)",
+      "Leitura e comparação de fontes históricas"
+    ]
+  },
+  {
+    "area": "CN",
+    "areaLabel": "Ciências da Natureza",
+    "discipline": "Biologia",
+    "subjectSlug": "biologia",
+    "topic": "Biotecnologia — Transgenia, Clonagem, Vacinas",
+    "ipeScore": 80.4,
+    "priorityTier": "ALTA",
+    "isEmerging": true,
+    "cycle": 3,
+    "prerequisites": [
+      "Citologia básica e bioquímica elementar (DNA/RNA, proteínas, membranas)"
+    ]
+  },
+  {
+    "area": "LC",
+    "areaLabel": "Linguagens e Códigos",
+    "discipline": "Literatura",
+    "subjectSlug": "literatura",
+    "topic": "Realismo, Romantismo e Pré-Modernismo",
+    "ipeScore": 80.2,
+    "priorityTier": "ALTA",
+    "isEmerging": false,
+    "cycle": 3,
+    "prerequisites": [
+      "Interpretação textual e figuras de linguagem",
+      "Contexto histórico-cultural brasileiro"
+    ]
+  },
+  {
+    "area": "CH",
+    "areaLabel": "Ciências Humanas",
+    "discipline": "Sociologia",
+    "subjectSlug": "sociologia",
+    "topic": "Sociologia Brasileira e Patrimonialismo",
+    "ipeScore": 79.4,
+    "priorityTier": "ALTA",
+    "isEmerging": false,
+    "cycle": 3,
+    "prerequisites": [
+      "Léxico sociológico básico (cidadania, cultura, etnocentrismo, Estado)"
+    ]
+  },
+  {
+    "area": "CN",
+    "areaLabel": "Ciências da Natureza",
+    "discipline": "Química",
+    "subjectSlug": "quimica",
+    "topic": "Funções Inorgânicas/Ácido-Base",
+    "ipeScore": 77.5,
+    "priorityTier": "ALTA",
+    "isEmerging": false,
+    "cycle": 3,
+    "prerequisites": [
+      "Estrutura atômica e tabela periódica",
+      "Ligações químicas e proporções/potências de 10"
+    ]
+  },
+  {
+    "area": "CN",
+    "areaLabel": "Ciências da Natureza",
+    "discipline": "Química",
+    "subjectSlug": "quimica",
+    "topic": "Soluções",
+    "ipeScore": 77.4,
+    "priorityTier": "ALTA",
+    "isEmerging": false,
+    "cycle": 3,
+    "prerequisites": [
+      "Estrutura atômica e tabela periódica",
+      "Ligações químicas e proporções/potências de 10"
+    ]
+  },
+  {
+    "area": "CN",
+    "areaLabel": "Ciências da Natureza",
+    "discipline": "Biologia",
+    "subjectSlug": "biologia",
+    "topic": "Microbiologia/Parasitologia/Viroses",
+    "ipeScore": 77,
+    "priorityTier": "ALTA",
+    "isEmerging": false,
+    "cycle": 3,
+    "prerequisites": [
+      "Citologia básica e bioquímica elementar (DNA/RNA, proteínas, membranas)"
+    ]
+  },
+  {
+    "area": "CN",
+    "areaLabel": "Ciências da Natureza",
+    "discipline": "Química",
+    "subjectSlug": "quimica",
+    "topic": "Termoquímica",
+    "ipeScore": 77,
+    "priorityTier": "ALTA",
+    "isEmerging": false,
+    "cycle": 3,
+    "prerequisites": [
+      "Estrutura atômica e tabela periódica",
+      "Ligações químicas e proporções/potências de 10"
+    ]
+  },
+  {
+    "area": "CN",
+    "areaLabel": "Ciências da Natureza",
+    "discipline": "Química",
+    "subjectSlug": "quimica",
+    "topic": "Cinética e Equilíbrio Químico",
+    "ipeScore": 77,
+    "priorityTier": "ALTA",
+    "isEmerging": false,
+    "cycle": 3,
+    "prerequisites": [
+      "Estrutura atômica e tabela periódica",
+      "Ligações químicas e proporções/potências de 10"
+    ]
+  },
+  {
+    "area": "LC",
+    "areaLabel": "Linguagens e Códigos",
+    "discipline": "Língua Portuguesa",
+    "subjectSlug": "lingua-portuguesa",
+    "topic": "Gramática Contextualizada",
+    "ipeScore": 76.8,
+    "priorityTier": "ALTA",
+    "isEmerging": false,
+    "cycle": 3,
+    "prerequisites": [
+      "Leitura de enunciados longos",
+      "Identificação de gênero e propósito comunicativo"
+    ]
+  },
+  {
+    "area": "CN",
+    "areaLabel": "Ciências da Natureza",
+    "discipline": "Biologia",
+    "subjectSlug": "biologia",
+    "topic": "Evolução e Adaptação",
+    "ipeScore": 76.8,
+    "priorityTier": "ALTA",
+    "isEmerging": false,
+    "cycle": 3,
+    "prerequisites": [
+      "Citologia básica e bioquímica elementar (DNA/RNA, proteínas, membranas)"
+    ]
+  },
+  {
+    "area": "MT",
+    "areaLabel": "Matemática",
+    "discipline": "Matemática",
+    "subjectSlug": "matematica",
+    "topic": "Probabilidade",
+    "ipeScore": 75.2,
+    "priorityTier": "ALTA",
+    "isEmerging": false,
+    "cycle": 3,
+    "prerequisites": [
+      "Aritmética de frações e decimais",
+      "Operações com porcentagens e equações de 1º/2º grau"
+    ]
+  },
+  {
+    "area": "CH",
+    "areaLabel": "Ciências Humanas",
+    "discipline": "Sociologia",
+    "subjectSlug": "sociologia",
+    "topic": "Tecnologias Sociais e Democracia Digital",
+    "ipeScore": 74.3,
+    "priorityTier": "ALTA",
+    "isEmerging": true,
+    "cycle": 3,
+    "prerequisites": [
+      "Léxico sociológico básico (cidadania, cultura, etnocentrismo, Estado)"
+    ]
+  },
+  {
+    "area": "CN",
+    "areaLabel": "Ciências da Natureza",
+    "discipline": "Física",
+    "subjectSlug": "fisica",
+    "topic": "Óptica Geométrica e Luminosa",
+    "ipeScore": 74.2,
+    "priorityTier": "ALTA",
+    "isEmerging": false,
+    "cycle": 3,
+    "prerequisites": [
+      "Conversão de unidades do SI e notação científica",
+      "Manipulação algébrica e leitura de gráficos"
+    ]
+  },
+  {
+    "area": "CH",
+    "areaLabel": "Ciências Humanas",
+    "discipline": "História",
+    "subjectSlug": "historia",
+    "topic": "Idade Média — Feudalismo e Igreja",
+    "ipeScore": 73.2,
+    "priorityTier": "ALTA",
+    "isEmerging": false,
+    "cycle": 3,
+    "prerequisites": [
+      "Linha temporal macro (Colônia–Império–República)",
+      "Leitura e comparação de fontes históricas"
+    ]
+  },
+  {
+    "area": "CH",
+    "areaLabel": "Ciências Humanas",
+    "discipline": "Geografia",
+    "subjectSlug": "geografia",
+    "topic": "Cartografia e Demografia",
+    "ipeScore": 72.4,
+    "priorityTier": "ALTA",
+    "isEmerging": false,
+    "cycle": 3,
+    "prerequisites": [
+      "Leitura de mapas, escalas e gráficos",
+      "Noção espacial dos domínios morfoclimáticos"
+    ]
+  },
+  {
+    "area": "LC",
+    "areaLabel": "Linguagens e Códigos",
+    "discipline": "Artes",
+    "subjectSlug": "artes",
+    "topic": "Vanguardas e Modernismo nas Artes",
+    "ipeScore": 69.2,
+    "priorityTier": "ALTA",
+    "isEmerging": false,
+    "cycle": 3,
+    "prerequisites": [
+      "Leitura de imagem e multimodalidade",
+      "História cultural e patrimônio"
+    ]
+  },
+  {
+    "area": "MT",
+    "areaLabel": "Matemática",
+    "discipline": "Matemática",
+    "subjectSlug": "matematica",
+    "topic": "Análise Combinatória",
+    "ipeScore": 68.1,
+    "priorityTier": "ALTA",
+    "isEmerging": false,
+    "cycle": 3,
+    "prerequisites": [
+      "Aritmética de frações e decimais",
+      "Operações com porcentagens e equações de 1º/2º grau"
+    ]
+  },
+  {
+    "area": "MT",
+    "areaLabel": "Matemática",
+    "discipline": "Matemática",
+    "subjectSlug": "matematica",
+    "topic": "Matemática Financeira — Juros Simples e Compostos",
+    "ipeScore": 68,
+    "priorityTier": "ALTA",
+    "isEmerging": false,
+    "cycle": 3,
+    "prerequisites": [
+      "Aritmética de frações e decimais",
+      "Operações com porcentagens e equações de 1º/2º grau"
+    ]
+  },
+  {
+    "area": "CN",
+    "areaLabel": "Ciências da Natureza",
+    "discipline": "Biologia",
+    "subjectSlug": "biologia",
+    "topic": "Botânica/Fisiologia Vegetal",
+    "ipeScore": 67.8,
+    "priorityTier": "MEDIA",
+    "isEmerging": false,
+    "cycle": 4,
+    "prerequisites": [
+      "Citologia básica e bioquímica elementar (DNA/RNA, proteínas, membranas)"
+    ]
+  },
+  {
+    "area": "CN",
+    "areaLabel": "Ciências da Natureza",
+    "discipline": "Física",
+    "subjectSlug": "fisica",
+    "topic": "Eletromagnetismo e Eletrostática",
+    "ipeScore": 67.2,
+    "priorityTier": "MEDIA",
+    "isEmerging": false,
+    "cycle": 4,
+    "prerequisites": [
+      "Conversão de unidades do SI e notação científica",
+      "Manipulação algébrica e leitura de gráficos"
+    ]
+  },
+  {
+    "area": "CN",
+    "areaLabel": "Ciências da Natureza",
+    "discipline": "Física",
+    "subjectSlug": "fisica",
+    "topic": "Hidrostática e Hidrodinâmica",
+    "ipeScore": 66,
+    "priorityTier": "MEDIA",
+    "isEmerging": false,
+    "cycle": 4,
+    "prerequisites": [
+      "Conversão de unidades do SI e notação científica",
+      "Manipulação algébrica e leitura de gráficos"
+    ]
+  },
+  {
+    "area": "CN",
+    "areaLabel": "Ciências da Natureza",
+    "discipline": "Biologia",
+    "subjectSlug": "biologia",
+    "topic": "Zoologia — Adaptações e Filos",
+    "ipeScore": 65.4,
+    "priorityTier": "MEDIA",
+    "isEmerging": false,
+    "cycle": 4,
+    "prerequisites": [
+      "Citologia básica e bioquímica elementar (DNA/RNA, proteínas, membranas)"
+    ]
+  },
+  {
+    "area": "MT",
+    "areaLabel": "Matemática",
+    "discipline": "Matemática",
+    "subjectSlug": "matematica",
+    "topic": "Funções Exponencial e Logarítmica",
+    "ipeScore": 64.5,
+    "priorityTier": "MEDIA",
+    "isEmerging": false,
+    "cycle": 4,
+    "prerequisites": [
+      "Aritmética de frações e decimais",
+      "Operações com porcentagens e equações de 1º/2º grau"
+    ]
+  },
+  {
+    "area": "CH",
+    "areaLabel": "Ciências Humanas",
+    "discipline": "História",
+    "subjectSlug": "historia",
+    "topic": "História Antiga — Grécia, Roma e Oriente",
+    "ipeScore": 63,
+    "priorityTier": "MEDIA",
+    "isEmerging": false,
+    "cycle": 4,
+    "prerequisites": [
+      "Linha temporal macro (Colônia–Império–República)",
+      "Leitura e comparação de fontes históricas"
+    ]
+  },
+  {
+    "area": "CN",
+    "areaLabel": "Ciências da Natureza",
+    "discipline": "Física",
+    "subjectSlug": "fisica",
+    "topic": "Física Moderna e Nuclear",
+    "ipeScore": 58.2,
+    "priorityTier": "MEDIA",
+    "isEmerging": true,
+    "cycle": 4,
+    "prerequisites": [
+      "Conversão de unidades do SI e notação científica",
+      "Manipulação algébrica e leitura de gráficos"
+    ]
+  },
+  {
+    "area": "MT",
+    "areaLabel": "Matemática",
+    "discipline": "Matemática",
+    "subjectSlug": "matematica",
+    "topic": "Trigonometria",
+    "ipeScore": 57.8,
+    "priorityTier": "MEDIA",
+    "isEmerging": false,
+    "cycle": 4,
+    "prerequisites": [
+      "Aritmética de frações e decimais",
+      "Operações com porcentagens e equações de 1º/2º grau"
+    ]
+  },
+  {
+    "area": "CN",
+    "areaLabel": "Ciências da Natureza",
+    "discipline": "Química",
+    "subjectSlug": "quimica",
+    "topic": "Radioatividade e Energia Nuclear",
+    "ipeScore": 55.2,
+    "priorityTier": "MEDIA",
+    "isEmerging": false,
+    "cycle": 4,
+    "prerequisites": [
+      "Estrutura atômica e tabela periódica",
+      "Ligações químicas e proporções/potências de 10"
+    ]
+  },
+  {
+    "area": "CH",
+    "areaLabel": "Ciências Humanas",
+    "discipline": "Filosofia",
+    "subjectSlug": "filosofia",
+    "topic": "Filosofia Medieval",
+    "ipeScore": 51.5,
+    "priorityTier": "MEDIA",
+    "isEmerging": false,
+    "cycle": 4,
+    "prerequisites": [
+      "Leitura conceitual de textos filosóficos",
+      "Mapa histórico dos filósofos clássicos e modernos"
+    ]
+  },
+  {
+    "area": "LC",
+    "areaLabel": "Linguagens e Códigos",
+    "discipline": "Literatura",
+    "subjectSlug": "literatura",
+    "topic": "Escolas Coloniais (Barroco/Arcadismo), Simbolismo e Parnasianismo",
+    "ipeScore": 50.2,
+    "priorityTier": "MEDIA",
+    "isEmerging": false,
+    "cycle": 4,
+    "prerequisites": [
+      "Interpretação textual e figuras de linguagem",
+      "Contexto histórico-cultural brasileiro"
+    ]
+  },
+  {
+    "area": "MT",
+    "areaLabel": "Matemática",
+    "discipline": "Matemática",
+    "subjectSlug": "matematica",
+    "topic": "Progressões e Sequências PA/PG",
+    "ipeScore": 49.7,
+    "priorityTier": "COMPLEMENTAR",
+    "isEmerging": false,
+    "cycle": 4,
+    "prerequisites": [
+      "Aritmética de frações e decimais",
+      "Operações com porcentagens e equações de 1º/2º grau"
+    ]
+  },
+  {
+    "area": "MT",
+    "areaLabel": "Matemática",
+    "discipline": "Matemática",
+    "subjectSlug": "matematica",
+    "topic": "Geometria Analítica",
+    "ipeScore": 48.8,
+    "priorityTier": "COMPLEMENTAR",
+    "isEmerging": false,
+    "cycle": 4,
+    "prerequisites": [
+      "Aritmética de frações e decimais",
+      "Operações com porcentagens e equações de 1º/2º grau"
+    ]
+  },
+  {
+    "area": "CN",
+    "areaLabel": "Ciências da Natureza",
+    "discipline": "Biologia",
+    "subjectSlug": "biologia",
+    "topic": "Embriologia e Histologia",
+    "ipeScore": 41.8,
+    "priorityTier": "COMPLEMENTAR",
+    "isEmerging": false,
+    "cycle": 4,
+    "prerequisites": [
+      "Citologia básica e bioquímica elementar (DNA/RNA, proteínas, membranas)"
+    ]
+  },
+  {
+    "area": "CN",
+    "areaLabel": "Ciências da Natureza",
+    "discipline": "Física",
+    "subjectSlug": "fisica",
+    "topic": "Gravitação e Estática",
+    "ipeScore": 41.8,
+    "priorityTier": "COMPLEMENTAR",
+    "isEmerging": false,
+    "cycle": 4,
+    "prerequisites": [
+      "Conversão de unidades do SI e notação científica",
+      "Manipulação algébrica e leitura de gráficos"
+    ]
+  },
+  {
+    "area": "MT",
+    "areaLabel": "Matemática",
+    "discipline": "Matemática",
+    "subjectSlug": "matematica",
+    "topic": "Matrizes, Sistemas Lineares e Polinômios",
+    "ipeScore": 38.5,
+    "priorityTier": "COMPLEMENTAR",
+    "isEmerging": false,
+    "cycle": 4,
+    "prerequisites": [
+      "Aritmética de frações e decimais",
+      "Operações com porcentagens e equações de 1º/2º grau"
+    ]
+  }
+]

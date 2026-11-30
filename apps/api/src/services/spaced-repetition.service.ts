@@ -3,6 +3,8 @@ import { AppError } from "../errors/AppError";
 import { streakService } from "./streak.service";
 import { triService } from "./tri.service";
 
+export const ENEM_ACTIVE_REVIEW_CYCLE_DAYS = [1, 7, 21, 45] as const;
+
 export interface SM2ReviewInput {
   userId: string;
   questionId: string;
@@ -10,6 +12,13 @@ export interface SM2ReviewInput {
   isCorrect?: boolean | null; // alternativo para grade
   timeSpentMs?: number | null;
   selectedAnswer?: number | null;
+  errorRootCause?:
+    | "THEORY_GAP"
+    | "INTERPRETATION"
+    | "DISTRACTOR"
+    | "UNIT_CALC"
+    | "TIME_FATIGUE"
+    | null;
 }
 
 export interface SM2CalculationResult {
@@ -162,11 +171,59 @@ export class SpacedRepetitionService {
   }
 
   /**
+   * Calcula o intervalo alinhado ao protocolo de Revisão Espaçada Ativa do Relatório 8
+   * (Ciclo 1–7–21–45 dias: D+1, D+7, D+21 e D+45) quando ainda não há histórico suficiente
+   * de SM-2/FSRS (repetitions < 4), migrando para a progressão multiplicativa do SM-2 após D+45.
+   */
+  calculateActiveReviewCycle(
+    currentRepetitions: number,
+    currentInterval: number,
+    currentEaseFactor: number,
+    quality: number,
+    hasSufficientSm2History = false
+  ): SM2CalculationResult {
+    if (hasSufficientSm2History || currentRepetitions >= ENEM_ACTIVE_REVIEW_CYCLE_DAYS.length) {
+      return this.calculateSM2(
+        currentRepetitions,
+        currentInterval,
+        currentEaseFactor,
+        quality
+      );
+    }
+
+    const baseSm2 = this.calculateSM2(
+      currentRepetitions,
+      currentInterval,
+      currentEaseFactor,
+      quality
+    );
+
+    if (baseSm2.quality < 3) {
+      // Falha: retorna para D+1 (1 dia)
+      return baseSm2;
+    }
+
+    const cycleInterval =
+      ENEM_ACTIVE_REVIEW_CYCLE_DAYS[
+        Math.min(currentRepetitions, ENEM_ACTIVE_REVIEW_CYCLE_DAYS.length - 1)
+      ];
+    const nextReviewDate = new Date();
+    nextReviewDate.setDate(nextReviewDate.getDate() + cycleInterval);
+    nextReviewDate.setHours(4, 0, 0, 0);
+
+    return {
+      ...baseSm2,
+      interval: cycleInterval,
+      nextReviewDate,
+    };
+  }
+
+  /**
    * Processa a resposta de uma questão (livre, tarefa ou revisão) atualizando
-   * o model SpacedRepetition no banco com base no SM-2.
+   * o model SpacedRepetition no banco com base no ciclo 1–7–21–45 dias e SM-2.
    */
   async processAnswer(input: SM2ReviewInput) {
-    const { userId, questionId, isCorrect, timeSpentMs, grade } = input;
+    const { userId, questionId, isCorrect, timeSpentMs, grade, errorRootCause } = input;
 
     if (!userId || !questionId) {
       throw new AppError("userId e questionId são obrigatórios.", 400);
@@ -188,13 +245,15 @@ export class SpacedRepetitionService {
     const currentRep = existing?.repetitions ?? 0;
     const currentInt = existing?.interval ?? 0;
     const currentEF = existing?.easinessFactor ?? 2.5;
+    const hasSufficientSm2History = currentRep >= 4;
 
-    // 3. Executa o algoritmo SM-2
-    const sm2Result = this.calculateSM2(
+    // 3. Executa o agendamento alinhado ao ciclo 1–7–21–45 dias enquanto não há histórico SM-2 suficiente
+    const sm2Result = this.calculateActiveReviewCycle(
       currentRep,
       currentInt,
       currentEF,
-      quality
+      quality,
+      hasSufficientSm2History
     );
 
     // Identifica o subjectId da questão caso ainda não esteja associado
@@ -218,6 +277,7 @@ export class SpacedRepetitionService {
         userId,
         questionId,
         subjectId,
+        ...(errorRootCause ? { errorRootCause } : {}),
         interval: sm2Result.interval,
         repetitions: sm2Result.repetitions,
         easinessFactor: sm2Result.easinessFactor,
@@ -225,6 +285,7 @@ export class SpacedRepetitionService {
         lastReviewedAt: now,
       },
       update: {
+        ...(errorRootCause ? { errorRootCause } : {}),
         interval: sm2Result.interval,
         repetitions: sm2Result.repetitions,
         easinessFactor: sm2Result.easinessFactor,

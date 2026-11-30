@@ -29,12 +29,34 @@ interface StudyPlanItem {
   completed: boolean;
 }
 
+interface StudyPlanRecommendation {
+  area: string;
+  areaLabel: string;
+  discipline: string;
+  topic: string;
+  ipeScore: number;
+  priorityTier: 'MAXIMA' | 'ALTA' | 'MEDIA' | 'COMPLEMENTAR';
+  isEmerging: boolean;
+  cycle: number;
+  prerequisites: string[];
+  userErrorRate: number;
+  criticalPriority: number;
+}
+
 interface StudyPlanResponse {
   weekStart: string;
   totalItems: number;
   completedCount: number;
   progressPercent: number;
+  currentCycle?: number;
+  cycleMeta?: {
+    cycle: number;
+    title: string;
+    weeks: string;
+    objective: string;
+  };
   prioritizedSubjects?: string[];
+  topRecommendations?: StudyPlanRecommendation[];
   items: StudyPlanItem[];
 }
 
@@ -354,6 +376,121 @@ export default function StudyPlanScreen() {
 
           {/* METAS PERSONALIZADAS DE TEMPO & RELATÓRIO DE RENDIMENTO POR HORA */}
           <StudyTimeReportCard refreshTrigger={completedCycles} />
+
+          {/* ARQUITETURA ESPIRAL EM 4 CICLOS + RANKING IPE × TAXA DE ERRO */}
+          <View
+            style={[
+              styles.progressCard,
+              { backgroundColor: theme.surface, borderColor: theme.border },
+            ]}
+          >
+            <View
+              style={{
+                flexDirection: 'row',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                flexWrap: 'wrap',
+                gap: 8,
+              }}
+            >
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flex: 1 }}>
+                <FontAwesome5 name="layer-group" size={14} color={theme.primary} />
+                <Text style={[styles.progressTitle, { color: theme.text }]}>
+                  {plan?.cycleMeta?.title || 'Ciclo 1: Blindagem da Base e Zona Verde TRI'}
+                </Text>
+              </View>
+              <View
+                style={{
+                  backgroundColor: theme.isDark ? '#0C4A6E' : '#E0F2FE',
+                  paddingHorizontal: 9,
+                  paddingVertical: 3,
+                  borderRadius: 999,
+                }}
+              >
+                <Text
+                  style={{
+                    fontSize: 10.5,
+                    fontWeight: '800',
+                    color: theme.isDark ? '#38BDF8' : '#0369A1',
+                  }}
+                >
+                  {plan?.cycleMeta?.weeks || 'Semanas 1–10'} • Revisão 1-7-21-45d
+                </Text>
+              </View>
+            </View>
+            <Text style={{ fontSize: 12, color: theme.textMuted, marginTop: 6, lineHeight: 17 }}>
+              {plan?.cycleMeta?.objective ||
+                'Priorização calculada pela fórmula criticalPriority = ipeScore × (0,4 + 0,6 × taxaDeErro), respeitando pré-requisitos antes de avançar.'}
+            </Text>
+
+            {Array.isArray(plan?.topRecommendations) && plan!.topRecommendations.length > 0 && (
+              <View style={{ marginTop: 12, gap: 8 }}>
+                <Text style={{ fontSize: 12, fontWeight: '800', color: theme.text }}>
+                  Top Recomendações Críticas (Índice IPE × Sua Taxa de Erro):
+                </Text>
+                {plan!.topRecommendations.slice(0, 4).map((rec, idx) => (
+                  <View
+                    key={`${rec.topic}-${idx}`}
+                    style={{
+                      padding: 10,
+                      borderRadius: 12,
+                      borderWidth: 1,
+                      borderColor: theme.border,
+                      backgroundColor: theme.surfaceMuted,
+                      gap: 4,
+                    }}
+                  >
+                    <View
+                      style={{
+                        flexDirection: 'row',
+                        justifyContent: 'space-between',
+                        alignItems: 'center',
+                        gap: 6,
+                        flexWrap: 'wrap',
+                      }}
+                    >
+                      <Text style={{ fontSize: 12.5, fontWeight: '800', color: theme.text, flex: 1 }}>
+                        {idx + 1}. {rec.discipline} — {rec.topic}
+                      </Text>
+                      <View style={{ flexDirection: 'row', gap: 5, alignItems: 'center' }}>
+                        {rec.isEmerging && (
+                          <View
+                            style={{
+                              backgroundColor: '#FCE7F3',
+                              paddingHorizontal: 6,
+                              paddingVertical: 2,
+                              borderRadius: 6,
+                            }}
+                          >
+                            <Text style={{ fontSize: 9.5, fontWeight: '800', color: '#BE185D' }}>
+                              EMERGENTE 2027+
+                            </Text>
+                          </View>
+                        )}
+                        <View
+                          style={{
+                            backgroundColor: '#DCFCE7',
+                            paddingHorizontal: 7,
+                            paddingVertical: 2,
+                            borderRadius: 6,
+                          }}
+                        >
+                          <Text style={{ fontSize: 10, fontWeight: '800', color: '#166534' }}>
+                            Prioridade {rec.criticalPriority} (IPE {rec.ipeScore})
+                          </Text>
+                        </View>
+                      </View>
+                    </View>
+                    {rec.prerequisites?.length > 0 && (
+                      <Text style={{ fontSize: 11, color: theme.textMuted }}>
+                        Ciclo {rec.cycle} • Pré-requisito: {rec.prerequisites.join(' • ')}
+                      </Text>
+                    )}
+                  </View>
+                ))}
+              </View>
+            )}
+          </View>
 
           {/* TUTOR SOCRÁTICO IA CONECTADO AOS SERVIÇOS REAIS DO ALUNO */}
           <TouchableOpacity

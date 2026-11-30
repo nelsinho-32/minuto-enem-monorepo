@@ -32,6 +32,28 @@ enum AiPlanTier {
   PRO
 }
 
+enum PriorityTier {
+  MAXIMA
+  ALTA
+  MEDIA
+  COMPLEMENTAR
+}
+
+enum QuestionApplicationType {
+  REGULAR
+  PPL_REAPLICACAO
+  ESPECIAL
+  INEDITO
+}
+
+enum ErrorRootCause {
+  THEORY_GAP
+  INTERPRETATION
+  DISTRACTOR
+  UNIT_CALC
+  TIME_FATIGUE
+}
+
 model School {
   id                        String              @id @default(uuid())
   name                      String
@@ -336,18 +358,25 @@ model Question {
   text             String            @db.Text
   options          Json
   correctAnswer    Int
-  explanation       String?            @db.Text
-  errorRate         Float?
-  isCustom          Boolean            @default(false)
-  authorId          String?
-  author            User?              @relation("AuthoredQuestions", fields: [authorId], references: [id], onDelete: SetNull)
-  schoolId          String?
-  attempts          QuestionAttempt[]
-  flashcardReviews  FlashcardReview[]
-  spacedRepetitions SpacedRepetition[]
-  questionFeedbacks QuestionFeedback[]
-  createdAt        DateTime          @default(now())
-  updatedAt        DateTime          @default(now()) @updatedAt
+  explanation         String?                 @db.Text
+  errorRate           Float?
+  questionNumber      String?
+  sourceReference     String?
+  applicationType     QuestionApplicationType @default(REGULAR)
+  isAnnulled          Boolean                 @default(false)
+  hasRealStatement    Boolean                 @default(true)
+  nationalAccuracyPct Float?
+  testletGroupId      String?
+  isCustom            Boolean                 @default(false)
+  authorId            String?
+  author              User?                   @relation("AuthoredQuestions", fields: [authorId], references: [id], onDelete: SetNull)
+  schoolId            String?
+  attempts            QuestionAttempt[]
+  flashcardReviews    FlashcardReview[]
+  spacedRepetitions   SpacedRepetition[]
+  questionFeedbacks   QuestionFeedback[]
+  createdAt           DateTime                @default(now())
+  updatedAt           DateTime                @default(now()) @updatedAt
 
   @@index([subject])
   @@index([subjectId])
@@ -357,6 +386,9 @@ model Question {
   @@index([year])
   @@index([difficulty])
   @@index([errorRate])
+  @@index([applicationType])
+  @@index([isAnnulled])
+  @@index([testletGroupId])
   @@index([subject, area])
   @@index([year, area])
 }
@@ -367,6 +399,7 @@ model QuestionAttempt {
   questionId       String
   selectedAnswer   Int
   isCorrect        Boolean
+  errorRootCause   ErrorRootCause?
   timeSpentMs      Int?
   xpEarned         Int             @default(0)
   source           String          @default("QUIZ") // "QUIZ" | "DUEL" | "OFFLINE_SYNC" | "FLASHCARD" | "TASK"
@@ -383,6 +416,7 @@ model QuestionAttempt {
   @@index([questionId])
   @@index([taskId])
   @@index([userId, isCorrect])
+  @@index([userId, errorRootCause])
   @@index([userId, createdAt])
   @@index([questionId, isCorrect])
   @@index([offlineSyncLogId])
@@ -428,22 +462,29 @@ model Subject {
 }
 
 model Topic {
-  id          String     @id @default(uuid())
-  name        String
-  slug        String
-  description String?    @db.Text
-  subjectId   String
-  subject   Subject    @relation(fields: [subjectId], references: [id], onDelete: Cascade)
-  lessons   Lesson[]
-  questions Question[]
-  tasks     Task[]
-  createdAt DateTime   @default(now())
-  updatedAt DateTime   @default(now()) @updatedAt
+  id            String        @id @default(uuid())
+  name          String
+  slug          String
+  description   String?       @db.Text
+  ipeScore      Float?
+  priorityTier  PriorityTier?
+  isEmerging    Boolean       @default(false)
+  studyCycle    Int?
+  prerequisites String[]      @default([])
+  subjectId     String
+  subject       Subject       @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+  lessons       Lesson[]
+  questions     Question[]
+  tasks         Task[]
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @default(now()) @updatedAt
 
   @@unique([subjectId, slug])
   @@index([subjectId])
   @@index([slug])
   @@index([name])
+  @@index([priorityTier])
+  @@index([ipeScore])
 }
 
 model Lesson {
@@ -495,11 +536,12 @@ model FlashcardReview {
 }
 
 model SpacedRepetition {
-  id             String    @id @default(uuid())
+  id             String          @id @default(uuid())
   userId         String
   questionId     String
   subjectId      String?
-  interval       Int       @default(0) // Intervalo em dias
+  errorRootCause ErrorRootCause?
+  interval       Int             @default(0) // Intervalo em dias
   repetitions    Int       @default(0) // Contagem de repetições bem-sucedidas consecutivas
   easinessFactor Float     @default(2.5) // Fator de facilidade SM-2 (padrão 2.5)
   nextReviewDate DateTime  @default(now()) // Próxima data de revisão calculada pelo SM-2

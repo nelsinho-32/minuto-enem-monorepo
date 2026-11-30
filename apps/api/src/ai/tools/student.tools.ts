@@ -2,12 +2,15 @@ import { tool } from "ai";
 import { z } from "zod";
 import { prisma } from "../../lib/prisma";
 import { studyPlanService } from "../../services/study-plan.service";
+import { findSimilarEnemQuestions } from "../embeddings.service";
 
 export const STUDENT_TOOL_LABELS: Record<string, string> = {
   getStudentWeakTopics: "Consultou seus erros recentes e tópicos críticos",
   getStudentTriAndSisuGoal: "Consultou seu histórico TRI e meta de curso no SISU",
   getQuestionContext: "Consultou o enunciado, alternativas e gabarito da questão",
   suggestStudyPlanAdjustment: "Consultou e sugeriu ajustes no seu cronograma semanal",
+  findSimilarEnemQuestions:
+    "Buscou questões oficiais similares por embedding semântico (2024–2026)",
 };
 
 const OPTION_LETTERS = ["A", "B", "C", "D", "E"];
@@ -491,6 +494,44 @@ export function createStudentTutorTools(
       execute: async (input) => {
         recordTool("suggestStudyPlanAdjustment");
         return executeSuggestStudyPlanAdjustment(authenticatedUserId, input);
+      },
+    }),
+
+    findSimilarEnemQuestions: tool({
+      description:
+        "Busca questões oficiais do ENEM (2024–2026 Regular Caderno Azul e banco de itens) semanticamente similares à questão ou tópico em que o aluno teve dúvida/erro, usando embeddings (text-embedding-004) e priorizando a Zona Verde TRI.",
+      inputSchema: z.object({
+        questionId: z
+          .string()
+          .optional()
+          .describe("ID da questão de referência que o aluno errou ou está estudando."),
+        queryText: z
+          .string()
+          .optional()
+          .describe("Texto, conceito ou habilidade a buscar semanticamente."),
+        subject: z
+          .string()
+          .optional()
+          .describe("Matéria opcional (ex.: Matemática, Química, Biologia)."),
+        topic: z
+          .string()
+          .optional()
+          .describe("Tópico específico opcional."),
+        limit: z
+          .number()
+          .int()
+          .min(1)
+          .max(6)
+          .optional()
+          .default(3)
+          .describe("Quantidade de questões similares a recomendar."),
+      }),
+      execute: async (input) => {
+        recordTool("findSimilarEnemQuestions");
+        return findSimilarEnemQuestions({
+          ...input,
+          preferGreenZone: true,
+        });
       },
     }),
   };

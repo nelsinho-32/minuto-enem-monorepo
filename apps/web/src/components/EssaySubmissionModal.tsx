@@ -17,7 +17,12 @@ import { FontAwesome5 } from '@expo/vector-icons';
 import * as ImagePicker from 'expo-image-picker';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { api, BASE_URL } from '@/services/api';
-import { ENEM_COMPETENCIES } from '@minuto-enem/shared';
+import {
+  ENEM_COMPETENCIES,
+  ENEM_OFFICIAL_ESSAY_THEMES_1998_2026,
+  ENEM_STRATEGIC_ESSAY_AXES_2027_PLUS,
+  ENEM_ESSAY_CARTILHA_SOURCE,
+} from '@minuto-enem/shared';
 
 interface EssaySubmissionModalProps {
   visible: boolean;
@@ -44,6 +49,21 @@ export function EssaySubmissionModal({
   const [pickedMimeType, setPickedMimeType] = useState<string | null>(null);
   const [isZoomModalOpen, setIsZoomModalOpen] = useState(false);
   const [photoZoomScale, setPhotoZoomScale] = useState(1);
+  const [catalogMode, setCatalogMode] = useState<'AXES_2027' | 'THEMES_50'>('AXES_2027');
+  const [selectedAxisId, setSelectedAxisId] = useState<string>(
+    ENEM_STRATEGIC_ESSAY_AXES_2027_PLUS[0]?.id || 'eixo-2027-1'
+  );
+  const [selectedThemeId, setSelectedThemeId] = useState<string>(
+    ENEM_OFFICIAL_ESSAY_THEMES_1998_2026[ENEM_OFFICIAL_ESSAY_THEMES_1998_2026.length - 1]?.id ||
+      'enem-essay-2026-50'
+  );
+
+  const activeAxis =
+    ENEM_STRATEGIC_ESSAY_AXES_2027_PLUS.find((a) => a.id === selectedAxisId) ||
+    ENEM_STRATEGIC_ESSAY_AXES_2027_PLUS[0];
+  const activeHistoricalTheme =
+    ENEM_OFFICIAL_ESSAY_THEMES_1998_2026.find((t) => t.id === selectedThemeId) ||
+    ENEM_OFFICIAL_ESSAY_THEMES_1998_2026[ENEM_OFFICIAL_ESSAY_THEMES_1998_2026.length - 1];
 
   // Busca a submissão de redação do aluno para esta tarefa
   const {
@@ -462,6 +482,244 @@ export function EssaySubmissionModal({
                 ) : (
                   /* 4. NENHUMA FOTO ENVIADA AINDA: OPÇÕES DE CAPTURA */
                   <View style={styles.uploadPromptSection}>
+                    {/* CATÁLOGO DE 50 TEMAS OFICIAIS (1998–2026) E 8 EIXOS ESTRATÉGICOS 2027+ */}
+                    <View
+                      style={{
+                        backgroundColor: '#F8FAFC',
+                        borderRadius: 14,
+                        borderWidth: 1,
+                        borderColor: '#E2E8F0',
+                        padding: 14,
+                        marginBottom: 14,
+                        gap: 10,
+                      }}
+                    >
+                      <View
+                        style={{
+                          flexDirection: 'row',
+                          justifyContent: 'space-between',
+                          alignItems: 'center',
+                          flexWrap: 'wrap',
+                          gap: 6,
+                        }}
+                      >
+                        <Text style={{ fontSize: 13.5, fontWeight: '800', color: '#0F172A' }}>
+                          Repertório & Catálogo de Temas ENEM
+                        </Text>
+                        <Text style={{ fontSize: 10, fontWeight: '800', color: '#0284C7' }}>
+                          {ENEM_ESSAY_CARTILHA_SOURCE}
+                        </Text>
+                      </View>
+
+                      <View style={{ flexDirection: 'row', gap: 8 }}>
+                        <TouchableOpacity
+                          onPress={() => setCatalogMode('AXES_2027')}
+                          style={{
+                            flex: 1,
+                            paddingVertical: 7,
+                            borderRadius: 10,
+                            borderWidth: 1,
+                            alignItems: 'center',
+                            backgroundColor: catalogMode === 'AXES_2027' ? '#7C3AED' : '#FFFFFF',
+                            borderColor: catalogMode === 'AXES_2027' ? '#7C3AED' : '#CBD5E1',
+                          }}
+                        >
+                          <Text
+                            style={{
+                              fontSize: 11.5,
+                              fontWeight: '800',
+                              color: catalogMode === 'AXES_2027' ? '#FFFFFF' : '#334155',
+                            }}
+                          >
+                            8 Eixos Inéditos 2027+
+                          </Text>
+                        </TouchableOpacity>
+                        <TouchableOpacity
+                          onPress={() => setCatalogMode('THEMES_50')}
+                          style={{
+                            flex: 1,
+                            paddingVertical: 7,
+                            borderRadius: 10,
+                            borderWidth: 1,
+                            alignItems: 'center',
+                            backgroundColor: catalogMode === 'THEMES_50' ? '#0284C7' : '#FFFFFF',
+                            borderColor: catalogMode === 'THEMES_50' ? '#0284C7' : '#CBD5E1',
+                          }}
+                        >
+                          <Text
+                            style={{
+                              fontSize: 11.5,
+                              fontWeight: '800',
+                              color: catalogMode === 'THEMES_50' ? '#FFFFFF' : '#334155',
+                            }}
+                          >
+                            50 Temas Oficiais (1998–2026)
+                          </Text>
+                        </TouchableOpacity>
+                      </View>
+
+                      {catalogMode === 'AXES_2027' ? (
+                        <>
+                          <ScrollView
+                            horizontal
+                            showsHorizontalScrollIndicator={false}
+                            contentContainerStyle={{ gap: 6 }}
+                          >
+                            {ENEM_STRATEGIC_ESSAY_AXES_2027_PLUS.map((ax) => {
+                              const active = ax.id === selectedAxisId;
+                              return (
+                                <TouchableOpacity
+                                  key={ax.id}
+                                  onPress={() => setSelectedAxisId(ax.id)}
+                                  style={{
+                                    paddingHorizontal: 10,
+                                    paddingVertical: 6,
+                                    borderRadius: 999,
+                                    borderWidth: 1,
+                                    backgroundColor: active ? '#F3E8FF' : '#FFFFFF',
+                                    borderColor: active ? '#7C3AED' : '#E2E8F0',
+                                  }}
+                                >
+                                  <Text
+                                    style={{
+                                      fontSize: 11,
+                                      fontWeight: '800',
+                                      color: active ? '#6D28D9' : '#475569',
+                                    }}
+                                  >
+                                    Eixo {ax.axisNumber}: {ax.title}
+                                  </Text>
+                                </TouchableOpacity>
+                              );
+                            })}
+                          </ScrollView>
+
+                          {activeAxis && (
+                            <View
+                              style={{
+                                backgroundColor: '#FFFFFF',
+                                borderRadius: 10,
+                                padding: 10,
+                                borderWidth: 1,
+                                borderColor: '#E2E8F0',
+                                gap: 4,
+                              }}
+                            >
+                              <Text style={{ fontSize: 12.5, fontWeight: '800', color: '#4C1D95' }}>
+                                Eixo {activeAxis.axisNumber}: {activeAxis.title}
+                              </Text>
+                              <Text style={{ fontSize: 11.5, color: '#334155', lineHeight: 16 }}>
+                                • <Text style={{ fontWeight: '800' }}>Por que treinar:</Text>{' '}
+                                {activeAxis.historicalGapRationale}
+                              </Text>
+                              <Text style={{ fontSize: 11.5, color: '#334155', lineHeight: 16 }}>
+                                • <Text style={{ fontWeight: '800' }}>Repertórios Produtivos:</Text>{' '}
+                                {activeAxis.productiveRepertoires.join(' | ')}
+                              </Text>
+                              <Text style={{ fontSize: 11, color: '#475569', lineHeight: 15 }}>
+                                • <Text style={{ fontWeight: '800' }}>Proposta 5 Elementos:</Text>{' '}
+                                {activeAxis.interventionProposal5Elements.agent} →{' '}
+                                {activeAxis.interventionProposal5Elements.action} (
+                                {activeAxis.interventionProposal5Elements.means})
+                              </Text>
+                            </View>
+                          )}
+                        </>
+                      ) : (
+                        <>
+                          <ScrollView
+                            horizontal
+                            showsHorizontalScrollIndicator={false}
+                            contentContainerStyle={{ gap: 6 }}
+                          >
+                            {[...ENEM_OFFICIAL_ESSAY_THEMES_1998_2026]
+                              .reverse()
+                              .map((th) => {
+                                const active = th.id === selectedThemeId;
+                                return (
+                                  <TouchableOpacity
+                                    key={th.id}
+                                    onPress={() => setSelectedThemeId(th.id)}
+                                    style={{
+                                      paddingHorizontal: 10,
+                                      paddingVertical: 6,
+                                      borderRadius: 999,
+                                      borderWidth: 1,
+                                      backgroundColor: active ? '#E0F2FE' : '#FFFFFF',
+                                      borderColor: active ? '#0284C7' : '#E2E8F0',
+                                    }}
+                                  >
+                                    <Text
+                                      style={{
+                                        fontSize: 11,
+                                        fontWeight: '800',
+                                        color: active ? '#0369A1' : '#475569',
+                                      }}
+                                    >
+                                      {th.year} ({th.applicationLabel})
+                                    </Text>
+                                  </TouchableOpacity>
+                                );
+                              })}
+                          </ScrollView>
+
+                          {activeHistoricalTheme && (
+                            <View
+                              style={{
+                                backgroundColor: '#FFFFFF',
+                                borderRadius: 10,
+                                padding: 10,
+                                borderWidth: 1,
+                                borderColor: '#E2E8F0',
+                                gap: 4,
+                              }}
+                            >
+                              <Text style={{ fontSize: 12.5, fontWeight: '800', color: '#0369A1' }}>
+                                ENEM {activeHistoricalTheme.year} ({activeHistoricalTheme.applicationLabel}): "{activeHistoricalTheme.title}"
+                              </Text>
+                              <Text style={{ fontSize: 11.5, color: '#334155' }}>
+                                • <Text style={{ fontWeight: '800' }}>Eixo Macro:</Text>{' '}
+                                {activeHistoricalTheme.macroAxis} •{' '}
+                                <Text style={{ fontWeight: '800' }}>Recorte:</Text>{' '}
+                                {activeHistoricalTheme.socialGroup}
+                              </Text>
+                              <Text style={{ fontSize: 11.5, color: '#475569' }}>
+                                • <Text style={{ fontWeight: '800' }}>Problema Central:</Text>{' '}
+                                {activeHistoricalTheme.socialProblem}
+                              </Text>
+                            </View>
+                          )}
+                        </>
+                      )}
+
+                      {/* Lembrete Anti-"Repertório de Bolso" (Cartilha INEP 2026) */}
+                      <View
+                        style={{
+                          backgroundColor: '#FEF3C7',
+                          borderColor: '#F59E0B',
+                          borderWidth: 1,
+                          borderRadius: 10,
+                          padding: 10,
+                          flexDirection: 'row',
+                          gap: 8,
+                          alignItems: 'flex-start',
+                        }}
+                      >
+                        <FontAwesome5
+                          name="exclamation-triangle"
+                          size={13}
+                          color="#D97706"
+                          style={{ marginTop: 2 }}
+                        />
+                        <Text style={{ fontSize: 11.5, color: '#78350F', lineHeight: 16, flex: 1 }}>
+                          <Text style={{ fontWeight: '800', color: '#92400E' }}>
+                            Alerta Cartilha INEP 2026 (Anti-Repertório de Bolso):{' '}
+                          </Text>
+                          Evite citações genéricas decoradas sem vínculo produtivo com o recorte do tema (elas travam a C2 em 120 pts). Na C5, proponha ação concreta com os 5 elementos (não apenas constate o problema).
+                        </Text>
+                      </View>
+                    </View>
+
                     <View style={styles.instructionCard}>
                       <FontAwesome5 name="info-circle" size={18} color="#0284C7" style={{ marginRight: 10, marginTop: 2 }} />
                       <View style={{ flex: 1 }}>

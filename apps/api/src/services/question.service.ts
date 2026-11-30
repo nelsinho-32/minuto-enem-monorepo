@@ -544,6 +544,8 @@ export class QuestionService {
         const questionsCount = await prisma.question.count({
           where: {
             subjectId: subject.id,
+            hasRealStatement: true,
+            isAnnulled: false,
             OR: [
               { topicId: topic.id },
               ...(topicLessonIds.length > 0
@@ -584,7 +586,11 @@ export class QuestionService {
     }));
 
     const totalQuestions = await prisma.question.count({
-      where: { subjectId: subject.id },
+      where: {
+        subjectId: subject.id,
+        hasRealStatement: true,
+        isAnnulled: false,
+      },
     });
 
     return {
@@ -732,6 +738,8 @@ export class QuestionService {
 
     const questions = await prisma.question.findMany({
       where: {
+        hasRealStatement: true,
+        isAnnulled: false,
         ...(difficultyFilter && ["EASY", "MEDIUM", "HARD"].includes(difficultyFilter)
           ? { difficulty: difficultyFilter }
           : {}),
@@ -796,6 +804,8 @@ export class QuestionService {
         await this.ensureSubjectSynchronized(resolvedSubject.id);
         return prisma.question.findMany({
           where: {
+            hasRealStatement: true,
+            isAnnulled: false,
             OR: [
               { subjectId: resolvedSubject.id },
               { subject: { equals: resolvedSubject.name, mode: "insensitive" } },
@@ -820,6 +830,8 @@ export class QuestionService {
 
     return prisma.question.findMany({
       where: {
+        hasRealStatement: true,
+        isAnnulled: false,
         ...(subject ? { subject: { equals: subject, mode: "insensitive" } } : {}),
         ...(area ? { area: { equals: area, mode: "insensitive" } } : {}),
         ...(normalizedDifficulty ? { difficulty: normalizedDifficulty } : {}),

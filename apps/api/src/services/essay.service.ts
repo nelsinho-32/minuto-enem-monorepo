@@ -10,6 +10,11 @@ import { AppError } from "../errors/AppError";
 import { storageService } from "./storage.service";
 import { realtimeNotificationService } from "./realtime-notification.service";
 import { runEssayGraderAgent } from "../ai/agents/essay-grader.agent";
+import {
+  enqueueEssayPregradeJob,
+  executeEssayPregradeJob,
+  type EssayPregradeJobPayload,
+} from "../queues/essay-pregrade.queue";
 
 export interface SubmitEssayParams {
   taskId: string;
@@ -153,6 +158,31 @@ export class EssayService {
         submittedAt: new Date(),
       },
     });
+
+    // 6. Enfileira opcionalmente a pré-correção em background no BullMQ apenas quando há professor titular vinculado
+    // (evita atribuir cota de TEACHER ao ID do aluno em turmas sem docente definido)
+    if (
+      process.env.AUTO_PREGRADE_ESSAY_ON_SUBMIT === "true" &&
+      task.classroom?.teacherId
+    ) {
+      const targetTeacherId = task.classroom.teacherId;
+      void enqueueEssayPregradeJob({
+        essayId: essaySubmission.id,
+        imageUrl: finalImageUrl,
+        themeTitle:
+          task.title || task.topic || "Tema Oficial de Redação do ENEM",
+        themeTopic: task.topic || null,
+        themeDescription: task.description || null,
+        studentName: student.name || null,
+        teacherId: targetTeacherId,
+        classroomId: task.classroom.id,
+        actor: {
+          userId: targetTeacherId,
+          schoolId: task.classroom.schoolId || null,
+          role: "TEACHER",
+        },
+      }).catch(() => undefined);
+    }
 
     return essaySubmission;
   }
@@ -448,9 +478,14 @@ export class EssayService {
 
   /**
    * Pré-correção automatizada de redação via pipeline de IA com Human-in-the-Loop (HITL).
-   * Salva o rascunho estruturado em `aiDraftFeedback` sem sobrescrever a nota oficial do professor.
+   * - Quando `options.asyncQueue = true`, enfileira no BullMQ (com fallback in-memory) e retorna imediatamente `aiStatus = "PROCESSING"`.
+   * - Por padrão, executa via `executeEssayPregradeJob` atualizando `aiDraftFeedback` e emitindo notificação Socket.IO ao professor.
    */
-  async pregradeEssayWithAi(essayId: string, actorId: string) {
+  async pregradeEssayWithAi(
+    essayId: string,
+    actorId: string,
+    options?: { asyncQueue?: boolean }
+  ) {
     if (!essayId) {
       throw new AppError("O identificador da redação é obrigatório.", 400);
     }
@@ -548,7 +583,7 @@ export class EssayService {
       }
     }
 
-    const aiDraft = await runEssayGraderAgent({
+    const jobPayload: EssayPregradeJobPayload = {
       essayId: existingEssay.id,
       imageUrl: existingEssay.imageUrl,
       themeTitle:
@@ -558,47 +593,28 @@ export class EssayService {
       themeTopic: existingEssay.task?.topic || null,
       themeDescription: existingEssay.task?.description || null,
       studentName: existingEssay.student?.name || null,
+      teacherId: classroom?.teacherId || actorUser.id,
+      classroomId: existingEssay.task?.classroomId || null,
       actor: {
         userId: actorUser.id,
         schoolId: actorUser.schoolId ?? classroom?.schoolId ?? null,
         role: actorUser.role,
       },
-    });
-
-    const updatedEssay = await prisma.essaySubmission.update({
-      where: { id: essayId },
-      data: {
-        aiStatus: "COMPLETED",
-        aiDraftFeedback: aiDraft as any,
-        aiGradedAt: new Date(),
-      },
-      include: {
-        student: {
-          select: { id: true, name: true, email: true },
-        },
-        task: {
-          select: {
-            id: true,
-            title: true,
-            topic: true,
-            description: true,
-            dueDate: true,
-            classroomId: true,
-            classroom: {
-              select: { id: true, name: true, code: true },
-            },
-          },
-        },
-        correctedBy: {
-          select: { id: true, name: true, email: true },
-        },
-      },
-    });
-
-    return {
-      essay: updatedEssay,
-      aiDraft,
     };
+
+    if (options?.asyncQueue) {
+      const queuedResult = await enqueueEssayPregradeJob(jobPayload);
+      return {
+        essay: {
+          ...existingEssay,
+          aiStatus: "PROCESSING",
+        },
+        aiDraft: null,
+        queue: queuedResult,
+      };
+    }
+
+    return executeEssayPregradeJob(jobPayload);
   }
 
   /**

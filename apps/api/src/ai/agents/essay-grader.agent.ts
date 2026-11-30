@@ -430,14 +430,17 @@ export async function runEssayGraderAgent(
               abortSignal,
               schema: GeminiEssayEvaluationTransportSchema,
               system:
-                "Você é um corretor sênior oficial da banca do INEP/ENEM. " +
-                "Avalie rigorosamente a redação do aluno nas 5 competências do ENEM:\n" +
-                "- Competência 1 (c1): Domínio da modalidade escrita formal da língua portuguesa (0, 40, 80, 120, 160 ou 200).\n" +
-                "- Competência 2 (c2): Compreensão da proposta de redação e aplicação de conceitos das várias áreas de conhecimento / repertório sociocultural legitimado e produtivo (0, 40, 80, 120, 160 ou 200). Se houver fuga total ao tema, atribua 0 na c2.\n" +
-                "- Competência 3 (c3): Seleção, relação, organização e interpretação de informações, fatos, opiniões e argumentos em defesa de um ponto de vista / projeto de texto (0, 40, 80, 120, 160 ou 200).\n" +
-                "- Competência 4 (c4): Conhecimento dos mecanismos linguísticos necessários para a construção da argumentação / coesão intra e interparágrafos (0, 40, 80, 120, 160 ou 200).\n" +
-                "- Competência 5 (c5): Proposta de intervenção para o problema abordado, respeitando os direitos humanos e contendo os 5 elementos (agente, ação, meio/modo, efeito e detalhamento) (0, 40, 80, 120, 160 ou 200).\n" +
-                "Forneça feedback específico por competência, pontos fortes e pontos a melhorar em português.",
+                "Você é um corretor sênior oficial da banca do INEP/ENEM, seguindo estritamente a Cartilha do Participante do ENEM 2026 (Fonte: INEP Cartilha 2026). " +
+                "Avalie rigorosamente a redação do aluno nas 5 competências do ENEM (múltiplos de 40: 0, 40, 80, 120, 160 ou 200):\n" +
+                "- Competência 1 (c1): Domínio da modalidade escrita formal da língua portuguesa (estrutura sintática, truncamentos, justaposições e desvios gramaticais/convenções da escrita).\n" +
+                "- Competência 2 (c2): Compreensão da proposta de redação e aplicação de repertório sociocultural legitimado, pertinente e PRODUTIVO. " +
+                "REGRA CARTILHA INEP 2026 PARA C2: Se o aluno utilizar 'repertório de bolso' (citações coringa decoradas como Zygmunt Bauman, Thomas Hobbes, Utopia de Thomas More ou Constituição Federal) de forma mecânica/decorativa sem articulação produtiva com a discussão específica do tema, LIMITE a C2 a no máximo 120 pontos e aponte isso explicitamente no feedback da C2. Se houver fuga total ao tema, atribua 0 na C2.\n" +
+                "- Competência 3 (c3): Seleção, relação, organização e interpretação de informações, fatos e argumentos em defesa de um ponto de vista (projeto de texto estratégico e desenvolvimento completo dos argumentos sem lacunas explicativas). " +
+                "REGRA DE TANGENCIAMENTO (CARTILHA 2026): Se o aluno apenas tangenciar o tema (abordar somente o assunto amplo/eixo geral ignorando o recorte específico da frase temática), trave C2, C3 e C5 em no máximo 40 pontos cada.\n" +
+                "- Competência 4 (c4): Mecanismos linguísticos de coesão intra e interparágrafos (presença de operadores argumentativos interparágrafos em pelo menos dois momentos do texto, sem repetições excessivas).\n" +
+                "- Competência 5 (c5): Proposta de intervenção para o problema abordado, respeitando os direitos humanos e contendo os 5 elementos obrigatórios: (1) Agente, (2) Ação, (3) Meio/Modo, (4) Efeito e (5) Detalhamento (40 pts por elemento válido). " +
+                "REGRA CARTILHA INEP 2026 PARA C5 ('Constatar vs. Propor'): Se o aluno apenas constatar a necessidade de mudança (ex.: 'é preciso que o governo invista', 'deve-se conscientizar') sem enunciar uma proposta concreta com agente e ação interventiva articulada à discussão, limite a C5 a no máximo 80 pontos e alerte sobre 'Constatar vs. Propor'.\n" +
+                "Forneça feedback específico por competência, pontos fortes e pontos a melhorar em português citando explicitamente os critérios da Cartilha INEP 2026.",
               prompt: [
                 `Tema da Redação: ${input.themeTitle}`,
                 input.themeTopic ? `Eixo/Tópico: ${input.themeTopic}` : "",
@@ -487,10 +490,10 @@ export async function runEssayGraderAgent(
               maxRetries: 0,
               abortSignal,
               system:
-                "Você é um mentor pedagógico de redação do ENEM que prepara uma devolutiva clara, respeitosa, motivadora e altamente acionável " +
+                "Você é um mentor pedagógico de redação do ENEM baseado na Cartilha do Participante INEP 2026 que prepara uma devolutiva clara, respeitosa, motivadora e altamente acionável " +
                 "para ser revisada pelo professor titular (Human-in-the-Loop). " +
                 "Sintetize em português claro um parágrafo inicial acolhedor seguido das orientações práticas por competência (C1 a C5), " +
-                "destacando os acertos do estudante e exatamente o que ele deve ajustar na próxima reescrita.",
+                "destacando a diferença entre repertório de bolso vs. repertório produtivo (C2), projeto de texto sem lacunas (C3) e o checklist dos 5 elementos da C5 (Agente, Ação, Meio/Modo, Efeito e Detalhamento — propor em vez de apenas constatar).",
               prompt: JSON.stringify(
                 {
                   aluno: input.studentName || "Estudante",

@@ -1,29 +1,11 @@
 import { Request, Response } from "express";
-import jwt from "jsonwebtoken";
 import { searchService } from "../services/search.service";
 import { AppError } from "../errors/AppError";
-import { JwtPayloadData } from "../middlewares/auth.middleware";
+import { resolveAuthenticatedUserId } from "../utils/request-identity";
 
-const JWT_SECRET = process.env.JWT_SECRET || "enem-super-secret-jwt-key-2026";
-
+/** Login opcional: personaliza a busca apenas com a identidade do JWT verificado. */
 function extractOptionalUserId(req: Request): string | undefined {
-  if (req.user?.id) return req.user.id;
-  if (req.query.userId && typeof req.query.userId === "string") {
-    return req.query.userId;
-  }
-  const authHeader = req.headers.authorization;
-  if (authHeader) {
-    const [, token] = authHeader.split(" ");
-    if (token) {
-      try {
-        const decoded = jwt.verify(token, JWT_SECRET) as JwtPayloadData;
-        return decoded.sub;
-      } catch {
-        return undefined;
-      }
-    }
-  }
-  return undefined;
+  return resolveAuthenticatedUserId(req);
 }
 
 export class SearchController {

@@ -301,3 +301,181 @@ export function searchSisuCourses(params: SearchSisuCoursesParams = {}): SisuCut
 export function getSisuStates(): string[] {
   return Array.from(new Set(SISU_INSTITUTIONS.map((item) => item.state))).sort();
 }
+
+// ============================================================================
+// INTELIGÊNCIA TRI OFICIAL (MICRODADOS INEP 2015–2025 / RELATÓRIOS 1 E 3)
+// ============================================================================
+
+export const TRI_SOURCE_BADGE = "Fonte: Microdados INEP / Análise TRI";
+
+export type TriAreaCode = "MT" | "CN" | "CH" | "LC";
+
+export interface EnemTriAreaScale {
+  areaCode: TriAreaCode;
+  label: string;
+  floor2025: number;
+  ceiling2025: number;
+  minCeiling2015_2025: number;
+  maxCeiling2015_2025: number;
+  meanCeiling2015_2025: number;
+  medianAt30Of45_2025: number;
+  stdDev2025: number;
+  hardItemsPercent: number;
+  nationalAvg2025: number;
+}
+
+export const ENEM_TRI_AREA_SCALES: Record<TriAreaCode, EnemTriAreaScale> = {
+  MT: {
+    areaCode: "MT",
+    label: "Matemática",
+    floor2025: 312.6,
+    ceiling2025: 980.3,
+    minCeiling2015_2025: 953.0,
+    maxCeiling2015_2025: 1008.3,
+    meanCeiling2015_2025: 981.0,
+    medianAt30Of45_2025: 769.2,
+    stdDev2025: 127.6,
+    hardItemsPercent: 68.5,
+    nationalAvg2025: 520.0,
+  },
+  CN: {
+    areaCode: "CN",
+    label: "Ciências da Natureza",
+    floor2025: 308.6,
+    ceiling2025: 858.7,
+    minCeiling2015_2025: 855.0,
+    maxCeiling2015_2025: 886.0,
+    meanCeiling2015_2025: 869.0,
+    medianAt30Of45_2025: 692.4,
+    stdDev2025: 94.5,
+    hardItemsPercent: 42.0,
+    nationalAvg2025: 500.0,
+  },
+  CH: {
+    areaCode: "CH",
+    label: "Ciências Humanas",
+    floor2025: 320.8,
+    ceiling2025: 856.4,
+    minCeiling2015_2025: 820.0,
+    maxCeiling2015_2025: 868.0,
+    meanCeiling2015_2025: 847.0,
+    medianAt30Of45_2025: 665.8,
+    stdDev2025: 88.2,
+    hardItemsPercent: 22.6,
+    nationalAvg2025: 511.2,
+  },
+  LC: {
+    areaCode: "LC",
+    label: "Linguagens e Códigos",
+    floor2025: 309.2,
+    ceiling2025: 794.5,
+    minCeiling2015_2025: 788.0,
+    maxCeiling2015_2025: 826.0,
+    meanCeiling2015_2025: 804.0,
+    medianAt30Of45_2025: 600.6,
+    stdDev2025: 71.0,
+    hardItemsPercent: 12.7,
+    nationalAvg2025: 532.1,
+  },
+};
+
+export interface EnemNationalAverageEdition {
+  year: number;
+  CN: number;
+  CH: number;
+  LC: number;
+  MT: number;
+  redacao: number;
+  objectiveAverage: number;
+}
+
+export const ENEM_OFFICIAL_NATIONAL_AVERAGES_2021_2025: EnemNationalAverageEdition[] = [
+  { year: 2021, CN: 491.8, CH: 519.9, LC: 502.6, MT: 535.1, redacao: 613.5, objectiveAverage: 512.4 },
+  { year: 2022, CN: 495.9, CH: 527.0, LC: 517.4, MT: 542.5, redacao: 618.5, objectiveAverage: 520.7 },
+  { year: 2023, CN: 495.8, CH: 523.4, LC: 518.1, MT: 533.8, redacao: 617.8, objectiveAverage: 517.8 },
+  { year: 2024, CN: 493.9, CH: 511.0, LC: 524.5, MT: 527.0, redacao: 624.6, objectiveAverage: 514.1 },
+  { year: 2025, CN: 500.0, CH: 511.2, LC: 532.1, MT: 520.0, redacao: 580.8, objectiveAverage: 515.8 },
+];
+
+export interface TriCoherenceAlert {
+  detected: boolean;
+  severity: "NONE" | "WARNING" | "CRITICAL";
+  title: string;
+  message: string;
+  greenZoneTotal: number;
+  greenZoneCorrect: number;
+  greenZoneMissedCount: number;
+  greenZoneAccuracyPercent: number;
+  hardTotal: number;
+  hardCorrectCount: number;
+  estimatedPenaltyPoints: number;
+  sourceReference: string;
+}
+
+export function resolveTriAreaCode(areaInput?: string | null, subjectInput?: string | null): TriAreaCode {
+  const raw = normalizeText(`${areaInput || ""} ${subjectInput || ""}`);
+  if (
+    raw === "mt" ||
+    raw.includes("matemat") ||
+    raw.includes("geometria") ||
+    raw.includes("estatistica") ||
+    raw.includes("algebra")
+  ) {
+    return "MT";
+  }
+  if (
+    raw === "cn" ||
+    raw.includes("natureza") ||
+    raw.includes("fisica") ||
+    raw.includes("quimica") ||
+    raw.includes("biologia")
+  ) {
+    return "CN";
+  }
+  if (
+    raw === "ch" ||
+    raw.includes("humanas") ||
+    raw.includes("historia") ||
+    raw.includes("geografia") ||
+    raw.includes("filosofia") ||
+    raw.includes("sociologia")
+  ) {
+    return "CH";
+  }
+  return "LC";
+}
+
+export function getTriAreaScale(areaInput?: string | null, subjectInput?: string | null): EnemTriAreaScale {
+  return ENEM_TRI_AREA_SCALES[resolveTriAreaCode(areaInput, subjectInput)];
+}
+
+/**
+ * Calcula a nota TRI estimada respeitando a assimetria real de escala por área
+ * documentada nos microdados do INEP (2015–2025):
+ * - 0% domínio -> piso oficial 2025 da área (~308,6 a 320,8)
+ * - 30/45 (66,67%) acertos consistentes -> mediana 2025 da área (769,2 em MT vs. 600,6 em LC)
+ * - 100% domínio -> teto oficial 2025 da área (980,3 em MT vs. 794,5 em LC)
+ */
+export function calculateAsymmetricAreaTriScore(
+  areaInput: string | null | undefined,
+  masteryRatioInput: number,
+  coherenceFactor = 1.0,
+  subjectInput?: string | null
+): number {
+  const scale = getTriAreaScale(areaInput, subjectInput);
+  const clampedMastery = Math.min(1, Math.max(0, Number(masteryRatioInput) || 0));
+  const clampedCoherence = Math.min(1, Math.max(0.6, Number(coherenceFactor) || 1));
+
+  if (clampedMastery <= 0) {
+    return Number(scale.floor2025.toFixed(1));
+  }
+
+  const span = scale.ceiling2025 - scale.floor2025;
+  const targetRatioAt30 = (scale.medianAt30Of45_2025 - scale.floor2025) / span;
+  const gamma = Math.log(targetRatioAt30) / Math.log(30 / 45);
+
+  const effectiveMastery = clampedMastery * clampedCoherence;
+  const rawScore = scale.floor2025 + span * Math.pow(effectiveMastery, gamma);
+  return Number(Math.min(scale.ceiling2025, Math.max(scale.floor2025, rawScore)).toFixed(1));
+}
+

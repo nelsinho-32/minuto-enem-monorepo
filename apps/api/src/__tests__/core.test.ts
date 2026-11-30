@@ -4,6 +4,10 @@ import {
   EnemEssayPreGradingSchema,
   StudentTutorRequestSchema,
   ClassroomAnalystRequestSchema,
+  ENEM_OFFICIAL_ESSAY_THEMES_1998_2026,
+  ENEM_STRATEGIC_ESSAY_AXES_2027_PLUS,
+  ENEM_ZERO_SCORE_SITUATIONS_2026,
+  ENEM_ERROR_ROOT_CAUSES,
 } from "@minuto-enem/shared";
 import { getAiModel, getAiProviderName } from "../ai/provider";
 import { trackAgentExecution } from "../ai/observability";
@@ -11,6 +15,8 @@ import { runEssayGraderAgent } from "../ai/agents/essay-grader.agent";
 import { runStudentTutorAgent } from "../ai/agents/tutor.agent";
 import { triService } from "../services/tri.service";
 import { spacedRepetitionService } from "../services/spaced-repetition.service";
+import { studyPlanService } from "../services/study-plan.service";
+import { enqueueEssayPregradeJob } from "../queues/essay-pregrade.queue";
 import {
   LocalStorageService,
   S3StorageService,
@@ -41,6 +47,128 @@ describe("Minuto ENEM — Regras Críticas de Negócio e Infraestrutura", () => 
       expect(neutral.errorRate).toBe(50);
       expect(neutral.difficultyTier).toBe("MEDIUM");
       expect(neutral.difficultyLogitB).toBe(0);
+    });
+
+    it("respeita a assimetria real de escala por área (30/45 acertos valem ~769,2 em Matemática vs. ~600,6 em Linguagens)", () => {
+      const build45Items = (area: string, subject: string) =>
+        Array.from({ length: 45 }, (_, idx) => ({
+          questionId: `${area}-${idx + 1}`,
+          area,
+          subject,
+          // Primeiras 30 questões fáceis/médias acertadas de forma consistente (Zona Verde blindada)
+          isCorrect: idx < 30,
+          errorRate: idx < 15 ? 28 : idx < 30 ? 48 : 78,
+          isAnnulled: false,
+          isCustom: false,
+          applicationType: "REGULAR" as const,
+        }));
+
+      const mtDiag = triService.evaluateTriDiagnostic(
+        build45Items("Matemática", "Matemática")
+      );
+      const lcDiag = triService.evaluateTriDiagnostic(
+        build45Items("Linguagens e Códigos", "Português")
+      );
+
+      expect(mtDiag.correctAnswers).toBe(30);
+      expect(lcDiag.correctAnswers).toBe(30);
+      expect(mtDiag.coherenceAlert.detected).toBe(false);
+      expect(lcDiag.coherenceAlert.detected).toBe(false);
+      expect(mtDiag.triScore).toBeCloseTo(769.2, 0);
+      expect(lcDiag.triScore).toBeCloseTo(600.6, 0);
+      expect(mtDiag.triScore).toBeGreaterThan(lcDiag.triScore + 150);
+    });
+
+    it("detecta Incoerência na Zona Verde (coherenceAlert) e penaliza chute em difíceis com erro nas fáceis", () => {
+      // Aluno A (Coerente): acerta 4 fáceis da Zona Verde e erra 4 difíceis (4/8 acertos)
+      const coherentItems = [
+        { questionId: "q1", area: "Matemática", isCorrect: true, nationalAccuracyPct: 78 },
+        { questionId: "q2", area: "Matemática", isCorrect: true, nationalAccuracyPct: 72 },
+        { questionId: "q3", area: "Matemática", isCorrect: true, nationalAccuracyPct: 65 },
+        { questionId: "q4", area: "Matemática", isCorrect: true, nationalAccuracyPct: 58 },
+        { questionId: "q5", area: "Matemática", isCorrect: false, nationalAccuracyPct: 22 },
+        { questionId: "q6", area: "Matemática", isCorrect: false, nationalAccuracyPct: 18 },
+        { questionId: "q7", area: "Matemática", isCorrect: false, nationalAccuracyPct: 15 },
+        { questionId: "q8", area: "Matemática", isCorrect: false, nationalAccuracyPct: 12 },
+      ];
+
+      // Aluno B (Incoerente): erra as 4 fáceis da Zona Verde e acerta as 4 difíceis (mesmos 4/8 acertos)
+      const incoherentItems = coherentItems.map((item) => ({
+        ...item,
+        isCorrect: !item.isCorrect,
+      }));
+
+      const coherentRes = triService.evaluateTriDiagnostic(coherentItems);
+      const incoherentRes = triService.evaluateTriDiagnostic(incoherentItems);
+
+      expect(coherentRes.correctAnswers).toBe(4);
+      expect(incoherentRes.correctAnswers).toBe(4);
+      expect(coherentRes.coherenceAlert.detected).toBe(false);
+      expect(incoherentRes.coherenceAlert.detected).toBe(true);
+      expect(incoherentRes.coherenceAlert.greenZoneMissedCount).toBe(4);
+      expect(incoherentRes.coherenceAlert.hardCorrectCount).toBe(4);
+      expect(incoherentRes.coherenceAlert.estimatedPenaltyPoints).toBeGreaterThan(0);
+      expect(coherentRes.triScore).toBeGreaterThan(incoherentRes.triScore);
+      expect(incoherentRes.sourceReference).toBe("Fonte: Microdados INEP / Análise TRI");
+    });
+
+    it("exclui questões anuladas do cálculo TRI e sinaliza estimativa pedagógica para questões inéditas", () => {
+      const baseItems = [
+        {
+          questionId: "q-valid-1",
+          area: "Ciências da Natureza",
+          subject: "Física",
+          isCorrect: true,
+          nationalAccuracyPct: 68,
+          isAnnulled: false,
+          applicationType: "REGULAR" as const,
+        },
+        {
+          questionId: "q-valid-2",
+          area: "Ciências da Natureza",
+          subject: "Química",
+          isCorrect: false,
+          nationalAccuracyPct: 32,
+          isAnnulled: false,
+          applicationType: "REGULAR" as const,
+        },
+      ];
+
+      const withoutAnnulled = triService.evaluateTriDiagnostic(baseItems);
+      const withAnnulled = triService.evaluateTriDiagnostic([
+        ...baseItems,
+        {
+          questionId: "q-annulled-129",
+          area: "Ciências da Natureza",
+          subject: "Física",
+          isCorrect: false,
+          nationalAccuracyPct: null,
+          isAnnulled: true,
+          applicationType: "REGULAR" as const,
+        },
+      ]);
+
+      expect(withAnnulled.annulledExcludedCount).toBe(1);
+      expect(withAnnulled.totalQuestions).toBe(withoutAnnulled.totalQuestions);
+      expect(withAnnulled.triScore).toBe(withoutAnnulled.triScore);
+      expect(withAnnulled.isOfficialInepCalibration).toBe(true);
+
+      const withUnedited = triService.evaluateTriDiagnostic([
+        ...baseItems,
+        {
+          questionId: "q-inedita-01",
+          area: "Ciências da Natureza",
+          subject: "Biologia",
+          isCorrect: true,
+          errorRate: 45,
+          isCustom: true,
+          applicationType: "INEDITO" as const,
+        },
+      ]);
+
+      expect(withUnedited.uneditedQuestionsCount).toBe(1);
+      expect(withUnedited.isOfficialInepCalibration).toBe(false);
+      expect(withUnedited.calibrationDisclaimer).toContain("estimativa pedagógica");
     });
   });
 
@@ -73,6 +201,115 @@ describe("Minuto ENEM — Regras Críticas de Negócio e Infraestrutura", () => 
           timeSpentMs: 2200,
         })
       ).toBe(0);
+    });
+
+    it("aplica o ciclo ativo 1-7-21-45 dias quando não há histórico suficiente de SM-2/FSRS", () => {
+      const c1 = spacedRepetitionService.calculateActiveReviewCycle(0, 0, 2.5, 4);
+      expect(c1.repetitions).toBe(1);
+      expect(c1.interval).toBe(1);
+
+      const c2 = spacedRepetitionService.calculateActiveReviewCycle(
+        1,
+        1,
+        c1.easinessFactor,
+        4
+      );
+      expect(c2.repetitions).toBe(2);
+      expect(c2.interval).toBe(7);
+
+      const c3 = spacedRepetitionService.calculateActiveReviewCycle(
+        2,
+        7,
+        c2.easinessFactor,
+        4
+      );
+      expect(c3.repetitions).toBe(3);
+      expect(c3.interval).toBe(21);
+
+      const c4 = spacedRepetitionService.calculateActiveReviewCycle(
+        3,
+        21,
+        c3.easinessFactor,
+        5
+      );
+      expect(c4.repetitions).toBe(4);
+      expect(c4.interval).toBe(45);
+    });
+  });
+
+  describe("Plano de Estudos 4 Ciclos e Prioridade Crítica IPE", () => {
+    it("calcula criticalPriority = ipeScore * (0.4 + 0.6 * userErrorRate) e respeita sequência de ciclos e pré-requisitos", () => {
+      expect(studyPlanService.computeCriticalPriority(98, 0.5)).toBeCloseTo(
+        98 * (0.4 + 0.6 * 0.5),
+        1
+      );
+      expect(studyPlanService.computeCriticalPriority(90, 1.0)).toBeCloseTo(
+        90,
+        1
+      );
+      expect(studyPlanService.computeCriticalPriority(90, 0.0)).toBeCloseTo(
+        36,
+        1
+      );
+
+      const rankedResult = studyPlanService.rankTopicsByCriticalPriority(
+        {
+          matemática: 0.75, // Base vulnerável em Matemática (Ciclo 1 >= 0.45)
+          química: 0.7, // Base vulnerável em Química
+        },
+        30
+      );
+
+      expect(rankedResult.recommendedCycle).toBe(1);
+      expect(rankedResult.recommendations.length).toBeGreaterThanOrEqual(3);
+
+      // Os primeiros tópicos recomendados devem pertencer ao Ciclo 1 (Zona Verde) e ter pré-requisitos liberados
+      const firstRec = rankedResult.recommendations[0];
+      expect(firstRec.cycle).toBe(1);
+      expect(firstRec.prerequisiteLocked).toBe(false);
+
+      // Tópicos de Ciclo > 1 de disciplinas com base fraca no Ciclo 1 ficam marcados com prerequisiteLocked = true e vêm depois
+      const lockedAdvanced = rankedResult.recommendations.find(
+        (r) => r.cycle > 1 && r.prerequisiteLocked
+      );
+      if (lockedAdvanced) {
+        const firstLockedIdx = rankedResult.recommendations.indexOf(lockedAdvanced);
+        const lastUnlockedCycle1Idx = rankedResult.recommendations
+          .map((r, i) => (!r.prerequisiteLocked && r.cycle === 1 ? i : -1))
+          .reduce((a, b) => Math.max(a, b), -1);
+        expect(firstLockedIdx).toBeGreaterThan(lastUnlockedCycle1Idx);
+      }
+    });
+  });
+
+  describe("Cartilha de Redação INEP 2026, 50 Temas Oficiais, 8 Eixos 2027+ e Causas Raiz", () => {
+    it("expõe os 50 temas oficiais (1998-2026), 8 eixos estratégicos 2027+, 10 situações de nota zero e 5 causas raiz", () => {
+      expect(ENEM_OFFICIAL_ESSAY_THEMES_1998_2026).toHaveLength(50);
+      expect(ENEM_STRATEGIC_ESSAY_AXES_2027_PLUS).toHaveLength(8);
+      expect(ENEM_ZERO_SCORE_SITUATIONS_2026).toHaveLength(10);
+      expect(ENEM_ERROR_ROOT_CAUSES).toHaveLength(5);
+    });
+
+    it("enfileira pré-correção assíncrona de redação com fallback resiliente quando Redis não está ativo", async () => {
+      const queued = await enqueueEssayPregradeJob({
+        essayId: "essay-queue-test-01",
+        imageUrl: "/uploads/essays/mock.jpg",
+        themeTitle: "Perspectivas acerca do envelhecimento na sociedade brasileira",
+        themeTopic: "Envelhecimento e Demografia",
+        themeDescription: null,
+        studentName: "Beatriz Almeida",
+        teacherId: "teacher-01",
+        classroomId: "classroom-01",
+        actor: {
+          userId: "teacher-01",
+          schoolId: "school-01",
+          role: "TEACHER",
+        },
+      });
+
+      expect(queued.queued).toBe(true);
+      expect(["bullmq", "in-memory-fallback"]).toContain(queued.provider);
+      expect(queued.jobId).toContain("essay-pregrade");
     });
   });
 

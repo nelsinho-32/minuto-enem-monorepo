@@ -50,6 +50,12 @@ export const QuizQuestionSchema = z.object({
   correctAnswer: z.number().int().nonnegative(),
   explanation: z.string().optional(),
   errorRate: z.number().optional(),
+  nationalAccuracyPct: z.number().nullable().optional(),
+  isAnnulled: z.boolean().optional(),
+  isCustom: z.boolean().optional(),
+  applicationType: z.enum(["REGULAR", "PPL_REAPLICACAO", "ESPECIAL", "INEDITO"]).optional(),
+  sourceReference: z.string().nullable().optional(),
+  testletGroupId: z.string().nullable().optional(),
 });
 
 export type QuizQuestion = z.infer<typeof QuizQuestionSchema>;

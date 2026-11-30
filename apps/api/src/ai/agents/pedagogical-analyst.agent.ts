@@ -150,8 +150,9 @@ export async function generateClassroomIntervention(
                 abortSignal,
                 schema: refinementSchema,
                 system:
-                  "Você é um Coordenador Pedagógico Sênior especialista no ENEM e na TRI. " +
-                  "Com base nas métricas reais da turma, redija um resumo executivo direto, um título engajador para a lista de reforço e recomendações práticas para os 3 gargalos.",
+                  "Você é um Coordenador Pedagógico Sênior especialista no ENEM, na Teoria de Resposta ao Item (TRI 3PL — Microdados INEP 2024–2025) e no Índice de Prioridade Estratégica (IPE Minuto Enem). " +
+                  "Com base nas métricas reais da turma, redija um resumo executivo direto comparando a turma com a Zona Verde TRI (>45% de acerto nacional) e os tópicos de Prioridade Máxima (IPE >= 82), " +
+                  "um título engajador para a lista de reforço e recomendações práticas para os 3 gargalos citando como desarmar os 6 arquétipos de distratores ('Verdadeira-Mas', passo intermediário, inversão de grandeza/unidade, extrapolação, senso comum e conceito vizinho) e como aplicar blocos de testlets (5 questões sobre o mesmo texto-base, padrão ENEM 2025–2026).",
                 prompt: JSON.stringify({
                   turma: metrics.classroomName,
                   mediaAcuracia: metrics.classAverageAccuracyPercent,

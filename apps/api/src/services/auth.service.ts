@@ -13,6 +13,7 @@ import {
 import { prisma } from "../lib/prisma";
 import { AppError } from "../errors/AppError";
 import { streakService } from "./streak.service";
+import { getJwtSecret, getJwtRefreshSecret } from "../config/security";
 
 export {
   RegisterInputSchema,
@@ -25,9 +26,6 @@ export {
 } from "@minuto-enem/shared";
 
 const SALT_ROUNDS = 10;
-const JWT_SECRET = process.env.JWT_SECRET || "enem-super-secret-jwt-key-2026";
-const JWT_REFRESH_SECRET =
-  process.env.JWT_REFRESH_SECRET || `${JWT_SECRET}-refresh`;
 
 // Tokens de acesso duram 2 horas; Refresh Tokens duram 7 dias
 const ACCESS_TOKEN_EXPIRES_IN = (process.env.JWT_ACCESS_EXPIRES_IN ||
@@ -62,7 +60,7 @@ export class AuthService {
         ...payload,
         type: "access",
       },
-      JWT_SECRET,
+      getJwtSecret(),
       {
         subject: userId,
         expiresIn: ACCESS_TOKEN_EXPIRES_IN,
@@ -74,7 +72,7 @@ export class AuthService {
         ...payload,
         type: "refresh",
       },
-      JWT_REFRESH_SECRET,
+      getJwtRefreshSecret(),
       {
         subject: userId,
         expiresIn: REFRESH_TOKEN_EXPIRES_IN,
@@ -233,7 +231,7 @@ export class AuthService {
     try {
       const decoded = jwt.verify(
         refreshTokenInput,
-        JWT_REFRESH_SECRET
+        getJwtRefreshSecret()
       ) as JwtPayloadData & { type?: string };
 
       if (decoded.type && decoded.type !== "refresh") {

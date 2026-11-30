@@ -51,6 +51,11 @@ questionRoutes.get("/by-topic/:topicId", (req, res) =>
   questionController.getByTopic(req, res)
 );
 
+// GET /questions/:id/similar (recomenda questões semanticamente similares via text-embedding-004 / similaridade cossenoidal)
+questionRoutes.get("/:id/similar", (req, res) =>
+  questionController.getSimilarQuestions(req, res)
+);
+
 // GET /questions/:id (busca por ID)
 questionRoutes.get("/:id", (req, res) => questionController.getById(req, res));
 

@@ -100,41 +100,46 @@ export const GradeEssayInputSchema = z.object({
 
 export type GradeEssayInput = z.infer<typeof GradeEssayInputSchema>;
 
-// Definição das 5 competências do ENEM para exibição estruturada
+// Definição das 5 competências do ENEM para exibição estruturada (Cartilha do Participante INEP 2026)
 export const ENEM_COMPETENCIES = [
   {
     index: 1,
     key: "competency1" as const,
     name: "Competência 1",
-    title: "Norma-padrão da Língua Portuguesa",
-    description: "Demonstrar domínio da modalidade escrita formal da língua portuguesa.",
+    title: "Norma-Padrão e Estrutura Sintática",
+    description:
+      "Demonstrar domínio da modalidade escrita formal da língua portuguesa (nota 200 exige estrutura sintática excelente com no máximo 1 falha e até 2 desvios gramaticais não reincidentes — Cartilha INEP 2026).",
   },
   {
     index: 2,
     key: "competency2" as const,
     name: "Competência 2",
-    title: "Compreensão da Proposta e Repertório",
-    description: "Compreender a proposta de redação e aplicar conceitos das várias áreas do conhecimento para desenvolver o tema.",
+    title: "Compreensão do Tema, Tipo Textual e Repertório Produtivo",
+    description:
+      "Compreender a proposta e aplicar conceitos de várias áreas com repertório legitimado, pertinente e produtivo. Alerta Cartilha 2026: 'repertório de bolso' desarticulado trava a nota em até 120 pts; tangenciamento trava C2, C3 e C5 em 40 pts.",
   },
   {
     index: 3,
     key: "competency3" as const,
     name: "Competência 3",
-    title: "Argumentação e Projeto de Texto",
-    description: "Selecionar, relacionar, organizar e interpretar informações, fatos, opiniões e argumentos em defesa de um ponto de vista.",
+    title: "Projeto de Texto, Argumentação e Autoria",
+    description:
+      "Selecionar, relacionar, organizar e interpretar informações, fatos, opiniões e argumentos em defesa consistente de um ponto de vista, sem saltos lógicos nem lacunas explicativas.",
   },
   {
     index: 4,
     key: "competency4" as const,
     name: "Competência 4",
-    title: "Coesão e Mecanismos Linguísticos",
-    description: "Demonstrar conhecimento dos mecanismos linguísticos necessários para a construção da argumentação.",
+    title: "Coesão e Operadores Argumentativos",
+    description:
+      "Demonstrar conhecimento dos mecanismos linguísticos necessários para a construção da argumentação (operadores inter e intraparágrafos diversificados e sem repetições viciosas).",
   },
   {
     index: 5,
     key: "competency5" as const,
     name: "Competência 5",
-    title: "Proposta de Intervenção Social",
-    description: "Elaborar proposta de intervenção para o problema abordado, respeitando os direitos humanos (Agente, Ação, Meio, Efeito e Detalhamento).",
+    title: "Proposta de Intervenção e Direitos Humanos",
+    description:
+      "Elaborar proposta de intervenção concreta (distinguindo Propor de apenas Constatar — Cartilha 2026) com os 5 elementos obrigatórios: Agente, Ação, Meio/Modo, Efeito e Detalhamento, respeitando os direitos humanos.",
   },
 ] as const;

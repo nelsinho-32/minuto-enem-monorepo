@@ -1,15 +1,17 @@
 import { Request, Response } from "express";
-import jwt from "jsonwebtoken";
 import { prisma } from "../lib/prisma";
 import { questionService } from "../services/question.service";
+import { findSimilarEnemQuestions } from "../ai/embeddings.service";
 import { AppError } from "../errors/AppError";
-import { JwtPayloadData } from "../middlewares/auth.middleware";
+import {
+  requireAuthenticatedUserId,
+  resolveAuthenticatedUserId,
+  resolveScopedTargetUserId,
+} from "../utils/request-identity";
 import {
   parsePaginationParams,
   setPaginationAndCacheHeaders,
 } from "../utils/pagination";
-
-const JWT_SECRET = process.env.JWT_SECRET || "enem-super-secret-jwt-key-2026";
 
 export class QuestionController {
   /**
@@ -65,20 +67,7 @@ export class QuestionController {
         | string
         | undefined;
 
-      let userId: string | undefined =
-        req.user?.id || (req.query.userId as string | undefined);
-
-      if (!userId && req.headers.authorization) {
-        const [, token] = req.headers.authorization.split(" ");
-        if (token) {
-          try {
-            const decoded = jwt.verify(token, JWT_SECRET) as JwtPayloadData;
-            userId = decoded.sub;
-          } catch {
-            // Token opcional inválido ou expirado
-          }
-        }
-      }
+      const userId = resolveAuthenticatedUserId(req);
 
       const contents = await questionService.getSubjectContents(
         subjectId,
@@ -107,31 +96,39 @@ export class QuestionController {
   }
 
   /**
+   * GET /questions/:id/similar
+   * Recomenda questões oficiais do ENEM semanticamente similares via embeddings (text-embedding-004 / cosseno L2).
+   */
+  async getSimilarQuestions(req: Request, res: Response): Promise<Response> {
+    try {
+      const questionId = String(req.params.id || "").trim();
+      const subject = (req.query.subject as string | undefined)?.trim();
+      const topic = (req.query.topic as string | undefined)?.trim();
+      const queryText = (req.query.q as string | undefined)?.trim();
+      const limit = req.query.limit ? Number(req.query.limit) : 3;
+
+      const result = await findSimilarEnemQuestions({
+        questionId,
+        subject,
+        topic,
+        queryText,
+        limit,
+        preferGreenZone: true,
+      });
+
+      return res.status(200).json(result);
+    } catch (error) {
+      return this.handleError(error, res);
+    }
+  }
+
+  /**
    * POST /questions/answer
    * Processa a resposta do aluno com recálculo de TRI, SM-2, Ofensiva e persistência no banco.
    */
   async answer(req: Request, res: Response): Promise<Response> {
     try {
-      let userId: string | undefined = req.user?.id || req.body?.userId;
-
-      if (!userId && req.headers.authorization) {
-        const [, token] = req.headers.authorization.split(" ");
-        if (token) {
-          try {
-            const decoded = jwt.verify(token, JWT_SECRET) as JwtPayloadData;
-            userId = decoded.sub;
-          } catch {
-            // Token inválido
-          }
-        }
-      }
-
-      if (!userId) {
-        throw new AppError(
-          "Usuário não autenticado ou userId não fornecido.",
-          401
-        );
-      }
+      const userId = requireAuthenticatedUserId(req);
 
       const questionId = req.body?.questionId || req.body?.id;
       const selectedAnswer =
@@ -162,49 +159,10 @@ export class QuestionController {
    */
   async stats(req: Request, res: Response): Promise<Response> {
     try {
-      let userId: string | undefined =
-        req.user?.id ||
-        (req.params.userId as string | undefined) ||
-        (req.query.userId as string | undefined);
-
-      if (!userId && req.headers.authorization) {
-        const [, token] = req.headers.authorization.split(" ");
-        if (token) {
-          try {
-            const decoded = jwt.verify(token, JWT_SECRET) as JwtPayloadData;
-            userId = decoded.sub;
-          } catch {
-            // Token inválido
-          }
-        }
-      }
-
-      if (!userId) {
-        const anyUser = await prisma.user.findFirst({
-          where: { questionAttempts: { some: {} } },
-          select: { id: true },
-        });
-        userId = anyUser?.id;
-      }
-
-      if (!userId) {
-        return res.status(200).json({
-          userId: "anonymous",
-          totalAttempts: 0,
-          totalCorrect: 0,
-          totalWrong: 0,
-          accuracyPercent: 0,
-          triEstimate: 500,
-          byArea: {
-            CN: { total: 0, correct: 0, score: 500, proficiencyTheta: 0 },
-            CH: { total: 0, correct: 0, score: 500, proficiencyTheta: 0 },
-            LC: { total: 0, correct: 0, score: 500, proficiencyTheta: 0 },
-            MT: { total: 0, correct: 0, score: 500, proficiencyTheta: 0 },
-          },
-          topWeakTopics: [],
-          recentAttempts: [],
-        });
-      }
+      const userId = await resolveScopedTargetUserId(
+        req,
+        req.params.userId as string | undefined
+      );
 
       const stats = await questionService.getUserStats(userId);
       return res.status(200).json(stats);
@@ -219,41 +177,10 @@ export class QuestionController {
    */
   async errorStats(req: Request, res: Response): Promise<Response> {
     try {
-      let userId: string | undefined =
-        req.user?.id ||
-        (req.params.userId as string | undefined) ||
-        (req.query.userId as string | undefined);
-
-      if (!userId && req.headers.authorization) {
-        const [, token] = req.headers.authorization.split(" ");
-        if (token) {
-          try {
-            const decoded = jwt.verify(token, JWT_SECRET) as JwtPayloadData;
-            userId = decoded.sub;
-          } catch {}
-        }
-      }
-
-      if (!userId) {
-        const anyUser = await prisma.user.findFirst({
-          where: { questionAttempts: { some: {} } },
-          select: { id: true },
-        });
-        userId = anyUser?.id;
-      }
-
-      if (!userId) {
-        return res.status(200).json({
-          generalStats: {
-            totalAnswered: 0,
-            totalErrors: 0,
-            errorRate: 0,
-            averageErrorTime: "0s",
-          },
-          subjectMeta: {},
-          questions: [],
-        });
-      }
+      const userId = await resolveScopedTargetUserId(
+        req,
+        req.params.userId as string | undefined
+      );
 
       const subjectFilter = req.query.subject as string | undefined;
 
@@ -396,32 +323,10 @@ export class QuestionController {
    */
   async correctStats(req: Request, res: Response): Promise<Response> {
     try {
-      let userId: string | undefined =
-        req.user?.id ||
-        (req.params.userId as string | undefined) ||
-        (req.query.userId as string | undefined);
-
-      if (!userId && req.headers.authorization) {
-        const [, token] = req.headers.authorization.split(" ");
-        if (token) {
-          try {
-            const decoded = jwt.verify(token, JWT_SECRET) as JwtPayloadData;
-            userId = decoded.sub;
-          } catch {}
-        }
-      }
-
-      if (!userId) {
-        const anyUser = await prisma.user.findFirst({
-          where: { questionAttempts: { some: {} } },
-          select: { id: true },
-        });
-        userId = anyUser?.id;
-      }
-
-      if (!userId) {
-        return res.status(200).json([]);
-      }
+      const userId = await resolveScopedTargetUserId(
+        req,
+        req.params.userId as string | undefined
+      );
 
       const areaFilter = (req.query.area as string | undefined)?.toLowerCase();
 

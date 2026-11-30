@@ -26,6 +26,11 @@ export interface BankQuestionOption {
   options: string[];
   difficulty?: string;
   errorRate?: number;
+  nationalAccuracyPct?: number | null;
+  priorityTier?: 'MAXIMA' | 'ALTA' | 'MEDIA' | 'COMPLEMENTAR';
+  isEmerging?: boolean;
+  testletGroupId?: string | null;
+  sourceReference?: string | null;
   subjectRef?: { name: string; icon?: string };
 }
 
@@ -129,6 +134,118 @@ export function TaskBuilderModal({
   onSubmit,
 }: TaskBuilderModalProps) {
   const styles = useThemedStyles(baseStyles);
+
+  // Filtros Inteligentes IPE, Zona Verde INEP e Agrupamento por Testlet (ENEM 2025–2026)
+  const [ipeFilter, setIpeFilter] = React.useState<'TODOS' | 'MAXIMA' | 'EMERGENTE'>('TODOS');
+  const [accuracyBandFilter, setAccuracyBandFilter] = React.useState<
+    'TODAS' | 'ZONA_VERDE' | 'GARGALO_CRITICO'
+  >('TODAS');
+  const [groupByTestlet, setGroupByTestlet] = React.useState<boolean>(false);
+
+  const EMERGING_KEYWORDS = [
+    'inteligência artificial',
+    'algoritmo',
+    'digital',
+    'clima',
+    'ambiental',
+    'transição energética',
+    'solar',
+    'biocombust',
+    'hidrogênio',
+    'biotecnologia',
+    'transgen',
+    'clonagem',
+    'bioética',
+    'indígena',
+    'afro',
+    'patrimônio',
+    'terras-raras',
+    'nuclear',
+  ];
+
+  const MAX_IPE_KEYWORDS = [
+    'interpretação',
+    'gênero',
+    'ecologia',
+    'razão',
+    'proporção',
+    'escala',
+    'estatística',
+    'gráfico',
+    'porcentagem',
+    'geometria',
+    'função',
+    'eletrodinâmica',
+    'circuito',
+    'potência',
+    'termologia',
+    'calor',
+    'orgânica',
+    'estequiometria',
+    'cidadania',
+    'urbanização',
+    'agrário',
+    'república',
+    'colônia',
+    'escravidão',
+  ];
+
+  const resolveItemAccuracyPct = (q: BankQuestionOption): number => {
+    if (typeof q.nationalAccuracyPct === 'number') return q.nationalAccuracyPct;
+    if (typeof q.errorRate === 'number') return Math.max(5, Math.min(95, 100 - q.errorRate));
+    return 50;
+  };
+
+  const resolveItemTestletGroup = (q: BankQuestionOption, idx: number): string | null => {
+    if (q.testletGroupId) return q.testletGroupId;
+    const lower = `${q.topic || ''} ${q.text || ''}`.toLowerCase();
+    if (lower.includes('testlet') || lower.includes('texto-base compartilhado')) {
+      return `ENEM-${q.year || 2026}-TESTLET-${q.subject || 'LC'}`;
+    }
+    if (groupByTestlet) {
+      return `BLOCO-${q.subject || 'ENEM'}-${Math.floor(idx / 5) + 1}`;
+    }
+    return null;
+  };
+
+  const filteredBankQuestions = React.useMemo(() => {
+    const list = bankQuestions.filter((q) => {
+      const accPct = resolveItemAccuracyPct(q);
+      const textLower = `${q.subject || ''} ${q.topic || ''} ${q.text || ''}`.toLowerCase();
+      const isEmergingItem =
+        Boolean(q.isEmerging) || EMERGING_KEYWORDS.some((kw) => textLower.includes(kw));
+      const isMaxIpeItem =
+        q.priorityTier === 'MAXIMA' ||
+        isEmergingItem ||
+        MAX_IPE_KEYWORDS.some((kw) => textLower.includes(kw));
+
+      if (ipeFilter === 'MAXIMA' && !isMaxIpeItem) return false;
+      if (ipeFilter === 'EMERGENTE' && !isEmergingItem) return false;
+
+      if (accuracyBandFilter === 'ZONA_VERDE' && accPct < 45) return false;
+      if (accuracyBandFilter === 'GARGALO_CRITICO' && accPct > 31) return false;
+
+      return true;
+    });
+
+    if (groupByTestlet) {
+      return [...list].sort((a, b) => {
+        const ga = a.testletGroupId || a.subject || '';
+        const gb = b.testletGroupId || b.subject || '';
+        return ga.localeCompare(gb);
+      });
+    }
+    return list;
+  }, [bankQuestions, ipeFilter, accuracyBandFilter, groupByTestlet]);
+
+  const handleSelectEntireTestletBlock = (groupId: string) => {
+    filteredBankQuestions.forEach((q, idx) => {
+      const g = resolveItemTestletGroup(q, idx);
+      if (g === groupId && !selectedQuestionIds.has(q.id)) {
+        onToggleSelectQuestionId(q.id);
+      }
+    });
+  };
   return (
     <Modal
       visible={visible}
@@ -413,7 +530,7 @@ export function TaskBuilderModal({
 
                 <View style={styles.questionsSelectionHeader}>
                   <Text style={styles.questionsCountLabel}>
-                    Questões encontradas: {bankQuestions.length}
+                    Questões encontradas: {filteredBankQuestions.length}
                   </Text>
                   <View style={styles.selectedCountBadge}>
                     <FontAwesome5
@@ -427,6 +544,133 @@ export function TaskBuilderModal({
                   </View>
                 </View>
 
+                {/* FILTROS INTELIGENTES: PRIORIDADE IPE, FAIXA INEP (ZONA VERDE) E TESTLETS */}
+                <View
+                  style={{
+                    backgroundColor: '#F8FAFC',
+                    borderRadius: 12,
+                    borderWidth: 1,
+                    borderColor: '#E2E8F0',
+                    padding: 10,
+                    marginBottom: 12,
+                    gap: 8,
+                  }}
+                >
+                  <Text style={{ fontSize: 11, fontWeight: '800', color: '#334155' }}>
+                    Filtros Estratégicos (Índice IPE & Microdados INEP 2024–2025):
+                  </Text>
+
+                  <ScrollView
+                    horizontal
+                    showsHorizontalScrollIndicator={false}
+                    contentContainerStyle={{ gap: 6 }}
+                  >
+                    {(
+                      [
+                        { key: 'TODOS', label: 'Todos Conteúdos' },
+                        { key: 'MAXIMA', label: 'Prioridade Máxima (IPE ≥ 82)' },
+                        { key: 'EMERGENTE', label: 'Emergentes 2027+ (IA/Clima/Energia)' },
+                      ] as const
+                    ).map((f) => {
+                      const active = ipeFilter === f.key;
+                      return (
+                        <TouchableOpacity
+                          key={f.key}
+                          onPress={() => setIpeFilter(f.key)}
+                          style={{
+                            paddingHorizontal: 10,
+                            paddingVertical: 5,
+                            borderRadius: 999,
+                            borderWidth: 1,
+                            backgroundColor: active ? '#7C3AED' : '#FFFFFF',
+                            borderColor: active ? '#7C3AED' : '#CBD5E1',
+                          }}
+                        >
+                          <Text
+                            style={{
+                              fontSize: 10.5,
+                              fontWeight: '800',
+                              color: active ? '#FFFFFF' : '#475569',
+                            }}
+                          >
+                            {f.label}
+                          </Text>
+                        </TouchableOpacity>
+                      );
+                    })}
+                  </ScrollView>
+
+                  <ScrollView
+                    horizontal
+                    showsHorizontalScrollIndicator={false}
+                    contentContainerStyle={{ gap: 6 }}
+                  >
+                    {(
+                      [
+                        { key: 'TODAS', label: 'Qualquer Taxa INEP' },
+                        { key: 'ZONA_VERDE', label: 'Zona Verde (> 45% acerto — Nivelamento)' },
+                        { key: 'GARGALO_CRITICO', label: 'Gargalo Nacional (< 31% acerto)' },
+                      ] as const
+                    ).map((band) => {
+                      const active = accuracyBandFilter === band.key;
+                      return (
+                        <TouchableOpacity
+                          key={band.key}
+                          onPress={() => setAccuracyBandFilter(band.key)}
+                          style={{
+                            paddingHorizontal: 10,
+                            paddingVertical: 5,
+                            borderRadius: 999,
+                            borderWidth: 1,
+                            backgroundColor: active ? '#16A34A' : '#FFFFFF',
+                            borderColor: active ? '#16A34A' : '#CBD5E1',
+                          }}
+                        >
+                          <Text
+                            style={{
+                              fontSize: 10.5,
+                              fontWeight: '800',
+                              color: active ? '#FFFFFF' : '#475569',
+                            }}
+                          >
+                            {band.label}
+                          </Text>
+                        </TouchableOpacity>
+                      );
+                    })}
+                  </ScrollView>
+
+                  <TouchableOpacity
+                    onPress={() => setGroupByTestlet((g) => !g)}
+                    style={{
+                      flexDirection: 'row',
+                      alignItems: 'center',
+                      gap: 7,
+                      paddingHorizontal: 10,
+                      paddingVertical: 6,
+                      borderRadius: 8,
+                      borderWidth: 1,
+                      backgroundColor: groupByTestlet ? '#E0F2FE' : '#FFFFFF',
+                      borderColor: groupByTestlet ? '#0284C7' : '#CBD5E1',
+                    }}
+                  >
+                    <FontAwesome5
+                      name={groupByTestlet ? 'check-square' : 'layer-group'}
+                      size={11}
+                      color={groupByTestlet ? '#0369A1' : '#64748B'}
+                    />
+                    <Text
+                      style={{
+                        fontSize: 11,
+                        fontWeight: '800',
+                        color: groupByTestlet ? '#0369A1' : '#475569',
+                      }}
+                    >
+                      Agrupar questões por Testlet (bloco de 5 itens sobre mesmo texto-base, padrão ENEM 2025–2026)
+                    </Text>
+                  </TouchableOpacity>
+                </View>
+
                 {isLoadingBankQuestions ? (
                   <View style={{ padding: 24, alignItems: 'center' }}>
                     <ActivityIndicator
@@ -437,14 +681,16 @@ export function TaskBuilderModal({
                       Filtrando banco de questões do ENEM...
                     </Text>
                   </View>
-                ) : bankQuestions.length === 0 ? (
+                ) : filteredBankQuestions.length === 0 ? (
                   <Text style={styles.emptyQuestionsHint}>
                     Nenhuma questão encontrada para os filtros aplicados.
                   </Text>
                 ) : (
                   <View style={styles.questionsList}>
-                    {bankQuestions.map((q) => {
+                    {filteredBankQuestions.map((q, idx) => {
                       const isChecked = selectedQuestionIds.has(q.id);
+                      const accPct = Math.round(resolveItemAccuracyPct(q));
+                      const testletGroup = resolveItemTestletGroup(q, idx);
                       return (
                         <TouchableOpacity
                           key={q.id}
@@ -470,7 +716,7 @@ export function TaskBuilderModal({
                                 />
                               )}
                             </View>
-                            <View style={styles.questionMetaTags}>
+                            <View style={[styles.questionMetaTags, { flexWrap: 'wrap' }]}>
                               {q.year && (
                                 <Text style={styles.questionMetaTagText}>
                                   ENEM {q.year}
@@ -479,6 +725,39 @@ export function TaskBuilderModal({
                               <Text style={styles.questionMetaTagText}>
                                 {q.subject || q.subjectRef?.name || 'Geral'}
                               </Text>
+                              <Text
+                                style={[
+                                  styles.questionMetaTagText,
+                                  {
+                                    color: accPct >= 45 ? '#15803D' : '#B45309',
+                                  },
+                                ]}
+                              >
+                                {accPct >= 45
+                                  ? `Zona Verde (~${accPct}% acerto INEP)`
+                                  : `Difícil (~${accPct}% acerto INEP)`}
+                              </Text>
+                              {testletGroup && (
+                                <TouchableOpacity
+                                  onPress={() => handleSelectEntireTestletBlock(testletGroup)}
+                                  style={{
+                                    backgroundColor: '#E0F2FE',
+                                    paddingHorizontal: 7,
+                                    paddingVertical: 2,
+                                    borderRadius: 6,
+                                  }}
+                                >
+                                  <Text
+                                    style={{
+                                      fontSize: 9.5,
+                                      fontWeight: '800',
+                                      color: '#0369A1',
+                                    }}
+                                  >
+                                    + Testlet ({testletGroup})
+                                  </Text>
+                                </TouchableOpacity>
+                              )}
                             </View>
                           </View>
 

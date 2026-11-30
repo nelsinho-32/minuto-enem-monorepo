@@ -16,6 +16,10 @@ import fs from "fs";
 import os from "os";
 import { Server as SocketIOServer } from "socket.io";
 import "dotenv/config";
+import { assertSecurityConfiguration } from "./config/security";
+
+// Valida segredos e política de CORS antes de subir a API (bloqueia boot inseguro em produção)
+assertSecurityConfiguration();
 import { prisma } from "./lib/prisma";
 import { streakRoutes } from "./routes/streak.routes";
 import { authRoutes } from "./routes/auth.routes";
@@ -38,18 +42,16 @@ import { studyPlanRoutes } from "./routes/study-plan.routes";
 import { teacherBankRoutes } from "./routes/teacher-bank.routes";
 import { institutionalExamRoutes } from "./routes/institutional-exam.routes";
 import { aiRoutes } from "./routes/ai.routes";
+import { contentCatalogRoutes } from "./routes/content-catalog.routes";
 import { streakService } from "./services/streak.service";
-import { questionService } from "./services/question.service";
 import { getActiveStorageProviderName } from "./services/storage.service";
 import { realtimeNotificationService } from "./services/realtime-notification.service";
-import { questionController } from "./controllers/question.controller";
-import { adminSchoolController } from "./controllers/admin-school.controller";
 import { setupDuelWebSocket } from "./websocket/duel.socket";
 import { announcementService } from "./services/announcement.service";
+import { recoverStaleProcessingEssays } from "./queues/essay-pregrade.queue";
 import { setupChatWebSocket } from "./websocket/chat.socket";
 import { socketAuthMiddleware } from "./websocket/socket-auth.middleware";
 import { apiGeneralRateLimiter } from "./middlewares/rate-limit.middleware";
-import { auth } from "./middlewares/auth.middleware";
 
 // 1. Configuração de CORS flexível (múltiplas origens separadas por vírgula e curingas de túnel/subdomínio)
 function buildCorsOriginValidator():
@@ -204,30 +206,8 @@ const healthCheckHandler = async (_req: express.Request, res: express.Response) 
 app.get("/health", healthCheckHandler);
 app.get("/api/health", healthCheckHandler);
 
-// Registro persistente de Expo Push Token para notificações móveis
-const registerPushTokenHandler = async (
-  req: express.Request,
-  res: express.Response
-) => {
-  try {
-    const userId = req.user?.id;
-    const token = String(req.body?.token || "").trim();
-    const platform = String(req.body?.platform || "expo");
-    if (!userId || !token) {
-      return res.status(400).json({ error: "Token de notificação push inválido." });
-    }
-    const ok = await realtimeNotificationService.registerPushToken(
-      userId,
-      token,
-      platform
-    );
-    return res.json({ registered: ok });
-  } catch (err: any) {
-    return res.status(500).json({ error: err?.message || "Erro ao registrar push token." });
-  }
-};
-app.post("/users/push-token", auth, registerPushTokenHandler);
-app.post("/api/users/push-token", auth, registerPushTokenHandler);
+// Catálogo de Matérias, Aulas, Push Tokens e Cursos SISU
+app.use("/", contentCatalogRoutes);
 
 // Rotas de Autenticação (suporta /, /auth, /api e /api/auth), Salas, Questões e Ofensiva (Streak)
 app.use("/", authRoutes);
@@ -280,160 +260,6 @@ app.use("/ai", aiRoutes);
 app.use("/api/ai", aiRoutes);
 app.use("/stats", questionRoutes);
 app.use("/api/stats", questionRoutes);
-
-// Rota para buscar todas as questões (podemos filtrar por matéria depois)
-app.get("/api/questions", async (req, res) => {
-  try {
-    const questions = await prisma.question.findMany({
-      orderBy: { year: "desc" }, // Traz as mais recentes primeiro
-    });
-
-    return res.json(questions);
-  } catch (error) {
-    console.error(error);
-    return res
-      .status(500)
-      .json({ error: "Erro ao buscar questões do banco de dados." });
-  }
-});
-
-// ==========================================
-// ROTAS DE MATÉRIAS, TÓPICOS E AULAS
-// ==========================================
-
-// 1. Retorna todas as matérias, seus tópicos e os títulos das aulas do sistema
-const getSubjectsHandler = async (_req: express.Request, res: express.Response) => {
-  try {
-    const subjects = await prisma.subject.findMany({
-      include: {
-        lessons: {
-          where: { classroomId: null },
-          select: { id: true, title: true, topicId: true, type: true },
-          orderBy: { createdAt: "asc" },
-        },
-        topics: {
-          select: {
-            id: true,
-            name: true,
-            slug: true,
-            _count: { select: { questions: true } },
-          },
-          orderBy: { createdAt: "asc" },
-        },
-      },
-      orderBy: { name: "asc" },
-    });
-    return res.json(subjects);
-  } catch (error) {
-    return res.status(500).json({ error: "Erro ao buscar matérias" });
-  }
-};
-app.get("/subjects", getSubjectsHandler);
-app.get("/api/subjects", getSubjectsHandler);
-
-// 2. Retorna os conteúdos completos da matéria: tópicos, aulas do sistema,
-// materiais extras da turma do aluno daquela matéria e contagem exata de questões por tópico
-app.get("/subjects/:id/contents", (req, res) =>
-  questionController.getSubjectContents(req, res)
-);
-app.get("/api/subjects/:id/contents", (req, res) =>
-  questionController.getSubjectContents(req, res)
-);
-
-// 3. Retorna uma matéria específica por ID ou Slug
-const getSubjectByIdHandler = async (req: express.Request, res: express.Response) => {
-  try {
-    const id = String(req.params.id);
-    const syncedSubject = await questionService.ensureSubjectSynchronized(id);
-
-    const subject = await prisma.subject.findFirst({
-      where: syncedSubject
-        ? { id: syncedSubject.id }
-        : {
-            OR: [{ id }, { slug: id }],
-          },
-      include: {
-        lessons: {
-          where: { classroomId: null },
-          select: {
-            id: true,
-            title: true,
-            type: true,
-            topicId: true,
-            subjectId: true,
-            createdAt: true,
-          },
-          orderBy: { createdAt: "asc" },
-        },
-        topics: {
-          include: {
-            _count: { select: { questions: true } },
-          },
-          orderBy: { createdAt: "asc" },
-        },
-      },
-    });
-
-    if (!subject) {
-      return res.status(404).json({ error: "Matéria não encontrada" });
-    }
-
-    return res.json(subject);
-  } catch (error) {
-    return res.status(500).json({ error: "Erro ao buscar detalhes da matéria" });
-  }
-};
-app.get("/subjects/:id", getSubjectByIdHandler);
-app.get("/api/subjects/:id", getSubjectByIdHandler);
-
-// 4. Retorna o conteúdo completo de uma aula específica (incluindo matéria e tópico vinculados)
-const getLessonByIdHandler = async (req: express.Request, res: express.Response) => {
-  try {
-    const lessonId = String(req.params.id);
-    let lesson = await prisma.lesson.findUnique({
-      where: { id: lessonId },
-      include: {
-        subject: true,
-        topic: true,
-      },
-    });
-
-    if (!lesson) return res.status(404).json({ error: "Aula não encontrada" });
-
-    // Garante que a aula e sua matéria estejam sincronizadas com Topic e Questões
-    if (lesson.subjectId && !lesson.topicId) {
-      await questionService.ensureSubjectSynchronized(lesson.subjectId);
-      lesson = await prisma.lesson.findUnique({
-        where: { id: lessonId },
-        include: {
-          subject: true,
-          topic: true,
-        },
-      });
-    }
-
-    const questionsCount = lesson?.topicId
-      ? await prisma.question.count({
-          where: {
-            OR: [{ topicId: lesson.topicId }, { lessonId: lesson.id }],
-          },
-        })
-      : 0;
-
-    return res.json({
-      ...lesson,
-      questionsCount,
-    });
-  } catch (error) {
-    return res.status(500).json({ error: "Erro ao buscar aula" });
-  }
-};
-app.get("/lessons/:id", getLessonByIdHandler);
-app.get("/api/lessons/:id", getLessonByIdHandler);
-
-// Catálogo relacional de Cursos, Instituições e Notas de Corte SISU (delegado ao controller)
-app.get("/sisu/courses", (req, res) => adminSchoolController.querySisuCatalog(req, res));
-app.get("/api/sisu/courses", (req, res) => adminSchoolController.querySisuCatalog(req, res));
 
 // ==========================================
 // OBSERVABILIDADE E TRATAMENTO DE ERROS (SENTRY)
@@ -506,6 +332,9 @@ function getLocalIpAddress(): string {
 }
 
 if (process.env.VITEST !== "true") {
+  // Recupera pré-correções que tenham ficado presas em PROCESSING após eventual restart
+  void recoverStaleProcessingEssays().catch(() => {});
+
   // Worker periódico (a cada 60s) para disparar notificações de comunicados agendados no horário programado
   setInterval(() => {
     announcementService.dispatchDueScheduledAnnouncements().catch(() => {});

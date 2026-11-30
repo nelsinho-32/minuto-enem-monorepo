@@ -6,6 +6,7 @@ import {
   type JwtPayloadData,
 } from "@minuto-enem/shared";
 import { prisma } from "../lib/prisma";
+import { getJwtSecret } from "../config/security";
 
 export { JwtPayloadSchema, type JwtPayloadData } from "@minuto-enem/shared";
 
@@ -23,8 +24,6 @@ declare global {
     }
   }
 }
-
-const JWT_SECRET = process.env.JWT_SECRET || "enem-super-secret-jwt-key-2026";
 
 /**
  * Middleware de Autenticação (`auth` / `authenticate`):
@@ -58,7 +57,7 @@ export function auth(
   }
 
   try {
-    const decoded = jwt.verify(token, JWT_SECRET) as JwtPayloadData & {
+    const decoded = jwt.verify(token, getJwtSecret()) as JwtPayloadData & {
       type?: string;
       schoolId?: string | null;
     };

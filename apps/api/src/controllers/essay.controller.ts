@@ -1,33 +1,14 @@
 import { Request, Response } from "express";
-import jwt from "jsonwebtoken";
 import { essayService } from "../services/essay.service";
 import { AppError } from "../errors/AppError";
-import { JwtPayloadData } from "../middlewares/auth.middleware";
 import { ZodError } from "zod";
+import { resolveAuthenticatedUserId } from "../utils/request-identity";
 
-const JWT_SECRET = process.env.JWT_SECRET || "enem-super-secret-jwt-key-2026";
-
+/**
+ * Identidade vem exclusivamente do JWT verificado (nunca de body/query).
+ */
 function extractUserIdFromRequest(req: Request): string | undefined {
-  let userId: string | undefined =
-    req.user?.id ||
-    req.body?.userId ||
-    req.body?.studentId ||
-    (req.query?.userId as string | undefined) ||
-    (req.query?.studentId as string | undefined);
-
-  if (!userId && req.headers.authorization) {
-    const [, token] = req.headers.authorization.split(" ");
-    if (token) {
-      try {
-        const decoded = jwt.verify(token, JWT_SECRET) as JwtPayloadData;
-        userId = decoded.sub;
-      } catch {
-        // Token inválido ou expirado
-      }
-    }
-  }
-
-  return userId;
+  return resolveAuthenticatedUserId(req);
 }
 
 export class EssayController {
@@ -192,9 +173,16 @@ export class EssayController {
       }
 
       const id = String(req.params.id);
-      const result = await essayService.pregradeEssayWithAi(id, actorId);
+      const asyncQueue =
+        req.query.async === "true" ||
+        req.query.queue === "true" ||
+        req.body?.async === true ||
+        req.body?.queue === true;
+      const result = await essayService.pregradeEssayWithAi(id, actorId, {
+        asyncQueue,
+      });
 
-      return res.status(200).json(result);
+      return res.status(asyncQueue ? 202 : 200).json(result);
     } catch (error) {
       return this.handleError(error, res);
     }

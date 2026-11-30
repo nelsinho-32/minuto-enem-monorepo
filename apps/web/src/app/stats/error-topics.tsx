@@ -21,6 +21,52 @@ import {
 } from '@/app/stats/errors';
 import { QuestionContentRenderer } from '@/components/QuestionContentRenderer';
 import { AiTutorDrawer } from '@/components/AiTutorDrawer';
+import {
+  ENEM_ERROR_ROOT_CAUSES,
+  type ErrorRootCauseCode,
+  type ErrorRootCauseDefinition,
+} from '@minuto-enem/shared';
+
+function suggestRootCauseForQuestion(
+  q: ErrorQuestionItem,
+  selectedSubject: string
+): ErrorRootCauseCode {
+  const cat = `${q.errorCategory || ''} ${q.diagnosis || ''} ${q.text || ''}`.toLowerCase();
+  if (q.timeSeconds && q.timeSeconds > 180) return 'TIME_FATIGUE';
+  if (
+    cat.includes('unidade') ||
+    cat.includes('escala') ||
+    cat.includes('cálculo') ||
+    cat.includes('conta')
+  ) {
+    return 'UNIT_CALC';
+  }
+  if (
+    cat.includes('distrator') ||
+    cat.includes('intermediário') ||
+    cat.includes('verdadeira') ||
+    cat.includes('pegadinha')
+  ) {
+    return 'DISTRACTOR';
+  }
+  if (
+    cat.includes('interpreta') ||
+    cat.includes('comando') ||
+    cat.includes('testlet') ||
+    selectedSubject.toLowerCase().includes('port') ||
+    selectedSubject.toLowerCase().includes('ling')
+  ) {
+    return 'INTERPRETATION';
+  }
+  if (
+    selectedSubject.toLowerCase().includes('mat') ||
+    selectedSubject.toLowerCase().includes('fís') ||
+    selectedSubject.toLowerCase().includes('fis')
+  ) {
+    return 'UNIT_CALC';
+  }
+  return 'THEORY_GAP';
+}
 
 function formatSeconds(totalSeconds: number): string {
   const mins = Math.floor(totalSeconds / 60);
@@ -76,6 +122,31 @@ export default function ErrorTopicsScreen() {
   });
 
   const [questions, setQuestions] = useState<ErrorQuestionItem[]>([]);
+  const [rootCausesByQuestionId, setRootCausesByQuestionId] = useState<
+    Record<string, ErrorRootCauseCode>
+  >({});
+  const [similarByQuestionId, setSimilarByQuestionId] = useState<
+    Record<
+      string,
+      {
+        embeddingModel: string;
+        matches: Array<{
+          id: string;
+          year: number;
+          questionNumber: string | null;
+          subject: string;
+          topic: string;
+          nationalAccuracyPct: number | null;
+          isGreenZone: boolean;
+          isPlayableQuestion: boolean;
+          similarityScore: number;
+          sourceReference: string;
+          statementPreview: string;
+        }>;
+      }
+    >
+  >({});
+  const [loadingSimilarId, setLoadingSimilarId] = useState<string | null>(null);
   const [collapsedTopics, setCollapsedTopics] = useState<Record<string, boolean>>({});
   const [tutorOpen, setTutorOpen] = useState<{
     visible: boolean;
@@ -86,8 +157,59 @@ export default function ErrorTopicsScreen() {
   useEffect(() => {
     if (data?.questions) {
       setQuestions(data.questions);
+      setRootCausesByQuestionId((prev) => {
+        const next = { ...prev };
+        for (const q of data.questions || []) {
+          if (!next[q.id]) {
+            next[q.id] = suggestRootCauseForQuestion(q, selectedSubject);
+          }
+        }
+        return next;
+      });
     }
-  }, [data]);
+  }, [data, selectedSubject]);
+
+  const handleSelectRootCause = (questionId: string, code: ErrorRootCauseCode) => {
+    setRootCausesByQuestionId((prev) => ({ ...prev, [questionId]: code }));
+    api
+      .post('/spaced-repetition/review', {
+        questionId,
+        isCorrect: false,
+        errorRootCause: code,
+      })
+      .catch(() => {});
+  };
+
+  const dominantRootCause: {
+    definition: ErrorRootCauseDefinition;
+    count: number;
+  } = useMemo(() => {
+    const counts: Record<ErrorRootCauseCode, number> = {
+      THEORY_GAP: 0,
+      INTERPRETATION: 0,
+      DISTRACTOR: 0,
+      UNIT_CALC: 0,
+      TIME_FATIGUE: 0,
+    };
+    const subjectQuestions = questions.filter((q) => q.subject === selectedSubject);
+    for (const q of subjectQuestions) {
+      const code =
+        rootCausesByQuestionId[q.id] || suggestRootCauseForQuestion(q, selectedSubject);
+      counts[code] = (counts[code] || 0) + 1;
+    }
+    let bestCode: ErrorRootCauseCode = 'THEORY_GAP';
+    let bestCount = -1;
+    for (const def of ENEM_ERROR_ROOT_CAUSES) {
+      if (counts[def.code] > bestCount) {
+        bestCount = counts[def.code];
+        bestCode = def.code;
+      }
+    }
+    const definition =
+      ENEM_ERROR_ROOT_CAUSES.find((d) => d.code === bestCode) ||
+      ENEM_ERROR_ROOT_CAUSES[0];
+    return { definition, count: Math.max(0, bestCount) };
+  }, [questions, rootCausesByQuestionId, selectedSubject]);
 
   const favoriteMutation = useMutation({
     mutationFn: async ({ id, isFavorite }: { id: string; isFavorite: boolean }) => {
@@ -177,6 +299,63 @@ export default function ErrorTopicsScreen() {
     } as any);
   };
 
+  const handleFetchSimilarQuestions = async (
+    question: ErrorQuestionItem,
+    topicName: string
+  ) => {
+    if (similarByQuestionId[question.id]) {
+      setSimilarByQuestionId((prev) => {
+        const next = { ...prev };
+        delete next[question.id];
+        return next;
+      });
+      return;
+    }
+
+    setLoadingSimilarId(question.id);
+    try {
+      const targetQuestionId =
+        (question as ErrorQuestionItem & { questionId?: string }).questionId ||
+        question.id;
+      const res = await api.get<{
+        embeddingModel: string;
+        matches: Array<{
+          id: string;
+          year: number;
+          questionNumber: string | null;
+          subject: string;
+          topic: string;
+          nationalAccuracyPct: number | null;
+          isGreenZone: boolean;
+          isPlayableQuestion: boolean;
+          similarityScore: number;
+          sourceReference: string;
+          statementPreview: string;
+        }>;
+      }>(
+        `/questions/${encodeURIComponent(
+          targetQuestionId
+        )}/similar?subject=${encodeURIComponent(
+          selectedSubject
+        )}&topic=${encodeURIComponent(topicName)}&limit=3`
+      );
+      setSimilarByQuestionId((prev) => ({
+        ...prev,
+        [question.id]: {
+          embeddingModel: res?.embeddingModel || 'deterministic-l2-128d',
+          matches: Array.isArray(res?.matches) ? res.matches : [],
+        },
+      }));
+    } catch {
+      setSimilarByQuestionId((prev) => ({
+        ...prev,
+        [question.id]: { embeddingModel: 'indisponível', matches: [] },
+      }));
+    } finally {
+      setLoadingSimilarId(null);
+    }
+  };
+
   const handleSaveToNotes = (question: ErrorQuestionItem, topicName: string) => {
     router.push({
       pathname: '/notes/new' as any,
@@ -264,15 +443,76 @@ export default function ErrorTopicsScreen() {
               </View>
               <View style={{ flex: 1 }}>
                 <Text style={styles.spacedRepetitionHeroTitle}>
-                  Iniciar Bateria de Revisão Espaçada (SM-2)
+                  Iniciar Revisão Espaçada Ativa (Ciclo 1–7–21–45 dias)
                 </Text>
                 <Text style={styles.spacedRepetitionHeroSub}>
-                  Treinar erros de {selectedSubject} com repetição inteligente.
+                  Treinar erros de {selectedSubject} com protocolo D+1, D+7, D+21 e D+45 + SM-2.
                 </Text>
               </View>
               <FontAwesome5 name="arrow-right" size={14} color="#FFF" />
             </TouchableOpacity>
           )}
+
+          {/* CARD DE DIAGNÓSTICO POR CAUSA RAIZ (5 ARQUÉTIPOS DO RELATÓRIO ENEM) */}
+          <View
+            style={{
+              backgroundColor: '#FFFFFF',
+              borderRadius: 16,
+              padding: 16,
+              borderWidth: 1,
+              borderColor: '#E2E8F0',
+              marginBottom: 20,
+              gap: 8,
+            }}
+          >
+            <View
+              style={{
+                flexDirection: 'row',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                flexWrap: 'wrap',
+                gap: 6,
+              }}
+            >
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                <FontAwesome5
+                  name="microscope"
+                  size={14}
+                  color={dominantRootCause.definition.color}
+                />
+                <Text style={{ fontSize: 14.5, fontWeight: '800', color: '#1E293B' }}>
+                  Caderno de Erros por Causa Raiz
+                </Text>
+              </View>
+              <View
+                style={{
+                  backgroundColor: dominantRootCause.definition.bgColor,
+                  paddingHorizontal: 9,
+                  paddingVertical: 3,
+                  borderRadius: 999,
+                }}
+              >
+                <Text
+                  style={{
+                    fontSize: 10.5,
+                    fontWeight: '800',
+                    color: dominantRootCause.definition.color,
+                  }}
+                >
+                  Mais frequente: {dominantRootCause.definition.shortTag}
+                </Text>
+              </View>
+            </View>
+            <Text style={{ fontSize: 12.5, color: '#334155', lineHeight: 18 }}>
+              <Text style={{ fontWeight: '800', color: dominantRootCause.definition.color }}>
+                Dica prática ({dominantRootCause.definition.label}):{' '}
+              </Text>
+              {dominantRootCause.definition.practicalTip}
+            </Text>
+            <Text style={{ fontSize: 10.5, color: '#64748B', fontWeight: '700' }}>
+              Fonte: Protocolo Operacional de Revisão e Engenharia de Distratores (INEP / Minuto Enem)
+            </Text>
+          </View>
 
           <Text style={styles.sectionTitle}>
             Separado por Assuntos ({totalErrors}{' '}
@@ -437,6 +677,45 @@ export default function ErrorTopicsScreen() {
                             </Text>
                           </View>
 
+                          {/* SELETOR DAS 5 TAGS DE CAUSA RAIZ DO ERRO */}
+                          <View style={{ marginBottom: 14, gap: 6 }}>
+                            <Text style={{ fontSize: 11.5, fontWeight: '800', color: '#475569' }}>
+                              Classifique a Causa Raiz do Erro (5 Arquétipos ENEM):
+                            </Text>
+                            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+                              {ENEM_ERROR_ROOT_CAUSES.map((cause) => {
+                                const activeCode =
+                                  rootCausesByQuestionId[question.id] ||
+                                  suggestRootCauseForQuestion(question, selectedSubject);
+                                const isSelected = activeCode === cause.code;
+                                return (
+                                  <TouchableOpacity
+                                    key={cause.code}
+                                    onPress={() => handleSelectRootCause(question.id, cause.code)}
+                                    style={{
+                                      paddingHorizontal: 9,
+                                      paddingVertical: 5,
+                                      borderRadius: 999,
+                                      borderWidth: 1,
+                                      backgroundColor: isSelected ? cause.bgColor : '#F8FAFC',
+                                      borderColor: isSelected ? cause.color : '#E2E8F0',
+                                    }}
+                                  >
+                                    <Text
+                                      style={{
+                                        fontSize: 11,
+                                        fontWeight: '800',
+                                        color: isSelected ? cause.color : '#64748B',
+                                      }}
+                                    >
+                                      {cause.shortTag}
+                                    </Text>
+                                  </TouchableOpacity>
+                                );
+                              })}
+                            </View>
+                          </View>
+
                           <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
                             <TouchableOpacity
                               style={styles.saveNotesButton}
@@ -476,7 +755,111 @@ export default function ErrorTopicsScreen() {
                                 Tutor Socrático (IA)
                               </Text>
                             </TouchableOpacity>
+
+                            <TouchableOpacity
+                              style={[
+                                styles.saveNotesButton,
+                                { backgroundColor: '#ECFDF5', borderColor: '#6EE7B7', borderWidth: 1 },
+                              ]}
+                              onPress={() => handleFetchSimilarQuestions(question, topic)}
+                              activeOpacity={0.8}
+                              disabled={loadingSimilarId === question.id}
+                            >
+                              <FontAwesome5
+                                name="layer-group"
+                                size={12}
+                                color="#059669"
+                              />
+                              <Text style={[styles.saveNotesText, { color: '#047857' }]}>
+                                {loadingSimilarId === question.id
+                                  ? 'Buscando...'
+                                  : similarByQuestionId[question.id]
+                                  ? 'Ocultar Similares'
+                                  : 'Questões Similares'}
+                              </Text>
+                            </TouchableOpacity>
                           </View>
+
+                          {similarByQuestionId[question.id] && (
+                            <View
+                              style={{
+                                marginTop: 12,
+                                padding: 10,
+                                borderRadius: 12,
+                                backgroundColor: '#F8FAFC',
+                                borderWidth: 1,
+                                borderColor: '#E2E8F0',
+                                gap: 8,
+                              }}
+                            >
+                              <Text style={{ fontSize: 11, fontWeight: '800', color: '#0F172A' }}>
+                                Questões Recomendadas ({similarByQuestionId[question.id].embeddingModel})
+                              </Text>
+                              {similarByQuestionId[question.id].matches.length === 0 ? (
+                                <Text style={{ fontSize: 12, color: '#64748B' }}>
+                                  Nenhuma questão similar encontrada para este tópico no momento.
+                                </Text>
+                              ) : (
+                                similarByQuestionId[question.id].matches.map((m) => (
+                                  <View
+                                    key={m.id}
+                                    style={{
+                                      padding: 8,
+                                      borderRadius: 10,
+                                      backgroundColor: '#FFFFFF',
+                                      borderWidth: 1,
+                                      borderColor: '#E2E8F0',
+                                      gap: 4,
+                                    }}
+                                  >
+                                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+                                      <Text style={{ fontSize: 11, fontWeight: '800', color: '#1E293B' }}>
+                                        ENEM {m.year} • {m.subject}
+                                      </Text>
+                                      {m.isGreenZone && (
+                                        <View style={{ backgroundColor: '#DCFCE7', paddingHorizontal: 6, paddingVertical: 2, borderRadius: 999 }}>
+                                          <Text style={{ fontSize: 10, fontWeight: '800', color: '#15803D' }}>
+                                            Zona Verde TRI
+                                          </Text>
+                                        </View>
+                                      )}
+                                      <Text style={{ fontSize: 10, fontWeight: '700', color: '#64748B' }}>
+                                        Similaridade {Math.round(m.similarityScore * 100)}%
+                                      </Text>
+                                    </View>
+                                    <Text style={{ fontSize: 12, color: '#334155' }} numberOfLines={2}>
+                                      {m.statementPreview}
+                                    </Text>
+                                    <Text style={{ fontSize: 10, color: '#64748B' }}>
+                                      {m.sourceReference}
+                                    </Text>
+                                    {m.isPlayableQuestion && (
+                                      <TouchableOpacity
+                                        onPress={() =>
+                                          router.push({
+                                            pathname: '/quiz' as any,
+                                            params: { questionId: m.id },
+                                          })
+                                        }
+                                        style={{
+                                          alignSelf: 'flex-start',
+                                          marginTop: 4,
+                                          paddingHorizontal: 10,
+                                          paddingVertical: 4,
+                                          borderRadius: 8,
+                                          backgroundColor: '#059669',
+                                        }}
+                                      >
+                                        <Text style={{ fontSize: 11, fontWeight: '800', color: '#FFFFFF' }}>
+                                          Praticar Questão
+                                        </Text>
+                                      </TouchableOpacity>
+                                    )}
+                                  </View>
+                                ))
+                              )}
+                            </View>
+                          )}
                         </View>
                       ))}
                     </View>
