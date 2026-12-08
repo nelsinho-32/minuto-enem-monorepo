@@ -9,14 +9,14 @@
     "dev:tunnel": "expo start --tunnel",
     "prestart": "node ../../scripts/sync-lan-ip.mjs",
     "start": "expo start",
-    "build": "tsc --noEmit",
+    "build": "tsc --noEmit && npx expo export --platform web --output-dir dist",
     "typecheck": "tsc --noEmit",
     "test": "npx --prefix ../api vitest run ../web/src/__tests__/frontend.test.ts",
     "reset-project": "node ./scripts/reset-project.js",
     "android": "expo start --android",
     "ios": "expo start --ios",
     "web": "expo start --web",
-    "lint": "expo lint"
+    "lint": "node ../../scripts/lint-monorepo.mjs --scope=web"
   },
   "dependencies": {
     "@expo/ui": "~58.0.25",
@@ -67,6 +67,7 @@
   "devDependencies": {
     "@expo/ngrok": "^4.1.3",
     "@types/react": "~19.3.0",
-    "typescript": "~6.0.3"
+    "typescript": "~6.0.3",
+    "vitest": "^5.1.1"
   }
 }

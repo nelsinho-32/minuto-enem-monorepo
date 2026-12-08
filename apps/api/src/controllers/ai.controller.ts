@@ -13,21 +13,12 @@ import {
   generateSchoolWeeklyDigest,
 } from "../ai/agents/pedagogical-analyst.agent";
 import { aiQuotaService } from "../ai/quota.service";
+import { getAiObservabilityDashboard } from "../ai/observability";
+import { sendStandardErrorResponse } from "../middlewares/error-handler.middleware";
 
 export class AiController {
-  private handleError(error: unknown, res: Response): Response {
-    if (error instanceof AppError) {
-      return res.status(error.statusCode).json({ error: error.message });
-    }
-    if (error instanceof ZodError) {
-      const issues = error.issues.map((i) => i.message).join(", ");
-      return res.status(400).json({ error: `Dados inválidos: ${issues}` });
-    }
-    const message =
-      error instanceof Error
-        ? error.message
-        : "Erro interno ao processar requisição de IA.";
-    return res.status(500).json({ error: message });
+  private handleError(error: unknown, req: Request, res: Response): Response {
+    return sendStandardErrorResponse(error, req, res);
   }
 
   /**
@@ -61,7 +52,7 @@ export class AiController {
 
       return res.status(200).json(response);
     } catch (error) {
-      return this.handleError(error, res);
+      return this.handleError(error, req, res);
     }
   }
 
@@ -94,7 +85,7 @@ export class AiController {
 
       return res.status(200).json(result);
     } catch (error) {
-      return this.handleError(error, res);
+      return this.handleError(error, req, res);
     }
   }
 
@@ -119,7 +110,9 @@ export class AiController {
       }
 
       let targetSchoolId =
-        userRecord.schoolId || (req.body?.schoolId as string | undefined) || "";
+        userRecord.role === Role.ADMIN
+          ? (req.body?.schoolId as string | undefined) || userRecord.schoolId || ""
+          : userRecord.schoolId || "";
 
       if (!targetSchoolId && userRecord.role === Role.ADMIN) {
         const firstSchool = await prisma.school.findFirst({
@@ -137,7 +130,7 @@ export class AiController {
 
       return res.status(200).json(result);
     } catch (error) {
-      return this.handleError(error, res);
+      return this.handleError(error, req, res);
     }
   }
 
@@ -191,7 +184,7 @@ export class AiController {
       const report = await aiQuotaService.getSchoolMonthlyUsage(adminTargetSchoolId);
       return res.status(200).json(report);
     } catch (error) {
-      return this.handleError(error, res);
+      return this.handleError(error, req, res);
     }
   }
 
@@ -204,7 +197,7 @@ export class AiController {
       const overview = await aiQuotaService.getAdminMonthlyUsageOverview();
       return res.status(200).json(overview);
     } catch (error) {
-      return this.handleError(error, res);
+      return this.handleError(error, req, res);
     }
   }
 
@@ -222,7 +215,61 @@ export class AiController {
       const updated = await aiQuotaService.updateSchoolQuota(schoolId, parsed);
       return res.status(200).json(updated);
     } catch (error) {
-      return this.handleError(error, res);
+      return this.handleError(error, req, res);
+    }
+  }
+
+  /**
+   * GET /api/ai/observability
+   * Dashboard P50/P95/P99, cache hits/misses, custos por agente e alertas operacionais.
+   * Isolamento estrito: SCHOOL visualiza apenas sua própria escola; ADMIN visualiza global ou por ?schoolId=.
+   */
+  async getObservability(req: Request, res: Response): Promise<Response> {
+    try {
+      const authenticatedUserId = req.user?.id;
+      if (!authenticatedUserId) {
+        throw new AppError("Não autenticado.", 401);
+      }
+
+      const userRecord = await prisma.user.findUnique({
+        where: { id: authenticatedUserId },
+        select: { id: true, role: true, schoolId: true },
+      });
+
+      if (!userRecord) {
+        throw new AppError("Usuário não encontrado.", 401);
+      }
+
+      const windowDays = Number(req.query.windowDays) || 30;
+      const requestedSchoolId =
+        typeof req.query.schoolId === "string" && req.query.schoolId.trim()
+          ? req.query.schoolId.trim()
+          : null;
+
+      if (userRecord.role === Role.SCHOOL) {
+        if (!userRecord.schoolId) {
+          throw new AppError("Gestor escolar sem escola vinculada.", 403);
+        }
+        if (requestedSchoolId && requestedSchoolId !== userRecord.schoolId) {
+          throw new AppError(
+            "Você não tem permissão para consultar observabilidade de outra escola.",
+            403
+          );
+        }
+        const dashboard = await getAiObservabilityDashboard({
+          schoolId: userRecord.schoolId,
+          windowDays,
+        });
+        return res.status(200).json(dashboard);
+      }
+
+      const dashboard = await getAiObservabilityDashboard({
+        schoolId: requestedSchoolId,
+        windowDays,
+      });
+      return res.status(200).json(dashboard);
+    } catch (error) {
+      return this.handleError(error, req, res);
     }
   }
 }

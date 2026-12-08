@@ -16,5 +16,11 @@ config.resolver.nodeModulesPaths = [
   path.resolve(monorepoRoot, 'node_modules'),
 ];
 
+// Expo SQLite usa um arquivo .wasm no Web. Sem a extensao em assetExts,
+// o Metro nao consegue empacotar wa-sqlite/wa-sqlite.wasm.
+if (!config.resolver.assetExts.includes('wasm')) {
+  config.resolver.assetExts.push('wasm');
+}
+
 module.exports = config;
 

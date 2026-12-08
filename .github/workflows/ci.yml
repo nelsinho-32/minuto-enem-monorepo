@@ -2,14 +2,47 @@ name: CI — Minuto ENEM Monorepo
 
 on:
   push:
-    branches: [main]
+    branches: [main, "feat/**"]
   pull_request:
     branches: [main]
 
 jobs:
   validate:
-    name: Build, Typecheck e Testes Automatizados
+    name: Migrations, Lint, Typecheck, Unit, E2E e Build Completo
     runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_USER: enem_ci
+          POSTGRES_PASSWORD: enem_ci_password
+          POSTGRES_DB: enem_ci_db
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd="pg_isready -U enem_ci -d enem_ci_db"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=10
+
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd="redis-cli ping"
+          --health-interval=5s
+          --health-timeout=3s
+          --health-retries=10
+
+    env:
+      DATABASE_URL: postgresql://enem_ci:enem_ci_password@localhost:5432/enem_ci_db?schema=public
+      REDIS_URL: redis://localhost:6379
+      JWT_SECRET: ci-test-jwt-secret-with-at-least-32-characters-2026
+      JWT_REFRESH_SECRET: ci-test-refresh-secret-with-at-least-32-chars-2026
+      REQUIRE_E2E_DB: "true"
+      CI: "true"
 
     steps:
       - name: Checkout do repositório
@@ -21,21 +54,39 @@ jobs:
           node-version: 22
           cache: npm
 
-      - name: Instalar dependências do monorepo
+      - name: 1. Instalar dependências do monorepo
         run: npm ci
 
-      - name: Gerar Prisma Client
+      - name: 2. Gerar Prisma Client
         run: npx prisma generate
         working-directory: apps/api
 
-      - name: Build do pacote compartilhado (@minuto-enem/shared)
+      - name: 3. Aplicar migrações Prisma no PostgreSQL limpo
+        run: npm run migrate:deploy
+
+      - name: 4. Build do pacote compartilhado (@minuto-enem/shared)
         run: npm run build:shared
 
-      - name: Typecheck completo (shared, api e web)
-        run: |
-          npx --prefix packages/shared tsc -p packages/shared/tsconfig.json --noEmit
-          npx --prefix apps/api tsc -p apps/api/tsconfig.json --noEmit
-          npx --prefix apps/web tsc -p apps/web/tsconfig.json --noEmit
+      - name: 5. Validar Lint e regras estáticas (anti-any / formatação)
+        run: npm run lint
 
-      - name: Executar suíte de testes unitários e de regras críticas (Vitest)
-        run: npm test
+      - name: 6. Typecheck completo (shared, api e web)
+        run: |
+          npm run typecheck --workspace=@minuto-enem/shared
+          npm run typecheck --workspace=@minuto-enem/api
+          npm run typecheck --workspace=@minuto-enem/web
+
+      - name: 7. Executar Testes Unitários (API + Web)
+        run: npm run test:unit
+
+      - name: 8. Executar Testes E2E Obrigatórios (PostgreSQL Temporário)
+        run: npm run test:e2e
+
+      - name: 9. Executar Evals de IA e Isolamento Multi-Tenant FinOps
+        run: npm run test:evals
+
+      - name: 10. Build de Produção da API (server + worker)
+        run: npm run build --workspace=@minuto-enem/api
+
+      - name: 11. Build Real do App Web/Expo (validação de imports Metro/Expo)
+        run: npm run build --workspace=@minuto-enem/web

@@ -58,7 +58,7 @@ export function uploadPdfMiddleware(
   res: Response,
   next: NextFunction
 ): void {
-  uploadFields(req, res, (err: any) => {
+  uploadFields(req, res, (err: unknown) => {
     if (err) {
       if (err instanceof multer.MulterError) {
         if (err.code === "LIMIT_FILE_SIZE") {
@@ -156,7 +156,7 @@ export function uploadEssayImageMiddleware(
   res: Response,
   next: NextFunction
 ): void {
-  uploadEssayFields(req, res, (err: any) => {
+  uploadEssayFields(req, res, (err: unknown) => {
     if (err) {
       if (err instanceof multer.MulterError) {
         if (err.code === "LIMIT_FILE_SIZE") {
@@ -250,7 +250,7 @@ export function uploadOptionalAudioMiddleware(
     return next();
   }
 
-  uploadAudioFields(req, res, (err: any) => {
+  uploadAudioFields(req, res, (err: unknown) => {
     if (err) {
       if (err instanceof multer.MulterError && err.code === "LIMIT_FILE_SIZE") {
         return next(new AppError("O arquivo de áudio excede o limite de 8MB.", 400));

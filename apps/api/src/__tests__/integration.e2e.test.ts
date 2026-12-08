@@ -9,7 +9,6 @@ import { realtimeNotificationService } from "../services/realtime-notification.s
 import { announcementService } from "../services/announcement.service";
 
 const RUN_SUFFIX = `e2e_${Date.now()}`;
-let dbAvailable = false;
 
 let schoolId = "";
 let classroomId = "";
@@ -28,13 +27,7 @@ let institutionalExamId = "";
 
 describe("Integração E2E com PostgreSQL — Rotas Críticas do Minuto ENEM", () => {
   beforeAll(async () => {
-    try {
-      await prisma.$queryRaw`SELECT 1`;
-      dbAvailable = true;
-    } catch {
-      dbAvailable = false;
-      return;
-    }
+    await prisma.$queryRaw`SELECT 1`;
 
     const passwordHash = await bcrypt.hash("SenhaForte123!", 8);
 
@@ -118,7 +111,6 @@ describe("Integração E2E com PostgreSQL — Rotas Críticas do Minuto ENEM", (
   });
 
   afterAll(async () => {
-    if (!dbAvailable) return;
     // Limpa todos os dados criados durante o teste E2E
     if (institutionalExamId) {
       await prisma.institutionalExam.deleteMany({ where: { id: institutionalExamId } });
@@ -162,7 +154,6 @@ describe("Integração E2E com PostgreSQL — Rotas Críticas do Minuto ENEM", (
   });
 
   it("GET /api/health responde 200 OK com métricas de infraestrutura", async () => {
-    if (!dbAvailable) return;
     const res = await request(app).get("/api/health");
     expect(res.status).toBe(200);
     expect(res.body.status).toBe("ok");
@@ -171,8 +162,6 @@ describe("Integração E2E com PostgreSQL — Rotas Críticas do Minuto ENEM", (
   });
 
   it("Isolamento de acesso: bloqueia 401 sem token e 403 quando STUDENT tenta rotas restritas", async () => {
-    if (!dbAvailable) return;
-
     const noAuth = await request(app).get("/api/notifications");
     expect(noAuth.status).toBe(401);
 
@@ -194,8 +183,6 @@ describe("Integração E2E com PostgreSQL — Rotas Críticas do Minuto ENEM", (
   });
 
   it("Persiste Push Token e Histórico de Notificações no PostgreSQL com leitura", async () => {
-    if (!dbAvailable) return;
-
     const pushRes = await request(app)
       .post("/api/notifications/push-token")
       .set("Authorization", `Bearer ${studentToken}`)
@@ -225,8 +212,6 @@ describe("Integração E2E com PostgreSQL — Rotas Críticas do Minuto ENEM", (
   });
 
   it("Cronograma Semanal Adaptativo gera agenda da semana e marca conclusão com +20 XP", async () => {
-    if (!dbAvailable) return;
-
     const genRes = await request(app)
       .post("/api/study-plan/generate")
       .set("Authorization", `Bearer ${studentToken}`)
@@ -245,8 +230,6 @@ describe("Integração E2E com PostgreSQL — Rotas Críticas do Minuto ENEM", (
   });
 
   it("Banco do Professor: cria questão autoral, salva modelo de lista e aplica na turma", async () => {
-    if (!dbAvailable) return;
-
     const qRes = await request(app)
       .post("/api/teacher-bank/questions")
       .set("Authorization", `Bearer ${teacherToken}`)
@@ -284,8 +267,6 @@ describe("Integração E2E com PostgreSQL — Rotas Críticas do Minuto ENEM", (
   });
 
   it("Simulado Institucional Unificado: agenda, aluno responde e escola exporta PDF comparativo", async () => {
-    if (!dbAvailable) return;
-
     const now = Date.now();
     const createRes = await request(app)
       .post("/api/institutional-exams")
@@ -326,8 +307,6 @@ describe("Integração E2E com PostgreSQL — Rotas Críticas do Minuto ENEM", (
   });
 
   it("Escola: Importação em massa, QR Code de convite e Alertas Preventivos de Evasão", async () => {
-    if (!dbAvailable) return;
-
     const importRes = await request(app)
       .post("/api/schools/me/import-users")
       .set("Authorization", `Bearer ${schoolToken}`)
@@ -359,8 +338,6 @@ describe("Integração E2E com PostgreSQL — Rotas Críticas do Minuto ENEM", (
   });
 
   it("Agenda unificada, Devolutiva por questão, Permissões/Transferência, Comunicados agendados e Catálogo SISU", async () => {
-    if (!dbAvailable) return;
-
     // 1. Agenda / Calendário Unificado de Entregas
     const tomorrow = new Date(Date.now() + 86_400_000).toISOString();
     const createdTaskRes = await request(app)
@@ -497,8 +474,6 @@ describe("Integração E2E com PostgreSQL — Rotas Críticas do Minuto ENEM", (
   });
 
   it("Recursos avançados por role: Storage de áudio, Caderno de Erros, Rubricas, Remanejamento, Auditoria, PDF Executivo, Worker e Admin", async () => {
-    if (!dbAvailable) return;
-
     // 1. Áudio em Storage (não base64) + Caderno de Erros com devolutiva
     const storedFeedbacks = await prisma.questionFeedback.findMany({
       where: { classroomId },

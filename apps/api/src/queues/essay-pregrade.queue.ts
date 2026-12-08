@@ -24,6 +24,7 @@ export interface EssayPregradeJobPayload {
 
 let bullQueue: Queue<EssayPregradeJobPayload> | null = null;
 let bullWorker: Worker<EssayPregradeJobPayload> | null = null;
+let bullConnection: IORedis | null = null;
 let redisHealthy = false;
 let initializationAttempted = false;
 
@@ -57,7 +58,7 @@ export async function executeEssayPregradeJob(
       where: { id: payload.essayId },
       data: {
         aiStatus: "COMPLETED",
-        aiDraftFeedback: aiDraft as any,
+        aiDraftFeedback: JSON.parse(JSON.stringify(aiDraft)),
         aiGradedAt: new Date(),
       },
       include: {
@@ -120,7 +121,9 @@ export async function executeEssayPregradeJob(
  * Inicializa (lazy) a conexão BullMQ + Redis caso `REDIS_URL` esteja configurada.
  * Em ambientes sem Redis (testes locais / sandbox), faz fallback gracioso em memória (`setImmediate`).
  */
-export function ensureEssayPregradeQueueInitialized(): boolean {
+export function ensureEssayPregradeQueueInitialized(options?: {
+  forceWorker?: boolean;
+}): boolean {
   if (initializationAttempted) {
     return redisHealthy;
   }
@@ -132,6 +135,10 @@ export function ensureEssayPregradeQueueInitialized(): boolean {
     return false;
   }
 
+  const shouldStartWorker =
+    options?.forceWorker === true ||
+    process.env.RUN_EMBEDDED_WORKERS !== "false";
+
   try {
     const connection = new IORedis(redisUrl, {
       maxRetriesPerRequest: null,
@@ -139,13 +146,14 @@ export function ensureEssayPregradeQueueInitialized(): boolean {
       lazyConnect: true,
       retryStrategy: (times) => (times > 2 ? null : Math.min(times * 200, 1000)),
     });
+    bullConnection = connection;
 
     connection.on("error", () => {
       redisHealthy = false;
     });
 
     bullQueue = new Queue<EssayPregradeJobPayload>(ESSAY_PREGRADE_QUEUE_NAME, {
-      connection: connection as any,
+      connection: connection as unknown as import("bullmq").ConnectionOptions,
       defaultJobOptions: {
         attempts: 3,
         backoff: {
@@ -157,20 +165,22 @@ export function ensureEssayPregradeQueueInitialized(): boolean {
       },
     });
 
-    bullWorker = new Worker<EssayPregradeJobPayload>(
-      ESSAY_PREGRADE_QUEUE_NAME,
-      async (job: Job<EssayPregradeJobPayload>) => {
-        return executeEssayPregradeJob(job.data);
-      },
-      {
-        connection: connection as any,
-        concurrency: 3,
-      }
-    );
+    if (shouldStartWorker) {
+      bullWorker = new Worker<EssayPregradeJobPayload>(
+        ESSAY_PREGRADE_QUEUE_NAME,
+        async (job: Job<EssayPregradeJobPayload>) => {
+          return executeEssayPregradeJob(job.data);
+        },
+        {
+          connection: connection as unknown as import("bullmq").ConnectionOptions,
+          concurrency: 3,
+        }
+      );
 
-    bullWorker.on("error", () => {
-      redisHealthy = false;
-    });
+      bullWorker.on("error", () => {
+        redisHealthy = false;
+      });
+    }
 
     redisHealthy = true;
     return true;
@@ -178,6 +188,25 @@ export function ensureEssayPregradeQueueInitialized(): boolean {
     redisHealthy = false;
     return false;
   }
+}
+
+export async function closeEssayPregradeQueue(): Promise<void> {
+  if (bullWorker) {
+    await bullWorker.close().catch(() => {});
+    bullWorker = null;
+  }
+  if (bullQueue) {
+    await bullQueue.close().catch(() => {});
+    bullQueue = null;
+  }
+  if (bullConnection) {
+    await bullConnection.quit().catch(() => {
+      bullConnection?.disconnect();
+    });
+    bullConnection = null;
+  }
+  redisHealthy = false;
+  initializationAttempted = false;
 }
 
 /**

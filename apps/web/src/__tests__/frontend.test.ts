@@ -1,6 +1,4 @@
-declare const describe: (name: string, fn: () => void) => void;
-declare const it: (name: string, fn: () => void) => void;
-declare const expect: (actual: any) => any;
+import { describe, it, expect } from "vitest";
 import {
   Colors,
   AppPalette,

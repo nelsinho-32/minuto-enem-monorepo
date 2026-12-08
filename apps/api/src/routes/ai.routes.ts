@@ -27,6 +27,13 @@ aiRoutes.get(
   (req, res) => aiController.getAdminUsage(req, res)
 );
 
+// GET /api/ai/observability — Latência P50/P95/P99, cache hits/misses, custos e alertas por escola/agente/modelo
+aiRoutes.get(
+  "/observability",
+  requireRole([Role.SCHOOL, Role.ADMIN]),
+  (req, res) => aiController.getObservability(req, res)
+);
+
 // PATCH /api/ai/usage/admin/schools/:schoolId/quota — Ajuste de plano (ESSENTIAL | PRO) e cotas por escola (ADMIN)
 aiRoutes.patch(
   "/usage/admin/schools/:schoolId/quota",

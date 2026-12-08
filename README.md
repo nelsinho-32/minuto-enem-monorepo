@@ -311,11 +311,11 @@ O aplicativo possui **detecção automática inteligente de IP** na rede local p
 
 ### 5. Migração e Seed do Banco de Dados
 
-Com os containers Docker ativos, execute o push do schema Prisma e popule a base com matérias, tópicos e questões reais do ENEM:
+Com os containers Docker ativos, aplique o histórico versionado das migrações Prisma e popule a base com matérias, tópicos e questões reais do ENEM:
 
 ```powershell
-# 1. Sincroniza o schema do Prisma com o PostgreSQL
-npx prisma db push --schema=apps/api/prisma/schema.prisma
+# 1. Aplica todas as migrações pendentes no PostgreSQL
+npm run migrate:deploy
 
 # 2. Executa o Seed completo com 175+ questões do ENEM calibradas com TRI e trilhas
 npm run seed

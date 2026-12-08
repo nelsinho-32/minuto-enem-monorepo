@@ -50,6 +50,16 @@ export class TeacherBankService {
         subject: d.subject,
         topic: d.topic || null,
         difficulty: d.difficulty,
+        // Transparência psicométrica: questão autoral NÃO é calibrada pela TRI (sem paramA/B/C
+        // nem nationalAccuracyPct); guarda apenas estimativa pedagógica.
+        estimatedDifficulty: d.difficulty,
+        applicationType: "INEDITO",
+        calibrationStatus: "PEDAGOGICAL_ESTIMATE",
+        calibratedAt: null,
+        sourceReference: "Autoral — professor da escola (estimativa pedagógica, não calibrada pelo INEP)",
+        reviewStatus: "APPROVED",
+        reviewedById: authorId,
+        reviewedAt: new Date(),
         errorRate,
         text: d.text,
         options: d.options,

@@ -45,6 +45,28 @@ export interface TriDiagnosticItemInput {
   sourceReference?: string | null;
 }
 
+/**
+ * Versão do modelo/algoritmo TRI do Minuto ENEM. Incrementar a cada mudança de fórmula,
+ * pesos ou escalas, atualizando os testes determinísticos (core.test.ts) no mesmo commit.
+ */
+export const TRI_MODEL_VERSION = "tri-3pl-minuto-enem@2026.12.1";
+
+/**
+ * Uma questão só pode ser rotulada como "calibrada pela TRI" quando vem de dado oficial do INEP.
+ * Questões inéditas/autorais usam apenas estimativa pedagógica.
+ */
+export function isOfficiallyCalibrated(q: {
+  applicationType?: string | null;
+  calibrationStatus?: string | null;
+  isCustom?: boolean | null;
+  nationalAccuracyPct?: number | null;
+}): boolean {
+  if (q.isCustom) return false;
+  if (q.applicationType === "INEDITO") return false;
+  if (q.calibrationStatus && q.calibrationStatus !== "OFFICIAL_INEP") return false;
+  return typeof q.nationalAccuracyPct === "number";
+}
+
 export class TriService {
   /**
    * Calcula o peso dinâmico e os parâmetros psicométricos da questão

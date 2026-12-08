@@ -217,20 +217,34 @@ export class SyncService {
               const { id, title, content, tags, lessonId, updatedAt } =
                 action.payload;
 
+              const existingNote = id
+                ? await tx.note.findFirst({ where: { id, userId } })
+                : null;
+              const clientUpdatedAt = updatedAt ? new Date(updatedAt) : new Date();
+              // Resolução de conflito last-write-wins por updatedAt: o servidor preserva
+              // a versão mais recente caso ela seja posterior à edição offline do cliente.
+              const serverIsNewer = Boolean(
+                existingNote && existingNote.updatedAt.getTime() > clientUpdatedAt.getTime()
+              );
+
               await tx.offlineSyncLog.create({
                 data: {
                   idempotencyKey: action.idempotencyKey,
                   userId,
                   status: "SYNCED",
                   itemsCount: 1,
+                  conflictResolved: serverIsNewer,
+                  resolutionStrategy: serverIsNewer ? "SERVER_WINS_UPDATED_AT" : null,
                   payload: action as any,
                 },
               });
 
+              if (serverIsNewer) {
+                break;
+              }
+
               if (id) {
-                const noteExists = await tx.note.findFirst({
-                  where: { id, userId },
-                });
+                const noteExists = existingNote;
 
                 if (noteExists) {
                   await tx.note.update({

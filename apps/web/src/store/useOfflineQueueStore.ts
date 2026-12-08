@@ -8,6 +8,11 @@ import {
 import { api } from '@/services/api';
 import { useUserStore } from './useUserStore';
 import { invalidateStudyQueries } from '@/services/queryClient';
+import {
+  isDue,
+  registerFailure,
+  type RetryMeta,
+} from '@/services/offlineRetry';
 
 export interface OfflineQueueState {
   queue: SyncAction[];
@@ -15,6 +20,8 @@ export interface OfflineQueueState {
   lastSyncAttempt: number | null;
   lastSuccessfulSync: number | null;
   lastSyncError: string | null;
+  retryMeta: Record<string, RetryMeta>;
+  retryFailedActions: () => void;
 
   enqueueAction: (action: SyncAction) => Promise<void>;
   enqueueQuizAnswer: (data: {
@@ -53,6 +60,11 @@ export const useOfflineQueueStore = create<OfflineQueueState>()(
       lastSyncAttempt: null,
       lastSuccessfulSync: null,
       lastSyncError: null,
+      retryMeta: {},
+
+      retryFailedActions: () => {
+        set({ retryMeta: {}, lastSyncError: null });
+      },
 
       enqueueAction: async (action: SyncAction) => {
         set((state) => ({
@@ -148,8 +160,22 @@ export const useOfflineQueueStore = create<OfflineQueueState>()(
           return { success: false, syncedCount: 0, remainingCount: queue.length, error: 'Usuário não autenticado' };
         }
 
-        const actionsToSync = [...queue];
-        set({ isSyncing: true, lastSyncAttempt: Date.now() });
+        const nowTs = Date.now();
+        const retryMetaSnapshot = get().retryMeta;
+        const actionsToSync = queue.filter((a) =>
+          isDue(retryMetaSnapshot[a.idempotencyKey], nowTs)
+        );
+
+        if (actionsToSync.length === 0) {
+          return {
+            success: false,
+            syncedCount: 0,
+            remainingCount: queue.length,
+            error: 'Aguardando próxima tentativa (backoff)',
+          };
+        }
+
+        set({ isSyncing: true, lastSyncAttempt: nowTs });
 
         try {
           // Envia o lote de ações para a rota POST /sync/batch do back-end
@@ -165,6 +191,9 @@ export const useOfflineQueueStore = create<OfflineQueueState>()(
           // Remove do estado apenas as ações que foram enviadas com sucesso
           set((state) => ({
             queue: state.queue.filter((item) => !syncedKeys.has(item.idempotencyKey)),
+            retryMeta: Object.fromEntries(
+              Object.entries(state.retryMeta).filter(([key]) => !syncedKeys.has(key))
+            ),
             isSyncing: false,
             lastSuccessfulSync: Date.now(),
             lastSyncError: null,
@@ -197,9 +226,17 @@ export const useOfflineQueueStore = create<OfflineQueueState>()(
           console.warn('[Offline Queue Sync Failed]:', error?.message || error);
           const errorMsg = error?.message || 'Falha ao sincronizar fila offline com o servidor';
 
-          set({
-            isSyncing: false,
-            lastSyncError: errorMsg,
+          const failedAt = Date.now();
+          set((state) => {
+            const nextMeta = { ...state.retryMeta };
+            for (const action of actionsToSync) {
+              nextMeta[action.idempotencyKey] = registerFailure(
+                nextMeta[action.idempotencyKey],
+                failedAt,
+                errorMsg
+              );
+            }
+            return { isSyncing: false, lastSyncError: errorMsg, retryMeta: nextMeta };
           });
 
           return {
@@ -216,6 +253,7 @@ export const useOfflineQueueStore = create<OfflineQueueState>()(
       storage: createJSONStorage(() => safeStorage),
       partialize: (state) => ({
         queue: state.queue,
+        retryMeta: state.retryMeta,
         lastSuccessfulSync: state.lastSuccessfulSync,
       }),
     }

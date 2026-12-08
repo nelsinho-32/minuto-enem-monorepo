@@ -60,6 +60,17 @@ enum AuthTokenPurpose {
   REVOKED_REFRESH
 }
 
+enum QuestionReviewStatus {
+  PENDING_REVIEW
+  APPROVED
+  REJECTED
+}
+
+enum QuestionCalibrationStatus {
+  OFFICIAL_INEP
+  PEDAGOGICAL_ESTIMATE
+}
+
 model School {
   id                        String              @id @default(uuid())
   name                      String
@@ -364,15 +375,25 @@ model Question {
   lessonId         String?
   lesson           Lesson?           @relation(fields: [lessonId], references: [id], onDelete: SetNull)
   difficulty       String?
+  estimatedDifficulty String?
   text             String            @db.Text
   options          Json
   correctAnswer    Int
-  explanation         String?                 @db.Text
+  explanation         String?                   @db.Text
   errorRate           Float?
+  paramA              Float?
+  paramB              Float?
+  paramC              Float?
   questionNumber      String?
   sourceReference     String?
-  applicationType     QuestionApplicationType @default(REGULAR)
-  isAnnulled          Boolean                 @default(false)
+  applicationType     QuestionApplicationType   @default(REGULAR)
+  calibrationStatus   QuestionCalibrationStatus @default(OFFICIAL_INEP)
+  calibratedAt        DateTime?
+  reviewStatus        QuestionReviewStatus      @default(APPROVED)
+  reviewedById        String?
+  reviewedAt          DateTime?
+  reviewNotes         String?                   @db.Text
+  isAnnulled          Boolean                   @default(false)
   hasRealStatement    Boolean                 @default(true)
   nationalAccuracyPct Float?
   testletGroupId      String?
@@ -396,6 +417,8 @@ model Question {
   @@index([difficulty])
   @@index([errorRate])
   @@index([applicationType])
+  @@index([calibrationStatus])
+  @@index([reviewStatus])
   @@index([isAnnulled])
   @@index([testletGroupId])
   @@index([subject, area])
@@ -441,6 +464,9 @@ model OfflineSyncLog {
   payload          Json?
   errorMessage     String?
   clientAnsweredAt DateTime?
+  clientVersion    Int               @default(1)
+  conflictResolved Boolean           @default(false)
+  resolutionStrategy String?
   syncedAt         DateTime          @default(now())
   createdAt        DateTime          @default(now())
   attempts         QuestionAttempt[]
@@ -894,13 +920,41 @@ model AiExecutionLog {
   latencyMs        Int               @default(0)
   toolsUsed        String[]          @default([])
   status           AiExecutionStatus @default(SUCCESS)
+  errorCode        String?
   errorMessage     String?           @db.Text
+  cacheHit         Boolean           @default(false)
+  estimatedCostUsd Float             @default(0)
   createdAt        DateTime          @default(now())
 
   @@index([schoolId])
   @@index([agentName])
   @@index([createdAt])
   @@index([userId])
+  @@index([status])
+  @@index([cacheHit])
+}
+
+model StoredFileAudit {
+  id           String    @id @default(uuid())
+  storageKey   String    @unique
+  fileUrl      String
+  provider     String
+  subfolder    String
+  originalName String
+  mimeType     String
+  sizeBytes    Int
+  sha256       String
+  width        Int?
+  height       Int?
+  uploadedById String?
+  scanStatus   String    @default("CLEAN")
+  isOrphan     Boolean   @default(false)
+  createdAt    DateTime  @default(now())
+  deletedAt    DateTime?
+
+  @@index([uploadedById])
+  @@index([sha256])
+  @@index([isOrphan, createdAt])
 }
 
 model AuthToken {

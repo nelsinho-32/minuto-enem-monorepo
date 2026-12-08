@@ -12,10 +12,27 @@ if (!process.env.DATABASE_URL) {
 dotenv.config();
 
 const connectionString = process.env.DATABASE_URL;
-const pool = new Pool({ connectionString });
-const adapter = new PrismaPg(pool);
+
+function extractTargetSchema(rawUrl?: string): string {
+  if (!rawUrl) return "public";
+  try {
+    const parsed = new URL(rawUrl);
+    return parsed.searchParams.get("schema")?.trim() || "public";
+  } catch {
+    return "public";
+  }
+}
+
+const targetSchema = extractTargetSchema(connectionString);
+export const pgPool = new Pool({ connectionString });
+const adapter = new PrismaPg(pgPool, { schema: targetSchema });
 
 export const basePrisma = new PrismaClient({ adapter });
+
+export async function closePrismaConnection(): Promise<void> {
+  await basePrisma.$disconnect().catch(() => {});
+  await pgPool.end().catch(() => {});
+}
 
 /**
  * Prisma Extension para monitoramento de queries lentas e erros via Sentry.

@@ -20,7 +20,8 @@ import { assertSecurityConfiguration } from "./config/security";
 
 // Valida segredos e política de CORS antes de subir a API (bloqueia boot inseguro em produção)
 assertSecurityConfiguration();
-import { prisma } from "./lib/prisma";
+import { prisma, closePrismaConnection } from "./lib/prisma";
+import { closeDistributedLockRedis } from "./lib/distributed-lock";
 import { streakRoutes } from "./routes/streak.routes";
 import { authRoutes } from "./routes/auth.routes";
 import { adminSchoolRoutes } from "./routes/admin-school.routes";
@@ -43,15 +44,19 @@ import { teacherBankRoutes } from "./routes/teacher-bank.routes";
 import { institutionalExamRoutes } from "./routes/institutional-exam.routes";
 import { aiRoutes } from "./routes/ai.routes";
 import { contentCatalogRoutes } from "./routes/content-catalog.routes";
-import { streakService } from "./services/streak.service";
 import { getActiveStorageProviderName } from "./services/storage.service";
 import { realtimeNotificationService } from "./services/realtime-notification.service";
 import { setupDuelWebSocket } from "./websocket/duel.socket";
-import { announcementService } from "./services/announcement.service";
-import { recoverStaleProcessingEssays } from "./queues/essay-pregrade.queue";
+import { closeEssayPregradeQueue } from "./queues/essay-pregrade.queue";
+import {
+  startMaintenanceScheduler,
+  stopMaintenanceScheduler,
+} from "./queues/maintenance.queue";
 import { setupChatWebSocket } from "./websocket/chat.socket";
 import { socketAuthMiddleware } from "./websocket/socket-auth.middleware";
 import { apiGeneralRateLimiter } from "./middlewares/rate-limit.middleware";
+import { requestContextMiddleware } from "./middlewares/request-context.middleware";
+import { globalErrorHandler } from "./middlewares/error-handler.middleware";
 
 // 1. Configuração de CORS flexível (múltiplas origens separadas por vírgula e curingas de túnel/subdomínio)
 function buildCorsOriginValidator():
@@ -131,9 +136,11 @@ app.use(
   cors({
     origin: corsOriginConfig,
     methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
-    allowedHeaders: ["Content-Type", "Authorization"],
+    allowedHeaders: ["Content-Type", "Authorization", "X-Request-Id", "X-Refresh-Token"],
+    exposedHeaders: ["X-Request-Id"],
   })
 );
+app.use(requestContextMiddleware);
 app.use(express.json({ limit: process.env.JSON_BODY_LIMIT || "2mb" }));
 
 // Middleware de rastreamento de requisições e escopo do Sentry
@@ -268,21 +275,8 @@ app.use("/api/stats", questionRoutes);
 Sentry.setupExpressErrorHandler(app);
 app.use(sentryErrorHandler);
 
-// Middleware genérico final para respostas de erro JSON
-app.use(
-  (
-    err: any,
-    _req: express.Request,
-    res: express.Response,
-    _next: express.NextFunction
-  ) => {
-    console.error("[Unhandled API Error]:", err);
-    const statusCode = typeof err.statusCode === "number" ? err.statusCode : 500;
-    return res.status(statusCode).json({
-      error: err.message || "Erro interno do servidor.",
-    });
-  }
-);
+// Middleware padronizado final para respostas de erro JSON ({ code, message, error, details, requestId })
+app.use(globalErrorHandler);
 
 // ==========================================
 // INICIALIZAÇÃO DO SERVIDOR
@@ -331,29 +325,65 @@ function getLocalIpAddress(): string {
   return candidates[0]?.address || "localhost";
 }
 
-if (process.env.VITEST !== "true") {
-  // Recupera pré-correções que tenham ficado presas em PROCESSING após eventual restart
-  void recoverStaleProcessingEssays().catch(() => {});
+let isShuttingDown = false;
 
-  // Worker periódico (a cada 60s) para disparar notificações de comunicados agendados no horário programado
-  setInterval(() => {
-    announcementService.dispatchDueScheduledAnnouncements().catch(() => {});
-  }, 60_000);
+export async function gracefulShutdown(signal: string): Promise<void> {
+  if (isShuttingDown) return;
+  isShuttingDown = true;
+
+  console.log(`\n🛑 [Graceful Shutdown] Sinal ${signal} recebido. Encerrando recursos...`);
+
+  const forceExitTimer = setTimeout(() => {
+    console.error("⚠️ [Graceful Shutdown] Timeout atingido. Forçando encerramento.");
+    process.exit(1);
+  }, 10_000);
+  forceExitTimer.unref();
+
+  await new Promise<void>((resolve) => {
+    io.close(() => resolve());
+  }).catch(() => {});
+
+  if (httpServer.listening) {
+    await new Promise<void>((resolve) => {
+      httpServer.close(() => resolve());
+    }).catch(() => {});
+  }
+
+  await Promise.allSettled([
+    stopMaintenanceScheduler(),
+    closeEssayPregradeQueue(),
+    closeDistributedLockRedis(),
+  ]);
+
+  await closePrismaConnection();
+  clearTimeout(forceExitTimer);
+  console.log("✅ [Graceful Shutdown] HTTP, WebSocket, filas e banco encerrados.");
+}
+
+if (process.env.VITEST !== "true") {
+  const runEmbeddedWorkers = process.env.RUN_EMBEDDED_WORKERS !== "false";
+
+  void startMaintenanceScheduler({
+    runScheduler: true,
+    runWorker: runEmbeddedWorkers,
+  }).catch((err) => {
+    console.error("[MaintenanceScheduler Init Error]:", err);
+  });
 
   httpServer.listen(PORT, HOST, () => {
     const localIp = getLocalIpAddress();
     console.log(`🚀 API e WebSocket (Socket.io) rodando localmente em: http://localhost:${PORT}`);
     console.log(`📱 API na rede Wi-Fi (Expo/Celular): http://${localIp}:${PORT}`);
     console.log(
-      `📦 Storage ativo: ${getActiveStorageProviderName().toUpperCase()} | Rate Limit: ${process.env.DISABLE_RATE_LIMIT === "true" ? "OFF" : "ON"} | WebSocket JWT Auth: ON`
+      `📦 Storage ativo: ${getActiveStorageProviderName().toUpperCase()} | Rate Limit: ${process.env.DISABLE_RATE_LIMIT === "true" ? "OFF" : "ON"} | Embedded Workers: ${runEmbeddedWorkers ? "ON" : "OFF (use dist/worker.js)"}`
     );
     console.log(`🩺 Healthcheck: http://${localIp}:${PORT}/health`);
+  });
 
-    // Rotina diária (a cada 24h) para verificação de inatividade da ofensiva
-    setInterval(() => {
-      streakService.processDailyInactivityJob().catch((err) => {
-        console.error("[Inactivity Job Error]:", err);
-      });
-    }, 1000 * 60 * 60 * 24);
+  process.on("SIGTERM", () => {
+    void gracefulShutdown("SIGTERM").then(() => process.exit(0));
+  });
+  process.on("SIGINT", () => {
+    void gracefulShutdown("SIGINT").then(() => process.exit(0));
   });
 }
