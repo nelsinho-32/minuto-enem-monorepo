@@ -77,104 +77,12 @@ const DEFAULT_SUBJECTS = [
   'Redação',
 ];
 
-const INITIAL_MOCK_TASKS: { pending: Task[]; completed: Task[] } = {
-  pending: [
-    {
-      id: 't1',
-      subject: 'Física',
-      topic: 'Cinemática Escalar',
-      teacher: 'Prof. Carlos',
-      total: 15,
-      done: 0,
-      color: '#58CC02',
-      icon: 'atom',
-      dueDate: 'Em 7 dias',
-      instructions: 'Resolver as 15 questões de MRU e MRUV aplicando as equações horárias.',
-      comments: [
-        {
-          id: 'c1',
-          author: 'Lucas Silva',
-          role: 'STUDENT',
-          date: 'Hoje 09:15',
-          text: 'Professor, na questão 3 a velocidade inicial é nula?',
-        },
-        {
-          id: 'c2',
-          author: 'Prof. Carlos',
-          role: 'TEACHER',
-          date: 'Hoje 09:40',
-          text: 'Sim! Parte do repouso, então v0 = 0 m/s.',
-        },
-      ],
-    },
-    {
-      id: 't2',
-      subject: 'Física',
-      topic: 'Leis de Newton',
-      teacher: 'Prof. Carlos',
-      total: 20,
-      done: 5,
-      color: '#58CC02',
-      icon: 'atom',
-      dueDate: 'Em 4 dias',
-      instructions: 'Identificar as forças em pares de ação e reação no plano inclinado.',
-      comments: [],
-    },
-    {
-      id: 't3',
-      subject: 'Matemática',
-      topic: 'Geometria Plana',
-      teacher: 'Profª. Marta',
-      total: 10,
-      done: 4,
-      color: '#FF4B4B',
-      icon: 'calculator',
-      dueDate: 'Em 5 dias',
-      instructions: 'Cálculo de áreas de triângulos, círculos e setores circulares.',
-      comments: [
-        {
-          id: 'c3',
-          author: 'Mariana Lima',
-          role: 'STUDENT',
-          date: 'Ontem',
-          text: 'Muito boa a seleção de questões do ENEM 2023!',
-        },
-      ],
-    },
-  ],
-  completed: [
-    {
-      id: 't4',
-      subject: 'História',
-      topic: 'Era Vargas',
-      teacher: 'Prof. Sérgio',
-      total: 20,
-      done: 20,
-      color: '#F1C40F',
-      icon: 'monument',
-      score: 9.0,
-      dueDate: 'Finalizada',
-      instructions: 'Revisão da Constituição de 1934 e 1937 (Estado Novo).',
-      comments: [],
-    },
-    {
-      id: 't5',
-      subject: 'História',
-      topic: 'Segunda Guerra',
-      teacher: 'Prof. Sérgio',
-      total: 15,
-      done: 15,
-      color: '#F1C40F',
-      icon: 'monument',
-      score: 8.5,
-      dueDate: 'Finalizada',
-      instructions: 'Contexto geopolítico e participação da FEB.',
-      comments: [],
-    },
-  ],
+const EMPTY_TASKS_STATE: { pending: Task[]; completed: Task[] } = {
+  pending: [],
+  completed: [],
 };
 
-const TASKS_STORAGE_KEY = '@minuto_enem:classroom_tasks_v2';
+const TASKS_STORAGE_KEY = '@minuto_enem:classroom_tasks_v3';
 
 export default function TasksScreen() {
   const styles = useThemedStyles(baseStyles);
@@ -205,8 +113,8 @@ export default function TasksScreen() {
   const createTaskInStore = useClassroomStore((state) => state.createTask);
 
   const [activeTab, setActiveTab] = useState<'pendentes' | 'feitas'>('pendentes');
-  const [expandedSubject, setExpandedSubject] = useState<string | null>(filterSubject || 'Física');
-  const [tasksState, setTasksState] = useState(INITIAL_MOCK_TASKS);
+  const [expandedSubject, setExpandedSubject] = useState<string | null>(filterSubject || null);
+  const [tasksState, setTasksState] = useState(EMPTY_TASKS_STATE);
   const [expandedTaskComments, setExpandedTaskComments] = useState<Record<string, boolean>>({});
   const [commentInputs, setCommentInputs] = useState<Record<string, string>>({});
 
@@ -333,9 +241,9 @@ export default function TasksScreen() {
     },
   });
 
-  // Mescla tarefas remotas
+  // Sincroniza tarefas reais vindas da API (apenas das turmas do usuário)
   useEffect(() => {
-    if (remoteTasks && remoteTasks.length > 0) {
+    if (Array.isArray(remoteTasks)) {
       const pendingList: Task[] = [];
       const completedList: Task[] = [];
 
@@ -380,10 +288,10 @@ export default function TasksScreen() {
         }
       }
 
-      setTasksState((prev) => ({
-        pending: pendingList.length > 0 ? pendingList : prev.pending,
-        completed: completedList.length > 0 ? completedList : prev.completed,
-      }));
+      setTasksState({
+        pending: pendingList,
+        completed: completedList,
+      });
     }
   }, [remoteTasks, user?.name]);
 
@@ -405,7 +313,7 @@ export default function TasksScreen() {
     loadTasks();
   }, []);
 
-  const saveTasksLocally = async (newState: typeof INITIAL_MOCK_TASKS) => {
+  const saveTasksLocally = async (newState: typeof EMPTY_TASKS_STATE) => {
     setTasksState(newState);
     try {
       await AsyncStorage.setItem(TASKS_STORAGE_KEY, JSON.stringify(newState));

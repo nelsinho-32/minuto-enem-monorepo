@@ -19,6 +19,12 @@ interface LessonData {
   videoTitle?: string;
   videos?: string[];
   references?: string[];
+  ipeTopic?: string;
+  ipeScore?: number;
+  priorityTier?: "MAXIMA" | "ALTA" | "MEDIA" | "COMPLEMENTAR";
+  isEmerging?: boolean;
+  cycle?: number;
+  prerequisites?: string[];
 }
 
 interface SubjectData {
@@ -494,10 +500,35 @@ async function main() {
             name: cleanTitle,
             slug: topicSlug,
             description: cleanContent.slice(0, 180) || null,
+            ipeScore:
+              typeof lesson.ipeScore === "number" ? lesson.ipeScore : null,
+            priorityTier: lesson.priorityTier || null,
+            isEmerging: Boolean(lesson.isEmerging),
+            studyCycle:
+              typeof lesson.cycle === "number" ? lesson.cycle : null,
+            prerequisites: Array.isArray(lesson.prerequisites)
+              ? lesson.prerequisites
+              : [],
             subjectId: subjectRecord.id,
           },
           update: {
             name: cleanTitle,
+            description: cleanContent.slice(0, 180) || null,
+            ...(typeof lesson.ipeScore === "number"
+              ? { ipeScore: lesson.ipeScore }
+              : {}),
+            ...(lesson.priorityTier
+              ? { priorityTier: lesson.priorityTier }
+              : {}),
+            ...(lesson.isEmerging !== undefined
+              ? { isEmerging: Boolean(lesson.isEmerging) }
+              : {}),
+            ...(typeof lesson.cycle === "number"
+              ? { studyCycle: lesson.cycle }
+              : {}),
+            ...(Array.isArray(lesson.prerequisites)
+              ? { prerequisites: lesson.prerequisites }
+              : {}),
           },
         });
         validTopicIds.push(topicRecord.id);
@@ -568,7 +599,7 @@ async function main() {
   // ETAPA 1B: TAXONOMIA PADRONIZADA IPE (89 CONTEÚDOS OFICIAIS + 4 CICLOS)
   // =========================================================================
   console.log("\n==================================================");
-  console.log("📊 ETAPA 1B: Importando Taxonomia Padronizada IPE (89 Conteúdos)...");
+  console.log("📊 ETAPA 1B: Validando Taxonomia Padronizada IPE (89 Conteúdos) nos Tópicos...");
   console.log("==================================================");
 
   const ipeTaxonomyPath = path.join(dataDir, "ipe-taxonomy.json");
@@ -579,71 +610,22 @@ async function main() {
       fs.readFileSync(ipeTaxonomyPath, "utf-8")
     );
 
-    for (const entry of ipeEntries) {
-      let subjectRecord =
-        subjectMap.get(entry.subjectSlug) ||
-        subjectMap.get(entry.discipline.toLowerCase());
-
-      if (!subjectRecord) {
-        const resolved = await questionService.resolveSubject(
-          entry.subjectSlug || entry.discipline
-        );
-        if (resolved) {
-          subjectRecord = resolved;
-          subjectMap.set(entry.subjectSlug, resolved);
-        }
-      }
-      if (!subjectRecord) continue;
-
-      const ipeTopicSlug =
-        slugifyText(entry.topic) || `${subjectRecord.slug}-ipe`;
-
-      await prisma.topic.upsert({
-        where: {
-          subjectId_slug: {
-            subjectId: subjectRecord.id,
-            slug: ipeTopicSlug,
-          },
-        },
-        create: {
-          name: entry.topic,
-          slug: ipeTopicSlug,
-          description: `Conteúdo padronizado da Matriz ENEM (${entry.discipline} • ${entry.areaLabel}) — IPE ${entry.ipeScore.toFixed(1)} (${entry.priorityTier}) • Ciclo ${entry.cycle}.`,
-          ipeScore: entry.ipeScore,
-          priorityTier: entry.priorityTier,
-          isEmerging: Boolean(entry.isEmerging),
-          studyCycle: entry.cycle,
-          prerequisites: Array.isArray(entry.prerequisites)
-            ? entry.prerequisites
-            : [],
-          subjectId: subjectRecord.id,
-        },
-        update: {
-          name: entry.topic,
-          ipeScore: entry.ipeScore,
-          priorityTier: entry.priorityTier,
-          isEmerging: Boolean(entry.isEmerging),
-          studyCycle: entry.cycle,
-          prerequisites: Array.isArray(entry.prerequisites)
-            ? entry.prerequisites
-            : [],
-        },
-      });
-      totalIpeTopicsUpserted++;
-    }
-
-    // Também enriquece os tópicos originados do materias.json com o IPE mais próximo da mesma matéria
+    // Enriquece qualquer tópico que ainda esteja sem ipeScore usando a correspondência da disciplina
     const allTopics = await prisma.topic.findMany({
-      where: { ipeScore: null },
       include: { subject: { select: { slug: true } } },
     });
-    for (const orphanTopic of allTopics) {
+    for (const topicRow of allTopics) {
+      if (topicRow.ipeScore !== null && topicRow.priorityTier !== null) {
+        totalIpeTopicsUpserted++;
+        continue;
+      }
+
       const sameSubjectIpe = ipeEntries.filter(
-        (e) => e.subjectSlug === orphanTopic.subject.slug
+        (e) => e.subjectSlug === topicRow.subject.slug
       );
       if (sameSubjectIpe.length === 0) continue;
 
-      const normName = slugifyText(orphanTopic.name);
+      const normName = slugifyText(topicRow.name);
       const bestMatch =
         sameSubjectIpe.find(
           (e) =>
@@ -652,7 +634,7 @@ async function main() {
         ) || sameSubjectIpe[0];
 
       await prisma.topic.update({
-        where: { id: orphanTopic.id },
+        where: { id: topicRow.id },
         data: {
           ipeScore: bestMatch.ipeScore,
           priorityTier: bestMatch.priorityTier,
@@ -661,10 +643,11 @@ async function main() {
           prerequisites: bestMatch.prerequisites,
         },
       });
+      totalIpeTopicsUpserted++;
     }
 
     console.log(
-      `✅ [Etapa 1B Concluída] ${totalIpeTopicsUpserted} conteúdos padronizados IPE sincronizados com Ciclo e Pré-requisitos!`
+      `✅ [Etapa 1B Concluída] ${totalIpeTopicsUpserted} tópicos com Aulas sincronizados com IPE, Ciclo e Pré-requisitos!`
     );
   }
 

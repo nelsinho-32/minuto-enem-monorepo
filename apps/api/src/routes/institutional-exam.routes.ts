@@ -49,7 +49,14 @@ institutionalExamRoutes.get(
   async (req, res) => {
     try {
       const { fileName, buffer } =
-        await institutionalExamService.generateComparativePdf(String(req.params.id));
+        await institutionalExamService.generateComparativePdf(
+          String(req.params.id),
+          {
+            userId: req.user!.id,
+            role: req.user!.role,
+            schoolId: req.user!.schoolId,
+          }
+        );
       res.setHeader("Content-Type", "application/pdf");
       res.setHeader("Content-Disposition", `attachment; filename="${fileName}"`);
       res.setHeader("Content-Length", String(buffer.length));
@@ -66,7 +73,12 @@ institutionalExamRoutes.get(
 institutionalExamRoutes.get("/:id", async (req, res) => {
   try {
     const detail = await institutionalExamService.getExamDetail(
-      String(req.params.id)
+      String(req.params.id),
+      {
+        userId: req.user!.id,
+        role: req.user!.role,
+        schoolId: req.user!.schoolId,
+      }
     );
     return res.json(detail);
   } catch (err: any) {
@@ -82,7 +94,12 @@ institutionalExamRoutes.post("/:id/submit", async (req, res) => {
     const result = await institutionalExamService.submitExamAttempt(
       String(req.params.id),
       req.user!.id,
-      req.body?.answers || {}
+      req.body?.answers || {},
+      {
+        userId: req.user!.id,
+        role: req.user!.role,
+        schoolId: req.user!.schoolId,
+      }
     );
     return res.status(201).json(result);
   } catch (err: any) {

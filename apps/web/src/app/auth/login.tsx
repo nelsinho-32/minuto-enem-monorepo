@@ -17,6 +17,7 @@ import { AuthUser, useUserStore } from '@/store/useUserStore';
 
 interface AuthResponse {
   token: string;
+  refreshToken?: string;
   user: AuthUser;
 }
 
@@ -77,7 +78,7 @@ export default function LoginScreen() {
         password,
       });
 
-      setAuth(data.token, data.user);
+      setAuth(data.token, data.user, data.refreshToken);
 
       if (data.user?.role === 'ADMIN') {
         router.replace('/admin/schools' as any);
@@ -163,6 +164,14 @@ export default function LoginScreen() {
               <Text style={styles.errorText}>{passwordError}</Text>
             </View>
           )}
+          <TouchableOpacity
+            onPress={() => router.push('/auth/forgot-password' as any)}
+            style={{ alignSelf: 'flex-end', marginTop: 4 }}
+          >
+            <Text style={{ fontSize: 12, fontWeight: '600', color: '#0284C7' }}>
+              Esqueceu sua senha?
+            </Text>
+          </TouchableOpacity>
         </View>
 
         <TouchableOpacity

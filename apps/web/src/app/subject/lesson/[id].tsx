@@ -419,6 +419,80 @@ export default function LessonScreen() {
               <Text style={styles.timePillText}>~{readingTimeMinutes} min</Text>
             </View>
 
+            {typeof lesson.topic?.ipeScore === 'number' && (
+              <View
+                style={{
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  gap: 4,
+                  backgroundColor:
+                    lesson.topic.priorityTier === 'MAXIMA' ? '#FEF2F2' : '#FFFBEB',
+                  borderColor:
+                    lesson.topic.priorityTier === 'MAXIMA' ? '#FECACA' : '#FDE68A',
+                  borderWidth: 1,
+                  paddingHorizontal: 9,
+                  paddingVertical: 4,
+                  borderRadius: 10,
+                }}
+              >
+                <FontAwesome5
+                  name="chart-line"
+                  size={10}
+                  color={
+                    lesson.topic.priorityTier === 'MAXIMA' ? '#DC2626' : '#D97706'
+                  }
+                />
+                <Text
+                  style={{
+                    fontSize: 11,
+                    fontWeight: '800',
+                    color:
+                      lesson.topic.priorityTier === 'MAXIMA' ? '#DC2626' : '#D97706',
+                  }}
+                >
+                  IPE {Number(lesson.topic.ipeScore).toFixed(1)}
+                </Text>
+              </View>
+            )}
+
+            {lesson.topic?.isEmerging && (
+              <View
+                style={{
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  gap: 4,
+                  backgroundColor: '#F3E8FF',
+                  borderColor: '#D8B4FE',
+                  borderWidth: 1,
+                  paddingHorizontal: 9,
+                  paddingVertical: 4,
+                  borderRadius: 10,
+                }}
+              >
+                <FontAwesome5 name="fire" size={10} color="#7C3AED" />
+                <Text style={{ fontSize: 11, fontWeight: '800', color: '#7C3AED' }}>
+                  Emergente 2027+
+                </Text>
+              </View>
+            )}
+
+            {typeof lesson.topic?.studyCycle === 'number' && (
+              <View
+                style={{
+                  backgroundColor: '#ECFDF5',
+                  borderColor: '#A7F3D0',
+                  borderWidth: 1,
+                  paddingHorizontal: 9,
+                  paddingVertical: 4,
+                  borderRadius: 10,
+                }}
+              >
+                <Text style={{ fontSize: 11, fontWeight: '800', color: '#047857' }}>
+                  Ciclo {lesson.topic.studyCycle}
+                </Text>
+              </View>
+            )}
+
             <TouchableOpacity
               style={[
                 styles.completePill,
@@ -542,6 +616,35 @@ export default function LessonScreen() {
                 })}
               </ScrollView>
             )}
+          </View>
+        )}
+
+        {!activeVideoUrl && (
+          <View style={styles.videoCardSection}>
+            <View style={styles.sectionHeaderRow}>
+              <View style={styles.sectionTitleGroup}>
+                <FontAwesome5 name="youtube" size={16} color="#FF0000" />
+                <Text style={styles.sectionSubtitle}>
+                  Videoaulas Complementares
+                </Text>
+              </View>
+              <TouchableOpacity
+                style={styles.openYtBtn}
+                onPress={() =>
+                  handleOpenExternalVideo({
+                    title: lesson.title,
+                    url: null,
+                    videoId: null,
+                  })
+                }
+              >
+                <Text style={styles.openYtBtnText}>Buscar no YouTube</Text>
+                <FontAwesome5 name="external-link-alt" size={10} color="#0284C7" />
+              </TouchableOpacity>
+            </View>
+            <Text style={{ fontSize: 12.5, color: '#64748B', lineHeight: 18 }}>
+              Pesquise aulas em vídeo verificadas sobre &ldquo;{lesson.title}&rdquo; ({lesson.subject?.name || 'ENEM'}) diretamente no YouTube.
+            </Text>
           </View>
         )}
 

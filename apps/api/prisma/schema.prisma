@@ -54,6 +54,12 @@ enum ErrorRootCause {
   TIME_FATIGUE
 }
 
+enum AuthTokenPurpose {
+  PASSWORD_RESET
+  EMAIL_VERIFICATION
+  REVOKED_REFRESH
+}
+
 model School {
   id                        String              @id @default(uuid())
   name                      String
@@ -87,6 +93,8 @@ model User {
   password           String
   role               Role              @default(STUDENT)
   isActive           Boolean           @default(true)
+  emailVerified      Boolean           @default(false)
+  emailVerifiedAt    DateTime?
   schoolId           String?
   school             School?           @relation(fields: [schoolId], references: [id], onDelete: SetNull)
   targetCourse       String?
@@ -128,6 +136,7 @@ model User {
   questionFeedbacks         QuestionFeedback[]         @relation("TeacherQuestionFeedbacks")
   essayRubricPresets        EssayRubricPreset[]        @relation("TeacherEssayRubrics")
   focusSessions             FocusSession[]
+  authTokens                AuthToken[]
   createdAt                 DateTime                   @default(now())
   updatedAt          DateTime          @default(now()) @updatedAt
 
@@ -892,4 +901,18 @@ model AiExecutionLog {
   @@index([agentName])
   @@index([createdAt])
   @@index([userId])
+}
+
+model AuthToken {
+  id        String           @id @default(uuid())
+  userId    String
+  user      User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  purpose   AuthTokenPurpose
+  tokenHash String           @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime         @default(now())
+
+  @@index([userId, purpose])
+  @@index([expiresAt])
 }

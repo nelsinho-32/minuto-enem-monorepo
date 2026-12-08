@@ -1,12 +1,12 @@
 import { Router } from "express";
 import { authController } from "../controllers/auth.controller";
-import { auth } from "../middlewares/auth.middleware";
+import { auth, optionalAuth } from "../middlewares/auth.middleware";
 import { authRateLimiter } from "../middlewares/rate-limit.middleware";
 
 const authRoutes = Router();
 
 // ==========================================
-// ROTAS PÚBLICAS DE CADASTRO E LOGIN
+// ROTAS PÚBLICAS DE CADASTRO, LOGIN E RECUPERAÇÃO
 // ==========================================
 
 // Cadastro de usuário (suporta /register, /signup e /users)
@@ -36,12 +36,41 @@ authRoutes.post("/refresh-token", authRateLimiter, (req, res) =>
   authController.refresh(req, res)
 );
 
+// Logout e revogação explícita de Refresh Token
+authRoutes.post("/logout", authRateLimiter, optionalAuth, (req, res) =>
+  authController.logout(req, res)
+);
+
+// Esqueci minha senha e Redefinição de senha
+authRoutes.post("/forgot-password", authRateLimiter, (req, res) =>
+  authController.forgotPassword(req, res)
+);
+authRoutes.post("/reset-password", authRateLimiter, (req, res) =>
+  authController.resetPassword(req, res)
+);
+
+// Verificação de e-mail (funciona autenticado ou informando email + código)
+authRoutes.post("/send-verification", authRateLimiter, optionalAuth, (req, res) =>
+  authController.sendVerification(req, res)
+);
+authRoutes.post("/resend-verification", authRateLimiter, optionalAuth, (req, res) =>
+  authController.sendVerification(req, res)
+);
+authRoutes.post("/verify-email", authRateLimiter, optionalAuth, (req, res) =>
+  authController.verifyEmail(req, res)
+);
+
 // ==========================================
 // ROTAS PROTEGIDAS VIA MIDDLEWARE JWT
 // ==========================================
 
 // Perfil do usuário autenticado atual
 authRoutes.get("/me", auth, (req, res) => authController.me(req, res));
+
+// Alteração de senha autenticado
+authRoutes.post("/change-password", auth, authRateLimiter, (req, res) =>
+  authController.changePassword(req, res)
+);
 
 // Atualização da meta universitária / SISU do aluno
 authRoutes.patch("/goals", auth, (req, res) => authController.updateGoals(req, res));

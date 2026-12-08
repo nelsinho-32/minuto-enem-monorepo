@@ -18,6 +18,7 @@ import { AuthUser, UserRole, useUserStore } from '@/store/useUserStore';
 
 interface AuthResponse {
   token: string;
+  refreshToken?: string;
   user: AuthUser;
 }
 
@@ -115,7 +116,7 @@ export default function RegisterScreen() {
         school: school.trim() || undefined,
       };
 
-      setAuth(data.token, registeredUser);
+      setAuth(data.token, registeredUser, data.refreshToken);
       router.replace('/');
     } catch (error: any) {
       const rawMessage = (error?.message || '').toLowerCase();

@@ -42,6 +42,66 @@ export const ChangePasswordInputSchema = z.object({
 
 export type ChangePasswordInput = z.infer<typeof ChangePasswordInputSchema>;
 
+export const ForgotPasswordInputSchema = z.object({
+  email: z
+    .string()
+    .trim()
+    .email("Formato de e-mail inválido.")
+    .transform((val) => val.toLowerCase()),
+});
+
+export type ForgotPasswordInput = z.input<typeof ForgotPasswordInputSchema>;
+
+export const ResetPasswordInputSchema = z.object({
+  email: z
+    .string()
+    .trim()
+    .email("Formato de e-mail inválido.")
+    .transform((val) => val.toLowerCase()),
+  code: z
+    .string()
+    .trim()
+    .min(6, "O código de recuperação deve ter 6 dígitos."),
+  newPassword: z
+    .string()
+    .min(6, "A nova senha deve ter pelo menos 6 caracteres."),
+});
+
+export type ResetPasswordInput = z.input<typeof ResetPasswordInputSchema>;
+
+export const ResendVerificationInputSchema = z.object({
+  email: z
+    .string()
+    .trim()
+    .email("Formato de e-mail inválido.")
+    .transform((val) => val.toLowerCase())
+    .optional(),
+});
+
+export type ResendVerificationInput = z.input<typeof ResendVerificationInputSchema>;
+
+export const VerifyEmailInputSchema = z.object({
+  email: z
+    .string()
+    .trim()
+    .email("Formato de e-mail inválido.")
+    .transform((val) => val.toLowerCase())
+    .optional(),
+  code: z
+    .string()
+    .trim()
+    .min(6, "O código de verificação deve ter 6 dígitos."),
+});
+
+export type VerifyEmailInput = z.input<typeof VerifyEmailInputSchema>;
+
+export const LogoutInputSchema = z.object({
+  refreshToken: z.string().trim().min(1).optional(),
+  revokeAll: z.boolean().optional().default(false),
+});
+
+export type LogoutInput = z.input<typeof LogoutInputSchema>;
+
 // ============================================================================
 // DTOs DE SAÍDA / RESPONSE (Sem dados sensíveis de credenciais)
 // ============================================================================
@@ -50,6 +110,8 @@ export const AuthUserSchema = z.object({
   name: z.string().min(1),
   email: z.string().email(),
   role: RoleSchema,
+  emailVerified: z.boolean().optional(),
+  emailVerifiedAt: z.union([z.coerce.date(), z.string()]).nullable().optional(),
   schoolId: z.string().nullable().optional(),
   xp: z.number().int().nonnegative().optional(),
   currentStreak: z.number().int().nonnegative().optional(),
@@ -71,6 +133,8 @@ export const JwtPayloadSchema = z.object({
   sub: z.string().min(1),
   email: z.string().email(),
   role: RoleSchema,
+  emailVerified: z.boolean().optional(),
+  emailVerifiedAt: z.union([z.coerce.date(), z.string()]).nullable().optional(),
   schoolId: z.string().nullable().optional(),
   type: z.enum(["access", "refresh"]).optional(),
   iat: z.number().optional(),
@@ -113,6 +177,8 @@ export const AuthMeResponseSchema = z.object({
   name: z.string().min(1),
   email: z.string().email(),
   role: RoleSchema,
+  emailVerified: z.boolean().optional(),
+  emailVerifiedAt: z.union([z.coerce.date(), z.string()]).nullable().optional(),
   schoolId: z.string().nullable().optional(),
   schoolName: z.string().optional(),
   xp: z.number().int().nonnegative(),

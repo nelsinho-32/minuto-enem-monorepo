@@ -26,8 +26,10 @@ interface UserState {
 
   // Autenticação e Perfil
   token: string | null;
+  refreshToken: string | null;
   user: AuthUser | null;
-  setAuth: (token: string, user: AuthUser) => void;
+  setAuth: (token: string, user: AuthUser, refreshToken?: string | null) => void;
+  markEmailVerified: () => void;
   logout: () => void;
 
   // Dados de Gamificação e Ofensiva
@@ -130,12 +132,15 @@ export const useUserStore = create<UserState>()(
       setHasHydrated: (state) => set({ hasHydrated: state }),
 
       token: null,
+      refreshToken: null,
       user: null,
 
-      setAuth: (token, user) => {
+      setAuth: (token, user, refreshToken) => {
         setSentryUser(user);
         useClassroomStore.getState().setUserId(user.id);
         const savedAvatar = get().avatarsByUser?.[user.id] || get().avatar || null;
+        const nextRefreshToken =
+          refreshToken !== undefined ? refreshToken : get().refreshToken;
         const userMeta = user as AuthUser & {
           targetCourse?: string | null;
           targetInstitution?: string | null;
@@ -150,6 +155,7 @@ export const useUserStore = create<UserState>()(
         };
         set({
           token,
+          refreshToken: nextRefreshToken ?? null,
           user,
           userId: user.id,
           xp: user.xp ?? get().xp ?? 0,
@@ -167,11 +173,35 @@ export const useUserStore = create<UserState>()(
         useClassroomStore.getState().fetchClassrooms();
       },
 
+      markEmailVerified: () => {
+        const currentUser = get().user;
+        if (!currentUser) return;
+        set({
+          user: {
+            ...currentUser,
+            emailVerified: true,
+            emailVerifiedAt: new Date().toISOString(),
+          },
+        });
+      },
+
       logout: () => {
+        const currentToken = get().token;
+        const currentRefreshToken = get().refreshToken;
+        if (currentToken || currentRefreshToken) {
+          api
+            .post(
+              '/auth/logout',
+              { refreshToken: currentRefreshToken || undefined },
+              { token: currentToken }
+            )
+            .catch(() => {});
+        }
         clearSentryUser();
         useClassroomStore.getState().clearClassrooms();
         set({
           token: null,
+          refreshToken: null,
           user: null,
           userId: '',
           xp: 0,

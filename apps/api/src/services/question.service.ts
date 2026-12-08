@@ -560,6 +560,13 @@ export class QuestionService {
           name: topic.name,
           slug: topic.slug,
           description: topic.description,
+          ipeScore: topic.ipeScore ?? null,
+          priorityTier: topic.priorityTier ?? null,
+          isEmerging: Boolean(topic.isEmerging),
+          studyCycle: topic.studyCycle ?? null,
+          prerequisites: Array.isArray(topic.prerequisites)
+            ? topic.prerequisites
+            : [],
           subjectId: topic.subjectId,
           questionsCount,
           systemLessons: topicSystemLessons.map((l) => ({
@@ -573,6 +580,17 @@ export class QuestionService {
         };
       })
     );
+
+    // Ordena os tópicos por ipeScore decrescente (priorizando os de maior incidência e Zona Verde TRI),
+    // mantendo aqueles que têm aulas no topo caso haja empate
+    enrichedTopics.sort((a, b) => {
+      const aHasLessons = a.systemLessons.length > 0 ? 1 : 0;
+      const bHasLessons = b.systemLessons.length > 0 ? 1 : 0;
+      if (aHasLessons !== bHasLessons) return bHasLessons - aHasLessons;
+      const aIpe = typeof a.ipeScore === "number" ? a.ipeScore : 0;
+      const bIpe = typeof b.ipeScore === "number" ? b.ipeScore : 0;
+      return bIpe - aIpe;
+    });
 
     const topicCountMap = new Map<string, number>(
       enrichedTopics.map((t) => [t.id, t.questionsCount])

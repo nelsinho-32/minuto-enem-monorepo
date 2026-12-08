@@ -337,136 +337,6 @@ export default function HomeScreen() {
         {/* ====================================================== */}
         {activeTab === "INICIO" && (
           <>
-            {/* HERO DIFERENCIADO POR ROLE PARA EVITAR CONFUSÃO */}
-            {user?.role === "SCHOOL" ? (
-              <View style={[styles.heroBanner, { backgroundColor: "#1E3A8A" }]}>
-                <View style={styles.heroTopRow}>
-                  <View style={{ flex: 1 }}>
-                    <Text style={styles.greetingText}>
-                      {getGreeting()}, {firstName}! 🏫
-                    </Text>
-                    <Text style={styles.heroTitle}>
-                      Direção Escolar — Gestão e Resultados
-                    </Text>
-                  </View>
-                </View>
-                <Text style={styles.heroSubtitle}>
-                  Acompanhe turmas, professores, simulados institucionais e retenção de alunos.
-                </Text>
-                <View style={styles.heroActionsRow}>
-                  <TouchableOpacity
-                    style={styles.heroPrimaryBtn}
-                    activeOpacity={0.85}
-                    onPress={() => router.push("/school/dashboard" as any)}
-                  >
-                    <FontAwesome5 name="school" size={12} color="#1E3A8A" />
-                    <Text style={[styles.heroPrimaryBtnText, { color: "#1E3A8A" }]}>
-                      Painel da Direção
-                    </Text>
-                  </TouchableOpacity>
-                  <TouchableOpacity
-                    style={styles.heroSecondaryBtn}
-                    activeOpacity={0.85}
-                    onPress={() => router.push("/school/operations" as any)}
-                  >
-                    <Text style={styles.heroSecondaryBtnText}>Simulados & Alertas</Text>
-                  </TouchableOpacity>
-                </View>
-              </View>
-            ) : user?.role === "TEACHER" ? (
-              <View style={[styles.heroBanner, { backgroundColor: "#5B21B6" }]}>
-                <View style={styles.heroTopRow}>
-                  <View style={{ flex: 1 }}>
-                    <Text style={styles.greetingText}>
-                      {getGreeting()}, Prof. {firstName}! 👩‍🏫
-                    </Text>
-                    <Text style={styles.heroTitle}>
-                      Área Docente — Turmas, Listas e Redações
-                    </Text>
-                  </View>
-                </View>
-                <Text style={styles.heroSubtitle}>
-                  Corrija redações da Oficina Nota 1000, crie questões autorais e acompanhe suas turmas.
-                </Text>
-                <View style={styles.heroActionsRow}>
-                  <TouchableOpacity
-                    style={styles.heroPrimaryBtn}
-                    activeOpacity={0.85}
-                    onPress={() => router.push("/teacher/essays" as any)}
-                  >
-                    <FontAwesome5 name="pen-fancy" size={12} color="#5B21B6" />
-                    <Text style={[styles.heroPrimaryBtnText, { color: "#5B21B6" }]}>
-                      Corrigir Redações
-                    </Text>
-                  </TouchableOpacity>
-                  <TouchableOpacity
-                    style={styles.heroSecondaryBtn}
-                    activeOpacity={0.85}
-                    onPress={() => router.push("/classes/calendar" as any)}
-                  >
-                    <Text style={styles.heroSecondaryBtnText}>Agenda de Entregas</Text>
-                  </TouchableOpacity>
-                </View>
-              </View>
-            ) : (
-              <View style={styles.heroBanner}>
-                <View style={styles.heroTopRow}>
-                  <View style={{ flex: 1 }}>
-                    <Text style={styles.greetingText}>
-                      {getGreeting()}, {firstName}! 👋
-                    </Text>
-                    <Text style={styles.heroTitle}>
-                      Pronto para avançar rumo a {targetCourse || "sua aprovação"}?
-                    </Text>
-                  </View>
-                  <TouchableOpacity
-                    style={styles.streakPill}
-                    onPress={() => router.push("/streak")}
-                    activeOpacity={0.8}
-                  >
-                    <FontAwesome5 name="fire-alt" size={14} color="#EA580C" />
-                    <Text style={styles.streakPillText}>{currentStreak}d</Text>
-                  </TouchableOpacity>
-                </View>
-
-                <Text style={styles.heroSubtitle}>
-                  Foco recomendado hoje:{" "}
-                  <Text style={{ fontWeight: "800", color: "#FFFFFF" }}>
-                    {difficultySubject}
-                  </Text>
-                </Text>
-
-                <View style={styles.heroActionsRow}>
-                  <TouchableOpacity
-                    style={styles.heroPrimaryBtn}
-                    activeOpacity={0.85}
-                    onPress={() =>
-                      router.push({
-                        pathname: "/quiz",
-                        params: {
-                          mode: "pratica",
-                          subject: difficultySubject,
-                        },
-                      } as any)
-                    }
-                  >
-                    <FontAwesome5 name="play" size={12} color="#0284C7" />
-                    <Text style={styles.heroPrimaryBtnText}>
-                      Continuar Estudando
-                    </Text>
-                  </TouchableOpacity>
-
-                  <TouchableOpacity
-                    style={styles.heroSecondaryBtn}
-                    activeOpacity={0.85}
-                    onPress={() => setActiveTab("MATERIAS")}
-                  >
-                    <Text style={styles.heroSecondaryBtnText}>Ver Matérias</Text>
-                  </TouchableOpacity>
-                </View>
-              </View>
-            )}
-
             {/* Painéis B2B (Somente para ADMIN / SCHOOL / TEACHER) */}
             {user?.role === "ADMIN" && (
               <TouchableOpacity
@@ -875,9 +745,9 @@ export default function HomeScreen() {
               </View>
             </View>
 
-            {/* Mural Institucional da Escola */}
+            {/* Avisos exclusivos das turmas do usuário */}
             <View style={{ marginBottom: 16 }}>
-              <SchoolMuralCard />
+              <SchoolMuralCard onlyClassroomAnnouncements />
             </View>
 
             {/* Ação: Criar Turma (Professor), Gerenciar Turmas (Escola) ou Entrar com Código (Aluno) */}

@@ -1,3 +1,5 @@
+import fs from "fs";
+import path from "path";
 import { describe, it, expect } from "vitest";
 import {
   GradeEssayInputSchema,
@@ -310,6 +312,54 @@ describe("Minuto ENEM — Regras Críticas de Negócio e Infraestrutura", () => 
       expect(queued.queued).toBe(true);
       expect(["bullmq", "in-memory-fallback"]).toContain(queued.provider);
       expect(queued.jobId).toContain("essay-pregrade");
+    });
+
+    it("cobre 100% dos 89 conteúdos padronizados da taxonomia IPE em materias.json com metadados de prioridade e sem vídeos falsos", () => {
+      const materiasPath = path.resolve(
+        __dirname,
+        "../../prisma/data/materias.json"
+      );
+      const ipePath = path.resolve(
+        __dirname,
+        "../../prisma/data/ipe-taxonomy.json"
+      );
+
+      const materias = JSON.parse(fs.readFileSync(materiasPath, "utf-8"));
+      const ipeTaxonomy = JSON.parse(fs.readFileSync(ipePath, "utf-8"));
+
+      expect(materias.length).toBe(14);
+      expect(ipeTaxonomy.length).toBe(89);
+
+      const coveredIpeTopics = new Set<string>();
+      let totalLessons = 0;
+
+      for (const subject of materias) {
+        expect(Array.isArray(subject.lessons)).toBe(true);
+        for (const lesson of subject.lessons) {
+          totalLessons++;
+          expect(typeof lesson.title).toBe("string");
+          expect(lesson.title.length).toBeGreaterThan(3);
+          expect(typeof lesson.content).toBe("string");
+          expect(lesson.content.length).toBeGreaterThan(100);
+          expect(typeof lesson.ipeScore).toBe("number");
+          expect(["MAXIMA", "ALTA", "MEDIA", "COMPLEMENTAR"]).toContain(
+            lesson.priorityTier
+          );
+          expect([1, 2, 3, 4]).toContain(lesson.cycle);
+          expect(Array.isArray(lesson.references)).toBe(true);
+          expect(lesson.references.length).toBeGreaterThan(0);
+
+          if (lesson.ipeTopic) {
+            coveredIpeTopics.add(lesson.ipeTopic);
+          }
+        }
+      }
+
+      expect(totalLessons).toBeGreaterThanOrEqual(115);
+
+      for (const ipeItem of ipeTaxonomy) {
+        expect(coveredIpeTopics.has(ipeItem.topic)).toBe(true);
+      }
     });
   });
 

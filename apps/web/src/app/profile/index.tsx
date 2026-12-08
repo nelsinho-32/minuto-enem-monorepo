@@ -36,6 +36,7 @@ interface UserProfileResponse {
   id: string;
   name: string;
   email: string;
+  emailVerified?: boolean;
   role: 'STUDENT' | 'TEACHER' | 'SCHOOL' | 'ADMIN';
   xp: number;
   currentStreak: number;
@@ -286,6 +287,9 @@ export default function ProfileScreen() {
 
   const displayName = profileData?.name || storeUser?.name || 'Estudante ENEM';
   const displayEmail = profileData?.email || storeUser?.email || '';
+  const isEmailVerified = Boolean(
+    profileData?.emailVerified ?? storeUser?.emailVerified
+  );
   const rawRole = profileData?.role || storeUser?.role || 'STUDENT';
   const displayRole =
     rawRole === 'TEACHER'
@@ -562,7 +566,23 @@ export default function ProfileScreen() {
 
             <Text style={styles.userName}>{displayName}</Text>
             {displayEmail ? (
-              <Text style={styles.userEmail}>{displayEmail}</Text>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 4, flexWrap: 'wrap', justifyContent: 'center' }}>
+                <Text style={[styles.userEmail, { marginBottom: 0 }]}>{displayEmail}</Text>
+                {isEmailVerified ? (
+                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: '#DCFCE7', paddingHorizontal: 8, paddingVertical: 3, borderRadius: 999 }}>
+                    <FontAwesome5 name="check-circle" size={10} color="#16A34A" />
+                    <Text style={{ fontSize: 11, fontWeight: '700', color: '#15803D' }}>Verificado</Text>
+                  </View>
+                ) : (
+                  <TouchableOpacity
+                    onPress={() => router.push('/auth/verify-email' as any)}
+                    style={{ flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: '#FEF3C7', paddingHorizontal: 8, paddingVertical: 3, borderRadius: 999 }}
+                  >
+                    <FontAwesome5 name="envelope" size={10} color="#B45309" />
+                    <Text style={{ fontSize: 11, fontWeight: '700', color: '#B45309' }}>Verificar e-mail</Text>
+                  </TouchableOpacity>
+                )}
+              </View>
             ) : null}
 
             <View style={styles.roleAndLeagueRow}>

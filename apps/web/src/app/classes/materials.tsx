@@ -186,86 +186,6 @@ const FORMAT_OPTIONS: {
   },
 ];
 
-const INITIAL_MATERIALS_DB: Material[] = [
-  {
-    id: 'm1',
-    subject: 'Física',
-    topic: 'Cinemática Escalar',
-    teacher: 'Prof. Carlos',
-    type: 'pdf',
-    title: 'Resumão: Fórmulas de Cinemática',
-    description: 'PDF completo de 2 páginas resumindo MRU, MRUV e lançamento oblíquo com gráficos explicativos.',
-    content: 'Guia de fórmulas essenciais de cinemática para resolução rápida no ENEM.',
-    color: '#58CC02',
-    folderIcon: 'atom',
-    fileUrl: 'https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf',
-    url: 'https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf',
-    hasRelatedTask: true,
-    comments: [
-      {
-        id: 'c1',
-        author: 'Beatriz Costa',
-        role: 'STUDENT',
-        date: 'Ontem',
-        text: 'A tabela de fórmulas ficou muito prática!',
-      },
-    ],
-  },
-  {
-    id: 'm2',
-    subject: 'Física',
-    topic: 'Leis de Newton',
-    teacher: 'Prof. Carlos',
-    type: 'video',
-    title: 'Videoaula: Aplicação de Forças no Plano Inclinado',
-    description: 'Revisão gravada com foco nas questões recorrentes de decomposição de vetores no ENEM.',
-    color: '#58CC02',
-    folderIcon: 'atom',
-    youtubeUrl: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
-    url: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
-    hasRelatedTask: true,
-    comments: [],
-  },
-  {
-    id: 'm3',
-    subject: 'Matemática',
-    topic: 'Geometria Plana',
-    teacher: 'Profª. Marta',
-    type: 'tip',
-    title: 'Macete: Áreas de Triângulos e Fórmula de Herão',
-    description: 'Dica rápida para economizar tempo no cálculo sem conhecer a altura.',
-    content:
-      '### 💡 Macete de Ouro: Fórmula de Herão\n\nQuando o triângulo **não tem altura definida**, calcule a área usando o semiperímetro ($p$):\n\n$$p = \\frac{a + b + c}{2}$$\n\n$$\\text{Área} = \\sqrt{p(p - a)(p - b)(p - c)}$$\n\n> **Dica ENEM:** Use essa fórmula especialmente em triângulos escalenos onde as 3 medidas dos lados são inteiras.',
-    color: '#FF4B4B',
-    folderIcon: 'calculator',
-    hasRelatedTask: false,
-    comments: [
-      {
-        id: 'c2',
-        author: 'Lucas Silva',
-        role: 'STUDENT',
-        date: 'Hoje 10:00',
-        text: 'Essa fórmula de Herão caiu no ENEM 2021!',
-      },
-    ],
-  },
-  {
-    id: 'm4',
-    subject: 'História',
-    topic: 'Era Vargas',
-    teacher: 'Prof. Sérgio',
-    type: 'article',
-    title: 'Artigo: O Estado Novo e a Máquina de Propaganda Política',
-    description: 'Leitura aprofundada com foco na criação do DIP (Departamento de Imprensa e Propaganda).',
-    content:
-      '# O Estado Novo e o DIP (1937–1945)\n\nDurante o **Estado Novo**, Getúlio Vargas institucionalizou a propaganda estatal com a criação do **DIP** (Departamento de Imprensa e Propaganda) em 1939.\n\n### Principais Mecanismos de Ação:\n- **Censura Prévia:** Jornais, rádios, teatros e manifestações culturais tinham seu conteúdo inspecionado.\n- **A Hora do Brasil:** Programa de rádio obrigatório para divulgação das realizações do governo federal.\n- **Construção do Mito:** A figura de Vargas era projetada como *"o pai dos pobres"*, amigo das crianças e protetor dos trabalhadores.\n\n### Como o ENEM cobra:\nO exame costuma relacionar cartazes de época do DIP aos conceitos de autoritarismo, nacionalismo e cooptação da classe trabalhadora.',
-    color: '#F1C40F',
-    folderIcon: 'landmark',
-    hasRelatedTask: false,
-    comments: [],
-  },
-];
-
 export default function MaterialsScreen() {
   const styles = useThemedStyles(baseStyles);
   const router = useRouter();
@@ -292,9 +212,9 @@ export default function MaterialsScreen() {
   const [selectedSubjectFilter, setSelectedSubjectFilter] = useState<string>(filterSubjectParam || 'TODAS');
 
   const [expandedSubject, setExpandedSubject] = useState<string | null>(
-    filterSubjectParam || 'Física'
+    filterSubjectParam || null
   );
-  const [materialsState, setMaterialsState] = useState<Material[]>(INITIAL_MATERIALS_DB);
+  const [materialsState, setMaterialsState] = useState<Material[]>([]);
   const [expandedMaterialComments, setExpandedMaterialComments] = useState<Record<string, boolean>>({});
   const [commentInputs, setCommentInputs] = useState<Record<string, string>>({});
 
@@ -380,68 +300,51 @@ export default function MaterialsScreen() {
     },
   });
 
-  // 2. Busca Lições customizadas criadas para a turma (se classId estiver presente)
+  // 2. Busca apenas materiais/lições das turmas em que o usuário está conectado
+  const classroomIdsKey = classrooms.map((c) => c.id).join(',');
   const { data: classroomLessons = [] } = useQuery<any[], Error>({
-    queryKey: ['classroom-custom-lessons', classId],
+    queryKey: ['classroom-custom-lessons', classId, classroomIdsKey],
     queryFn: async () => {
-      if (!classId) return [];
       try {
-        const res = await api.get<any[]>(`/classrooms/${classId}/lessons`);
-        return Array.isArray(res) ? res : [];
+        if (classId) {
+          const res = await api.get<any[]>(`/classrooms/${classId}/lessons`);
+          return Array.isArray(res) ? res : [];
+        }
+
+        let rooms = classrooms;
+        if (!rooms || rooms.length === 0) {
+          const fetchedRooms = await api.get<any[]>('/classrooms');
+          rooms = Array.isArray(fetchedRooms) ? fetchedRooms : [];
+        }
+
+        if (rooms.length === 0) return [];
+
+        const results = await Promise.all(
+          rooms.map(async (room: any) => {
+            try {
+              const res = await api.get<any[]>(`/classrooms/${room.id}/lessons`);
+              if (!Array.isArray(res)) return [];
+              return res.map((les) => ({
+                ...les,
+                _roomName: room.name,
+              }));
+            } catch {
+              return [];
+            }
+          })
+        );
+
+        return results.flat();
       } catch {
         return [];
       }
     },
-    enabled: Boolean(classId),
+    enabled: Boolean(user?.id),
   });
 
-  // Mescla aulas de matérias padrão do sistema
+  // Sincroniza materiais exclusivos das turmas do usuário
   useEffect(() => {
-    if (remoteSubjects && remoteSubjects.length > 0) {
-      const dynamicMaterials: Material[] = [];
-      for (const sub of remoteSubjects) {
-        if (Array.isArray(sub.lessons)) {
-          for (const les of sub.lessons) {
-            dynamicMaterials.push({
-              id: les.id,
-              subject: sub.name,
-              subjectId: sub.id,
-              topic: les.title,
-              topicId: les.id,
-              teacher: 'Professores Minuto ENEM',
-              type: les.youtubeUrl ? 'video' : 'article',
-              title: les.title,
-              description:
-                les.content?.substring(0, 120) ||
-                `Material teórico e exercícios resolvidos para fixação de ${sub.name}.`,
-              content: les.content || undefined,
-              color: sub.color || '#58CC02',
-              folderIcon: sub.icon || 'book-open',
-              hasRelatedTask: true,
-              youtubeUrl: les.youtubeUrl || null,
-              fileUrl: les.fileUrl || null,
-              url: les.youtubeUrl || (les.videos && les.videos[0]),
-              comments: [],
-            });
-          }
-        }
-      }
-      if (dynamicMaterials.length > 0) {
-        setMaterialsState((prev) => {
-          const customOnes = prev.filter(
-            (m) => m.id.startsWith('custom_') || m.id.startsWith('cls_')
-          );
-          const customIds = new Set(customOnes.map((c) => c.id));
-          const filteredDefaults = dynamicMaterials.filter((d) => !customIds.has(d.id));
-          return [...customOnes, ...filteredDefaults];
-        });
-      }
-    }
-  }, [remoteSubjects]);
-
-  // Mescla aulas customizadas da turma
-  useEffect(() => {
-    if (Array.isArray(classroomLessons) && classroomLessons.length > 0) {
+    if (Array.isArray(classroomLessons)) {
       const customMats: Material[] = classroomLessons.map((les) => {
         let mappedType: 'video' | 'article' | 'tip' | 'pdf' | 'link' = 'video';
         const rawType = (les.type || '').toUpperCase();
@@ -454,7 +357,7 @@ export default function MaterialsScreen() {
         else if (les.fileUrl && /\.pdf/i.test(les.fileUrl)) mappedType = 'pdf';
         else if (les.fileUrl) mappedType = 'link';
 
-        const subjectName = les.subject?.name || className || 'Aulas da Turma';
+        const subjectName = les.subject?.name || les._roomName || className || 'Aulas da Turma';
         const color = les.subject?.color || '#3B82F6';
 
         return {
@@ -463,7 +366,7 @@ export default function MaterialsScreen() {
           subjectId: les.subjectId || les.subject?.id,
           topic: les.topic?.name || les.title,
           topicId: les.topicId,
-          teacher: user?.name || 'Professor da Turma',
+          teacher: les._roomName || className || user?.name || 'Professor da Turma',
           type: mappedType,
           title: les.title,
           description: les.description || les.content?.substring(0, 140) || '',
@@ -480,9 +383,10 @@ export default function MaterialsScreen() {
       });
 
       setMaterialsState((prev) => {
-        const existingIds = new Set(prev.map((m) => m.id));
-        const newOnes = customMats.filter((m) => !existingIds.has(m.id));
-        return [...newOnes, ...prev];
+        const localOnly = prev.filter(
+          (m) => m.id.startsWith('custom_') && !customMats.some((cm) => cm.id === m.id)
+        );
+        return [...localOnly, ...customMats];
       });
     }
   }, [classroomLessons, className, user?.name]);

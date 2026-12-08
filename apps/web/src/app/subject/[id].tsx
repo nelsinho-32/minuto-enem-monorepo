@@ -24,12 +24,54 @@ interface TopicItem {
   name: string;
   slug: string;
   description?: string | null;
+  ipeScore?: number | null;
+  priorityTier?: "MAXIMA" | "ALTA" | "MEDIA" | "COMPLEMENTAR" | null;
+  isEmerging?: boolean;
+  studyCycle?: number | null;
+  prerequisites?: string[];
   subjectId: string;
   questionsCount: number;
   systemLessons?: any[];
   teacherMaterials?: any[];
   extraMaterials?: any[];
   lessons?: any[];
+}
+
+type TopicPriorityFilter = "ALL" | "MAXIMA" | "EMERGING" | "CYCLE1";
+
+function getPriorityTierBadgeStyle(tier?: string | null) {
+  switch (tier) {
+    case "MAXIMA":
+      return {
+        label: "Prioridade Máxima",
+        bg: "#FEF2F2",
+        border: "#FECACA",
+        text: "#DC2626",
+      };
+    case "ALTA":
+      return {
+        label: "Prioridade Alta",
+        bg: "#FFFBEB",
+        border: "#FDE68A",
+        text: "#D97706",
+      };
+    case "MEDIA":
+      return {
+        label: "Prioridade Média",
+        bg: "#EFF6FF",
+        border: "#BFDBFE",
+        text: "#2563EB",
+      };
+    case "COMPLEMENTAR":
+      return {
+        label: "Complementar",
+        bg: "#F8FAFC",
+        border: "#E2E8F0",
+        text: "#64748B",
+      };
+    default:
+      return null;
+  }
 }
 
 export default function SubjectScreen() {
@@ -40,6 +82,7 @@ export default function SubjectScreen() {
 
   const [subject, setSubject] = useState<any>(null);
   const [topics, setTopics] = useState<TopicItem[]>([]);
+  const [priorityFilter, setPriorityFilter] = useState<TopicPriorityFilter>("ALL");
   const [completedLessonIds, setCompletedLessonIds] = useState<string[]>([]);
   const [expandedTopicIds, setExpandedTopicIds] = useState<Record<string, boolean>>({});
   const [isLoading, setIsLoading] = useState(true);
@@ -138,6 +181,19 @@ export default function SubjectScreen() {
               name: top.name,
               slug: top.slug,
               description: top.description,
+              ipeScore:
+                typeof top.ipeScore === "number" ? top.ipeScore : null,
+              priorityTier: top.priorityTier || null,
+              isEmerging: Boolean(top.isEmerging),
+              studyCycle:
+                typeof top.studyCycle === "number"
+                  ? top.studyCycle
+                  : typeof top.cycle === "number"
+                  ? top.cycle
+                  : null,
+              prerequisites: Array.isArray(top.prerequisites)
+                ? top.prerequisites
+                : [],
               subjectId: top.subjectId || data.id,
               questionsCount,
               systemLessons: topicSystemLessons,
@@ -234,6 +290,23 @@ export default function SubjectScreen() {
 
     return { overallProgress: progress, totalQuestionsSum: totalQ };
   }, [topics, completedLessonIds]);
+
+  const filteredTopics = useMemo(() => {
+    if (priorityFilter === "MAXIMA") {
+      return topics.filter(
+        (t) =>
+          t.priorityTier === "MAXIMA" ||
+          (typeof t.ipeScore === "number" && t.ipeScore >= 82)
+      );
+    }
+    if (priorityFilter === "EMERGING") {
+      return topics.filter((t) => Boolean(t.isEmerging));
+    }
+    if (priorityFilter === "CYCLE1") {
+      return topics.filter((t) => t.studyCycle === 1);
+    }
+    return topics;
+  }, [topics, priorityFilter]);
 
   if (isLoading) {
     return (
@@ -340,15 +413,61 @@ export default function SubjectScreen() {
 
         {/* 3. LISTAGEM DE TÓPICOS REAIS VINDOS DO BACK-END */}
         <View style={styles.topicsHeaderRow}>
-          <Text style={styles.sectionHeaderTitle}>Tópicos e Aulas</Text>
+          <Text style={styles.sectionHeaderTitle}>
+            Tópicos e Aulas ({filteredTopics.length})
+          </Text>
           <Text style={styles.sectionHeaderSubtitle}>
-            Toque para abrir aulas ou praticar
+            Ordenados pelo Índice de Prioridade Estratégica (IPE Minuto Enem)
           </Text>
         </View>
 
+        {/* FILTROS RÁPIDOS DE PRIORIDADE IPE / CICLO */}
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={{ gap: 8, paddingBottom: 14 }}
+        >
+          {(
+            [
+              { key: "ALL", label: `Todos (${topics.length})` },
+              { key: "MAXIMA", label: "Prioridade Máxima (IPE ≥ 82)" },
+              { key: "EMERGING", label: "🔥 Emergentes 2027+" },
+              { key: "CYCLE1", label: "Ciclo 1 (Zona Verde)" },
+            ] as Array<{ key: TopicPriorityFilter; label: string }>
+          ).map((f) => {
+            const active = priorityFilter === f.key;
+            return (
+              <TouchableOpacity
+                key={f.key}
+                activeOpacity={0.8}
+                onPress={() => setPriorityFilter(f.key)}
+                style={{
+                  paddingHorizontal: 12,
+                  paddingVertical: 7,
+                  borderRadius: 999,
+                  borderWidth: 1,
+                  backgroundColor: active ? "#0284C7" : "#FFFFFF",
+                  borderColor: active ? "#0284C7" : "#CBD5E1",
+                }}
+              >
+                <Text
+                  style={{
+                    fontSize: 12,
+                    fontWeight: "800",
+                    color: active ? "#FFFFFF" : "#334155",
+                  }}
+                >
+                  {f.label}
+                </Text>
+              </TouchableOpacity>
+            );
+          })}
+        </ScrollView>
+
         <View style={styles.topicsContainer}>
-          {topics.length > 0 ? (
-            topics.map((topic, index) => {
+          {filteredTopics.length > 0 ? (
+            filteredTopics.map((topic, index) => {
+              const tierStyle = getPriorityTierBadgeStyle(topic.priorityTier);
               const topicLessons = topic.lessons || topic.systemLessons || [];
               const completedCount = topicLessons.filter((l: any) =>
                 completedLessonIds.includes(l.id)
@@ -388,8 +507,92 @@ export default function SubjectScreen() {
                         </Text>
                       ) : null}
 
-                      {/* BADGES DO TÓPICO: QUESTÕES E AULAS */}
+                      {/* BADGES DO TÓPICO: IPE, EMERGENTE, CICLO, QUESTÕES E AULAS */}
                       <View style={styles.topicMetaRow}>
+                        {tierStyle && (
+                          <View
+                            style={{
+                              flexDirection: "row",
+                              alignItems: "center",
+                              gap: 4,
+                              backgroundColor: tierStyle.bg,
+                              borderColor: tierStyle.border,
+                              borderWidth: 1,
+                              paddingHorizontal: 8,
+                              paddingVertical: 3,
+                              borderRadius: 8,
+                            }}
+                          >
+                            <FontAwesome5
+                              name="chart-line"
+                              size={10}
+                              color={tierStyle.text}
+                            />
+                            <Text
+                              style={{
+                                fontSize: 11,
+                                fontWeight: "800",
+                                color: tierStyle.text,
+                              }}
+                            >
+                              {tierStyle.label}
+                              {typeof topic.ipeScore === "number"
+                                ? ` • IPE ${topic.ipeScore.toFixed(1)}`
+                                : ""}
+                            </Text>
+                          </View>
+                        )}
+
+                        {topic.isEmerging && (
+                          <View
+                            style={{
+                              flexDirection: "row",
+                              alignItems: "center",
+                              gap: 4,
+                              backgroundColor: "#F3E8FF",
+                              borderColor: "#D8B4FE",
+                              borderWidth: 1,
+                              paddingHorizontal: 8,
+                              paddingVertical: 3,
+                              borderRadius: 8,
+                            }}
+                          >
+                            <FontAwesome5 name="fire" size={10} color="#7C3AED" />
+                            <Text
+                              style={{
+                                fontSize: 11,
+                                fontWeight: "800",
+                                color: "#7C3AED",
+                              }}
+                            >
+                              Emergente 2027+
+                            </Text>
+                          </View>
+                        )}
+
+                        {typeof topic.studyCycle === "number" && (
+                          <View
+                            style={{
+                              backgroundColor: "#ECFDF5",
+                              borderColor: "#A7F3D0",
+                              borderWidth: 1,
+                              paddingHorizontal: 8,
+                              paddingVertical: 3,
+                              borderRadius: 8,
+                            }}
+                          >
+                            <Text
+                              style={{
+                                fontSize: 11,
+                                fontWeight: "800",
+                                color: "#047857",
+                              }}
+                            >
+                              Ciclo {topic.studyCycle}
+                            </Text>
+                          </View>
+                        )}
+
                         <View style={styles.topicQuestionsBadge}>
                           <FontAwesome5 name="dumbbell" size={11} color="#0284C7" />
                           <Text style={styles.topicQuestionsText}>

@@ -144,11 +144,13 @@ function RootLayout() {
     SplashScreen.hideAsync().catch(() => {});
 
     const inAuthGroup = segments[0] === 'auth';
+    const isVerifyEmailScreen =
+      inAuthGroup && (segments as string[])[1] === 'verify-email';
 
     if (!token && !inAuthGroup) {
       // Usuário não autenticado tentando acessar rota protegida -> redireciona para login
       router.replace('/auth/login' as any);
-    } else if (token && inAuthGroup) {
+    } else if (token && inAuthGroup && !isVerifyEmailScreen) {
       // Usuário já autenticado tentando acessar login/registro -> redireciona para seu painel principal
       const currentUser = useUserStore.getState().user;
       if (currentUser?.role === 'ADMIN') {

@@ -104,6 +104,100 @@ export class AuthController {
     }
   }
 
+  /**
+   * POST /api/auth/logout
+   * Revoga explicitamente o Refresh Token informado.
+   */
+  async logout(req: Request, res: Response): Promise<Response> {
+    try {
+      const refreshToken =
+        req.body?.refreshToken ||
+        (req.headers["x-refresh-token"] as string | undefined);
+      const result = await authService.logout(
+        {
+          refreshToken,
+          revokeAll: Boolean(req.body?.revokeAll),
+        },
+        req.user?.id
+      );
+      return res.status(200).json(result);
+    } catch (error) {
+      return this.handleError(error, res);
+    }
+  }
+
+  /**
+   * POST /api/auth/forgot-password
+   * Dispara código de 6 dígitos para recuperação de senha.
+   */
+  async forgotPassword(req: Request, res: Response): Promise<Response> {
+    try {
+      const result = await authService.requestPasswordReset(req.body || {});
+      return res.status(200).json(result);
+    } catch (error) {
+      return this.handleError(error, res);
+    }
+  }
+
+  /**
+   * POST /api/auth/reset-password
+   * Redefine a senha a partir do código de 6 dígitos válido.
+   */
+  async resetPassword(req: Request, res: Response): Promise<Response> {
+    try {
+      const result = await authService.resetPassword(req.body || {});
+      return res.status(200).json(result);
+    } catch (error) {
+      return this.handleError(error, res);
+    }
+  }
+
+  /**
+   * POST /api/auth/change-password
+   * Altera a senha de um usuário logado validando a senha atual.
+   */
+  async changePassword(req: Request, res: Response): Promise<Response> {
+    try {
+      const userId = req.user?.id;
+      if (!userId) {
+        throw new AppError("Usuário não autenticado.", 401);
+      }
+      const result = await authService.changePassword(userId, req.body || {});
+      return res.status(200).json(result);
+    } catch (error) {
+      return this.handleError(error, res);
+    }
+  }
+
+  /**
+   * POST /api/auth/resend-verification
+   * Envia/reenvia o código de 6 dígitos para confirmação de e-mail.
+   */
+  async sendVerification(req: Request, res: Response): Promise<Response> {
+    try {
+      const result = await authService.sendEmailVerification(
+        req.body || {},
+        req.user?.id
+      );
+      return res.status(200).json(result);
+    } catch (error) {
+      return this.handleError(error, res);
+    }
+  }
+
+  /**
+   * POST /api/auth/verify-email
+   * Confirma o e-mail do usuário usando o código de 6 dígitos.
+   */
+  async verifyEmail(req: Request, res: Response): Promise<Response> {
+    try {
+      const result = await authService.verifyEmail(req.body || {}, req.user?.id);
+      return res.status(200).json(result);
+    } catch (error) {
+      return this.handleError(error, res);
+    }
+  }
+
   private handleError(error: unknown, res: Response): Response {
     if (error instanceof AppError) {
       return res.status(error.statusCode).json({

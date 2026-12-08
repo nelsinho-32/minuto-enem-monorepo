@@ -1,27 +1,53 @@
+import crypto from "crypto";
 import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
-import { Role } from "@prisma/client";
+import { AuthTokenPurpose, Role } from "@prisma/client";
 import {
   RegisterInputSchema,
   LoginInputSchema,
   RefreshTokenInputSchema,
+  ChangePasswordInputSchema,
+  ForgotPasswordInputSchema,
+  ResetPasswordInputSchema,
+  ResendVerificationInputSchema,
+  VerifyEmailInputSchema,
+  LogoutInputSchema,
   type RegisterInput,
   type LoginInput,
   type RefreshTokenInput,
+  type ChangePasswordInput,
+  type ForgotPasswordInput,
+  type ResetPasswordInput,
+  type ResendVerificationInput,
+  type VerifyEmailInput,
+  type LogoutInput,
   type JwtPayloadData,
 } from "@minuto-enem/shared";
 import { prisma } from "../lib/prisma";
 import { AppError } from "../errors/AppError";
 import { streakService } from "./streak.service";
+import { mailService } from "./mail.service";
 import { getJwtSecret, getJwtRefreshSecret } from "../config/security";
 
 export {
   RegisterInputSchema,
   LoginInputSchema,
   RefreshTokenInputSchema,
+  ChangePasswordInputSchema,
+  ForgotPasswordInputSchema,
+  ResetPasswordInputSchema,
+  ResendVerificationInputSchema,
+  VerifyEmailInputSchema,
+  LogoutInputSchema,
   type RegisterInput,
   type LoginInput,
   type RefreshTokenInput,
+  type ChangePasswordInput,
+  type ForgotPasswordInput,
+  type ResetPasswordInput,
+  type ResendVerificationInput,
+  type VerifyEmailInput,
+  type LogoutInput,
   type JwtPayloadData,
 } from "@minuto-enem/shared";
 
@@ -40,6 +66,52 @@ export interface AuthTokensResult {
 }
 
 export class AuthService {
+  private hashSecret(raw: string): string {
+    return crypto.createHash("sha256").update(raw).digest("hex");
+  }
+
+  private generateSixDigitCode(): string {
+    return String(crypto.randomInt(100000, 1000000));
+  }
+
+  private async issueEmailVerificationCode(
+    userId: string,
+    email: string,
+    name: string
+  ): Promise<{ code: string; delivered: boolean }> {
+    const normalizedEmail = email.trim().toLowerCase();
+    const code = this.generateSixDigitCode();
+    const expiresInMinutes = 30;
+    const expiresAt = new Date(Date.now() + expiresInMinutes * 60 * 1000);
+    const tokenHash = this.hashSecret(`verify:${normalizedEmail}:${code}`);
+
+    await prisma.authToken.updateMany({
+      where: {
+        userId,
+        purpose: AuthTokenPurpose.EMAIL_VERIFICATION,
+        usedAt: null,
+      },
+      data: { usedAt: new Date() },
+    });
+
+    await prisma.authToken.create({
+      data: {
+        userId,
+        purpose: AuthTokenPurpose.EMAIL_VERIFICATION,
+        tokenHash,
+        expiresAt,
+      },
+    });
+
+    const { delivered } = await mailService.sendEmailVerificationCode({
+      to: normalizedEmail,
+      name,
+      code,
+      expiresInMinutes,
+    });
+
+    return { code, delivered };
+  }
   /**
    * Emite o par de tokens JWT: Access Token (curto/médio prazo) e Refresh Token (longo prazo).
    */
@@ -126,6 +198,8 @@ export class AuthService {
         name: true,
         email: true,
         role: true,
+        emailVerified: true,
+        emailVerifiedAt: true,
         schoolId: true,
         xp: true,
         currentStreak: true,
@@ -135,6 +209,11 @@ export class AuthService {
         createdAt: true,
         updatedAt: true,
       },
+    });
+
+    // Dispara envio assíncrono do código de verificação de e-mail sem bloquear o cadastro
+    this.issueEmailVerificationCode(user.id, user.email, user.name).catch((err) => {
+      console.warn("[AuthService] Falha não-bloqueante ao enviar verificação de e-mail:", err);
     });
 
     const tokens = this.generateTokens(user.id, user.email, user.role, user.schoolId);
@@ -195,6 +274,8 @@ export class AuthService {
         email: user.email,
         role: user.role,
         isActive: user.isActive,
+        emailVerified: user.emailVerified,
+        emailVerifiedAt: user.emailVerifiedAt,
         schoolId: user.schoolId,
         targetCourse: user.targetCourse,
         targetInstitution: user.targetInstitution,
@@ -238,6 +319,15 @@ export class AuthService {
         throw new AppError("Token fornecido não é um Refresh Token válido.", 401);
       }
 
+      const incomingHash = this.hashSecret(refreshTokenInput);
+      const revokedRecord = await prisma.authToken.findUnique({
+        where: { tokenHash: incomingHash },
+      });
+
+      if (revokedRecord && revokedRecord.purpose === AuthTokenPurpose.REVOKED_REFRESH) {
+        throw new AppError("Sessão encerrada ou Refresh Token já utilizado. Faça login novamente.", 401);
+      }
+
       const user = await prisma.user.findUnique({
         where: { id: decoded.sub },
         select: {
@@ -246,6 +336,8 @@ export class AuthService {
           email: true,
           role: true,
           isActive: true,
+          emailVerified: true,
+          emailVerifiedAt: true,
           xp: true,
           targetCourse: true,
           targetInstitution: true,
@@ -269,6 +361,25 @@ export class AuthService {
       if (user.isActive === false) {
         throw new AppError("Conta desativada pela direção escolar.", 403);
       }
+
+      // Rotaciona o refresh token revogando o token anterior
+      const oldTokenExpiry = decoded.exp
+        ? new Date(decoded.exp * 1000)
+        : new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
+
+      await prisma.authToken
+        .upsert({
+          where: { tokenHash: incomingHash },
+          update: { usedAt: new Date() },
+          create: {
+            userId: user.id,
+            purpose: AuthTokenPurpose.REVOKED_REFRESH,
+            tokenHash: incomingHash,
+            expiresAt: oldTokenExpiry,
+            usedAt: new Date(),
+          },
+        })
+        .catch(() => {});
 
       const tokens = this.generateTokens(user.id, user.email, user.role, user.schoolId);
 
@@ -301,6 +412,8 @@ export class AuthService {
         email: true,
         role: true,
         isActive: true,
+        emailVerified: true,
+        emailVerifiedAt: true,
         schoolId: true,
         targetCourse: true,
         targetInstitution: true,
@@ -377,6 +490,8 @@ export class AuthService {
       email: user.email,
       role: user.role,
       isActive: user.isActive,
+      emailVerified: user.emailVerified,
+      emailVerifiedAt: user.emailVerifiedAt,
       schoolId: user.schoolId,
       school: user.school,
       targetCourse: user.targetCourse,
@@ -485,6 +600,311 @@ export class AuthService {
     });
 
     return { triHistory: updatedList };
+  }
+
+  /**
+   * Encerra a sessão revogando explicitamente o Refresh Token informado.
+   */
+  async logout(input: LogoutInput, authenticatedUserId?: string) {
+    const validated = LogoutInputSchema.parse(input || {});
+
+    if (validated.refreshToken) {
+      try {
+        const decoded = jwt.verify(
+          validated.refreshToken,
+          getJwtRefreshSecret()
+        ) as JwtPayloadData & { type?: string };
+
+        const targetUserId = decoded.sub || authenticatedUserId;
+        if (targetUserId) {
+          const tokenHash = this.hashSecret(validated.refreshToken);
+          const expiresAt = decoded.exp
+            ? new Date(decoded.exp * 1000)
+            : new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
+
+          await prisma.authToken.upsert({
+            where: { tokenHash },
+            update: { usedAt: new Date() },
+            create: {
+              userId: targetUserId,
+              purpose: AuthTokenPurpose.REVOKED_REFRESH,
+              tokenHash,
+              expiresAt,
+              usedAt: new Date(),
+            },
+          });
+        }
+      } catch {
+        // Se o refresh token já expirou ou é inválido, o logout ainda conclui de forma idempotente
+      }
+    }
+
+    return {
+      success: true,
+      message: "Sessão encerrada com sucesso.",
+    };
+  }
+
+  /**
+   * Solicita código de 6 dígitos para recuperação de senha (sem enumeração de contas).
+   */
+  async requestPasswordReset(input: ForgotPasswordInput) {
+    const { email } = ForgotPasswordInputSchema.parse(input);
+    const genericMessage =
+      "Se o e-mail estiver cadastrado, enviamos um código de 6 dígitos para redefinir sua senha.";
+
+    const user = await prisma.user.findUnique({
+      where: { email },
+      select: { id: true, name: true, email: true, isActive: true },
+    });
+
+    if (!user || user.isActive === false) {
+      return { message: genericMessage };
+    }
+
+    await prisma.authToken.updateMany({
+      where: {
+        userId: user.id,
+        purpose: AuthTokenPurpose.PASSWORD_RESET,
+        usedAt: null,
+      },
+      data: { usedAt: new Date() },
+    });
+
+    const code = this.generateSixDigitCode();
+    const expiresInMinutes = 15;
+    const expiresAt = new Date(Date.now() + expiresInMinutes * 60 * 1000);
+    const tokenHash = this.hashSecret(`reset:${email}:${code}`);
+
+    await prisma.authToken.create({
+      data: {
+        userId: user.id,
+        purpose: AuthTokenPurpose.PASSWORD_RESET,
+        tokenHash,
+        expiresAt,
+      },
+    });
+
+    const { delivered } = await mailService.sendPasswordResetCode({
+      to: user.email,
+      name: user.name,
+      code,
+      expiresInMinutes,
+    });
+
+    return {
+      message: genericMessage,
+      ...(process.env.NODE_ENV !== "production" && !delivered
+        ? { devPreviewCode: code }
+        : {}),
+    };
+  }
+
+  /**
+   * Redefine a senha do usuário mediante código de 6 dígitos válido e não expirado.
+   */
+  async resetPassword(input: ResetPasswordInput) {
+    const { email, code, newPassword } = ResetPasswordInputSchema.parse(input);
+    const cleanCode = code.trim();
+    const tokenHash = this.hashSecret(`reset:${email}:${cleanCode}`);
+
+    const authToken = await prisma.authToken.findUnique({
+      where: { tokenHash },
+      include: {
+        user: {
+          select: { id: true, email: true, isActive: true },
+        },
+      },
+    });
+
+    if (
+      !authToken ||
+      authToken.purpose !== AuthTokenPurpose.PASSWORD_RESET ||
+      authToken.usedAt !== null ||
+      authToken.expiresAt <= new Date() ||
+      authToken.user.email !== email
+    ) {
+      throw new AppError(
+        "Código de recuperação inválido ou expirado. Solicite um novo código.",
+        400
+      );
+    }
+
+    if (authToken.user.isActive === false) {
+      throw new AppError("Conta desativada pela direção escolar.", 403);
+    }
+
+    const hashedPassword = await bcrypt.hash(newPassword, SALT_ROUNDS);
+
+    await prisma.$transaction([
+      prisma.user.update({
+        where: { id: authToken.user.id },
+        data: { password: hashedPassword },
+      }),
+      prisma.authToken.update({
+        where: { id: authToken.id },
+        data: { usedAt: new Date() },
+      }),
+    ]);
+
+    return {
+      success: true,
+      message: "Senha redefinida com sucesso! Você já pode entrar com a nova senha.",
+    };
+  }
+
+  /**
+   * Altera a senha de um usuário autenticado validando a senha atual.
+   */
+  async changePassword(userId: string, input: ChangePasswordInput) {
+    if (!userId) {
+      throw new AppError("Usuário não autenticado.", 401);
+    }
+
+    const { currentPassword, newPassword } = ChangePasswordInputSchema.parse(input);
+
+    const user = await prisma.user.findUnique({
+      where: { id: userId },
+      select: { id: true, password: true, isActive: true },
+    });
+
+    if (!user) {
+      throw new AppError("Usuário não encontrado.", 404);
+    }
+
+    if (user.isActive === false) {
+      throw new AppError("Conta desativada pela direção escolar.", 403);
+    }
+
+    const valid = await bcrypt.compare(currentPassword, user.password);
+    if (!valid) {
+      throw new AppError("A senha atual informada está incorreta.", 400);
+    }
+
+    const hashedPassword = await bcrypt.hash(newPassword, SALT_ROUNDS);
+    await prisma.user.update({
+      where: { id: user.id },
+      data: { password: hashedPassword },
+    });
+
+    return {
+      success: true,
+      message: "Senha atualizada com sucesso.",
+    };
+  }
+
+  /**
+   * Envia ou reenvia o código de 6 dígitos para verificação de e-mail.
+   */
+  async sendEmailVerification(
+    input: ResendVerificationInput,
+    authenticatedUserId?: string
+  ) {
+    const validated = ResendVerificationInputSchema.parse(input || {});
+
+    const user = authenticatedUserId
+      ? await prisma.user.findUnique({
+          where: { id: authenticatedUserId },
+          select: { id: true, name: true, email: true, emailVerified: true, isActive: true },
+        })
+      : validated.email
+        ? await prisma.user.findUnique({
+            where: { email: validated.email },
+            select: { id: true, name: true, email: true, emailVerified: true, isActive: true },
+          })
+        : null;
+
+    if (!user || user.isActive === false) {
+      return {
+        message: "Se a conta existir e estiver pendente, enviamos o código de verificação.",
+      };
+    }
+
+    if (user.emailVerified) {
+      return {
+        alreadyVerified: true,
+        message: "Seu e-mail já está verificado.",
+      };
+    }
+
+    const { code, delivered } = await this.issueEmailVerificationCode(
+      user.id,
+      user.email,
+      user.name
+    );
+
+    return {
+      message: "Enviamos um código de 6 dígitos para confirmar seu e-mail.",
+      ...(process.env.NODE_ENV !== "production" && !delivered
+        ? { devPreviewCode: code }
+        : {}),
+    };
+  }
+
+  /**
+   * Confirma o endereço de e-mail usando o código de 6 dígitos recebido.
+   */
+  async verifyEmail(input: VerifyEmailInput, authenticatedUserId?: string) {
+    const validated = VerifyEmailInputSchema.parse(input);
+
+    let targetEmail = validated.email;
+    if (authenticatedUserId) {
+      const authUser = await prisma.user.findUnique({
+        where: { id: authenticatedUserId },
+        select: { email: true },
+      });
+      if (authUser?.email) {
+        targetEmail = authUser.email;
+      }
+    }
+
+    if (!targetEmail) {
+      throw new AppError("Informe o e-mail que deseja verificar.", 400);
+    }
+
+    const normalizedEmail = targetEmail.trim().toLowerCase();
+    const tokenHash = this.hashSecret(`verify:${normalizedEmail}:${validated.code.trim()}`);
+
+    const authToken = await prisma.authToken.findUnique({
+      where: { tokenHash },
+      include: {
+        user: {
+          select: { id: true, email: true },
+        },
+      },
+    });
+
+    if (
+      !authToken ||
+      authToken.purpose !== AuthTokenPurpose.EMAIL_VERIFICATION ||
+      authToken.usedAt !== null ||
+      authToken.expiresAt <= new Date() ||
+      authToken.user.email !== normalizedEmail
+    ) {
+      throw new AppError("Código de verificação inválido ou expirado.", 400);
+    }
+
+    const now = new Date();
+    await prisma.$transaction([
+      prisma.user.update({
+        where: { id: authToken.user.id },
+        data: {
+          emailVerified: true,
+          emailVerifiedAt: now,
+        },
+      }),
+      prisma.authToken.update({
+        where: { id: authToken.id },
+        data: { usedAt: now },
+      }),
+    ]);
+
+    return {
+      success: true,
+      emailVerified: true,
+      emailVerifiedAt: now.toISOString(),
+      message: "E-mail verificado com sucesso!",
+    };
   }
 }
 

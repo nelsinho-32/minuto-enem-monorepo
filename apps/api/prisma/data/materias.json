@@ -19,7 +19,16 @@
           "JAKOBSON, Roman. Linguística e Comunicação. São Paulo: Cultrix, 1969. (Obra clássica que formulou as 6 funções da linguagem)."
         ],
         "youtubeUrl": "https://www.youtube.com/watch?v=XsN0e_xPyNI",
-        "videoTitle": "Compreensão e Interpretação de Texto – Revisão ENEM [Prof. Noslen]"
+        "videoTitle": "Compreensão e Interpretação de Texto – Revisão ENEM [Prof. Noslen]",
+        "ipeTopic": "Interpretação/Leitura",
+        "ipeScore": 100,
+        "priorityTier": "MAXIMA",
+        "isEmerging": false,
+        "cycle": 1,
+        "prerequisites": [
+          "Leitura de enunciados longos",
+          "Identificação de gênero e propósito comunicativo"
+        ]
       },
       {
         "title": "Tipologias e Gêneros Textuais",
@@ -36,7 +45,16 @@
           "JAKOBSON, Roman. Linguística e Comunicação. São Paulo: Cultrix, 1969. (Obra clássica que formulou as 6 funções da linguagem)."
         ],
         "youtubeUrl": "https://www.youtube.com/watch?v=51Vj6uzsdaA",
-        "videoTitle": "Tipos e Gêneros Textuais – Revisão Enem com Prof. Noslen"
+        "videoTitle": "Tipos e Gêneros Textuais – Revisão Enem com Prof. Noslen",
+        "ipeTopic": "Gêneros/Multimodalidade",
+        "ipeScore": 97.2,
+        "priorityTier": "MAXIMA",
+        "isEmerging": false,
+        "cycle": 1,
+        "prerequisites": [
+          "Leitura de enunciados longos",
+          "Identificação de gênero e propósito comunicativo"
+        ]
       },
       {
         "title": "Funções da Linguagem",
@@ -53,7 +71,16 @@
           "JAKOBSON, Roman. Linguística e Comunicação. São Paulo: Cultrix, 1969. (Obra clássica que formulou as 6 funções da linguagem)."
         ],
         "youtubeUrl": "https://www.youtube.com/watch?v=d6kS7zj8p2Q",
-        "videoTitle": "Funções da Linguagem – Revisão Enem com Prof. Noslen"
+        "videoTitle": "Funções da Linguagem – Revisão Enem com Prof. Noslen",
+        "ipeTopic": "Funções e Figuras de Linguagem",
+        "ipeScore": 80.9,
+        "priorityTier": "ALTA",
+        "isEmerging": false,
+        "cycle": 3,
+        "prerequisites": [
+          "Leitura de enunciados longos",
+          "Identificação de gênero e propósito comunicativo"
+        ]
       },
       {
         "title": "Figuras de Linguagem",
@@ -70,7 +97,109 @@
           "JAKOBSON, Roman. Linguística e Comunicação. São Paulo: Cultrix, 1969. (Obra clássica que formulou as 6 funções da linguagem)."
         ],
         "youtubeUrl": "https://www.youtube.com/watch?v=S8kdKKdwv6E",
-        "videoTitle": "FIGURAS DE LINGUAGEM mais COBRADAS NO ENEM + EXERCÍCIOS"
+        "videoTitle": "FIGURAS DE LINGUAGEM mais COBRADAS NO ENEM + EXERCÍCIOS",
+        "ipeTopic": "Funções e Figuras de Linguagem",
+        "ipeScore": 80.9,
+        "priorityTier": "ALTA",
+        "isEmerging": false,
+        "cycle": 3,
+        "prerequisites": [
+          "Leitura de enunciados longos",
+          "Identificação de gênero e propósito comunicativo"
+        ]
+      },
+      {
+        "title": "Argumentação, Coesão e Operadores Argumentativos",
+        "content": "## Arquitetura Argumentativa e Mecanismos de Coesão no ENEM\n\nNa Matriz de Referência de Linguagens (Competências C6 e C7 — H18, H22, H23 e H24), a banca avalia como o autor articula **tese**, **argumentos** e **operadores coesivos** para orientar a conclusão do leitor, especialmente nas questões finais de *testlets* (blocos de 5 itens sobre o mesmo texto-base introduzidos em 2025–2026).\n\n### 1. Coesão Referencial vs. Coesão Sequencial\n- **Coesão Referencial (Anáfora e Catáfora):** retomada ou antecipação de termos por pronomes demonstrativos (*esse*, *este*, *aquele*), pronomes relativos (*cujo*, *onde*, *o qual*), elipses e hiperônimos, evitando repetição lexical.\n- **Coesão Sequencial (Operadores Argumentativos):** conectivos que estabelecem relações lógicas entre orações e parágrafos:\n  - **Adversativos / Quebra de Expectativa:** *contudo, todavia, entretanto, no entanto, não obstante* (introduzem o argumento mais forte do autor).\n  - **Concessivos:** *embora, ainda que, apesar de, posto que* (reconhecem um contra-argumento para enfraquecê-lo).\n  - **Causais e Explicativos:** *visto que, já que, uma vez que, porquanto*.\n  - **Conclusivos e Consecutivos:** *portanto, logo, destarte, de modo que, tanto que*.\n\n### 2. Estratégias Argumentativas Cobradas em 2024–2026\n- **Perguntas Retóricas [+ Observado 2026]:** interrogações que não buscam resposta literal, mas engajam o leitor e desestabilizam uma crença do senso comum.\n- **Intertextualidade e Argumento de Autoridade:** citação direta, paráfrase ou alusão a dados científicos e obras clássicas para legitimar a tese.\n- **Leitura em 3 Camadas nos Testlets:** (1) o que o texto é (gênero e suporte); (2) o que o texto diz (síntese factual); (3) o que o texto defende (estratégia argumentativa e efeito de sentido de um conector).\n\n### 3. Como Desarmar os Distratores (Relatório 4)\n- **Distrator \"Verdadeira-Mas\":** traz uma afirmação verdadeira sobre o assunto do texto, mas que ignora o valor semântico do conectivo destacado no comando.\n- **Inversão de Operador:** rotular um nexo adversativo (*\"Contudo\"*) como concessão favorável ou explicação sinonímica.",
+        "videos": [
+          "Operadores Argumentativos no Enem - Brasil Escola | https://www.youtube.com/watch?v=bWLzp3UTCGI",
+          "O QUE SÃO OS OPERADORES ARGUMENTATIVOS? - REDAÇÃO ENEM [Prof. Henrique Araújo] | https://www.youtube.com/watch?v=5qoxyXLnmnc"
+        ],
+        "references": [
+          "INEP. Matriz de Referência de Linguagens, Códigos e suas Tecnologias — Competências 6 e 7 (H18 a H24). Brasília: MEC/INEP, 2009.",
+          "KOCH, Ingedore Villaça. Argumentação e Linguagem. 13. ed. São Paulo: Cortez, 2011.",
+          "KOCH, Ingedore Villaça; ELIAS, Vanda Maria. Ler e Argumentar. São Paulo: Contexto, 2016.",
+          "FIORIN, José Luiz. Argumentação. São Paulo: Contexto, 2015."
+        ],
+        "ipeTopic": "Argumentação/Coesão",
+        "ipeScore": 92.1,
+        "priorityTier": "MAXIMA",
+        "isEmerging": false,
+        "cycle": 2,
+        "prerequisites": [
+          "Leitura de enunciados longos",
+          "Identificação de gênero e propósito comunicativo"
+        ]
+      },
+      {
+        "title": "Variação Linguística, Lusofonia, Línguas Indígenas e Linguagem Inclusiva",
+        "content": "## Variação Linguística e Patrimônio Sociolinguístico (C8 — H25, H26 e H27)\n\nO ENEM trata a língua como um **sistema heterogêneo, histórico e socialmente situado**. Não existe \"erro\" intrínseco fora de contexto, mas sim **adequação ou inadequação** da variedade linguística à situação comunicativa.\n\n### 1. As 4 Dimensões da Variação Linguística\n- **Diatópica (Geográfica / Regional):** diferenças lexicais, fonéticas e sintáticas entre regiões do Brasil e do espaço lusófono (ex.: *mandioca / aipim / macaxeira*; português de Angola e Moçambique [+ Observado 2026]).\n- **Diastrática (Social):** variedades associadas a grupos sociais, faixas etárias, jargões profissionais e gírias juvenis.\n- **Diafásica (Situacional / Registro):** alternância consciente do mesmo falante entre registro formal (norma-padrão) e informal conforme o interlocutor e o gênero textual.\n- **Diacrônica (Histórica):** evolução das palavras e construções ao longo do tempo (arcaísmos e neologismos).\n\n### 2. Recortes Contemporâneos do ENEM (2024–2026)\n- **Línguas Indígenas Amazônicas e Patrimônio Imaterial [+ Observado 2026]:** reconhecimento da diversidade multilíngue no Brasil (troncos Tupi, Macro-Jê, Aruak, Karib) como resistência identitária e epistemológica.\n- **Lusofonia Africana [+ Observado 2026]:** recriação literária e oral do português em Angola (Ondjaki, Luandino Vieira) e Moçambique (Mia Couto), demarcando decolonialidade.\n- **Linguagem Anticapacitista e Inclusiva [+ Observado 2026]:** revisão de expressões cristalizadas que reproduzem estigmas contra pessoas com deficiência ou grupos minorizados.\n- **Preconceito Linguístico:** julgamento depreciativo de uma variedade não padrão que, na realidade, reflete preconceito social contra seus falantes.\n\n### 3. Como Desarmar os Distratores (Relatório 4)\n- Descarte imediatamente qualquer alternativa que classifique variedades populares, regionais ou indígenas como *\"empobrecimento do idioma\"*, *\"corrupção gramatical\"* ou *\"obstáculo à comunicação nacional\"*.",
+        "videos": [
+          "Variação Linguística – Revisão Enem com Prof. Noslen | https://www.youtube.com/watch?v=Aqh32VzKvqo",
+          "Variações linguísticas no Enem - Brasil Escola | https://www.youtube.com/watch?v=CnsCgpNp764"
+        ],
+        "references": [
+          "INEP. Matriz de Referência de Linguagens, Códigos e suas Tecnologias — Competência 8 (H25, H26 e H27). Brasília: MEC/INEP, 2009.",
+          "BAGNO, Marcos. Preconceito Linguístico: o que é, como se faz. 56. ed. São Paulo: Parábola Editorial, 2015.",
+          "BORTONI-RICARDO, Stella Maris. Educação em Língua Materna: a sociolinguística na sala de aula. São Paulo: Parábola Editorial, 2004.",
+          "FARACO, Carlos Alberto. Norma Culta Brasileira: desatando alguns nós. São Paulo: Parábola Editorial, 2008."
+        ],
+        "ipeTopic": "Variação Linguística",
+        "ipeScore": 90.3,
+        "priorityTier": "MAXIMA",
+        "isEmerging": false,
+        "cycle": 1,
+        "prerequisites": [
+          "Leitura de enunciados longos",
+          "Identificação de gênero e propósito comunicativo"
+        ]
+      },
+      {
+        "title": "Cultura Digital, TICs, Algoritmos, IA e Impactos de Telas",
+        "content": "## Tecnologias da Informação e Comunicação (TICs), Algoritmos e IA (C1 e C9 — H1 a H4, H28 a H30)\n\nCom **IPE 90,1 (Prioridade Máxima e Emergente 2027+)**, o eixo de TICs consolidou-se nas provas de 2024 a 2026 como um dos mais frequentes do 1º dia, articulando leitura crítica de mídias digitais, governança algorítmica e saúde coletiva.\n\n### 1. Eixos Temáticos Cobrados nas Provas de 2024–2026\n- **Inteligência Artificial e Detectores de Texto [+ Observado 2026]:** limites éticos e técnicos de modelos generativos e falsos positivos em detectores automatizados de autoria.\n- **Curadoria Algorítmica e Bolhas Epistêmicas [+ Observado 2026]:** câmaras de eco, economia da atenção, polarização induzida por recomendação e desinformação (*fake news* e *deepfakes*).\n- **Impactos Neurológicos e Comportamentais do Uso de Telas [+ Observado 2026]:** hiperestimulação dopaminérgica, fragmentação da atenção, privação de sono em adolescentes e nomofobia.\n- **Pegada Ambiental da Internet e Data Centers [+ Observado 2026]:** consumo intensivo de energia elétrica e água para resfriamento de servidores de nuvem e treinamento de IA, desmistificando a ideia de \"nuvem imaterial\".\n- **Tecnologia Assistiva e Saúde Pública [+ Observado 2025–2026]:** aplicativos móveis voltados a cuidadores e pacientes (ex.: *HelpAlz* para Alzheimer), telemedicina e inclusão digital, além da convergência midiática em *podcasts*.\n\n### 2. Gêneros Digitais e Multimodalidade\n- Análise integrada de *posts*, *threads*, infográficos interativos, termos de uso, memes e campanhas de letramento midiático, relacionando **suporte tecnológico** e **função social**.\n\n### 3. Como Desarmar os Distratores (Relatório 4)\n- **Tecnofilia Ingênua (Extrapolação Positiva):** alternativas que afirmam que a IA ou as redes sociais *\"eliminam por completo as desigualdades educacionais\"* ou *\"garantem neutralidade absoluta\"*.\n- **Tecnofobia Absoluta:** alternativas que propõem a extinção total das tecnologias digitais em vez de sua regulação ética e educação midiática.",
+        "videos": [
+          "O IMPACTO das TDICs na SOCIEDADE (Tecnologias Digitais da Informação e Comunicação) - Português Enem [Português com Letícia] | https://www.youtube.com/watch?v=sno1APgwBls",
+          "Tecnologias da Informação e Seus Impactos - Português - Descomplicando o Enem [Canal Futura] | https://www.youtube.com/watch?v=xnredDFDXXo"
+        ],
+        "references": [
+          "INEP. Matriz de Referência de Linguagens, Códigos e suas Tecnologias — Competências 1 e 9 (H1–H4 e H28–H30). Brasília: MEC/INEP, 2009.",
+          "BRASIL. Base Nacional Comum Curricular (BNCC) — Competência Geral 5 (Cultura Digital). Brasília: MEC, 2018.",
+          "ROJO, Roxane; MOURA, Eduardo (Orgs.). Multiletramentos na Escola. São Paulo: Parábola Editorial, 2012.",
+          "LÉVY, Pierre. Cibercultura. São Paulo: Editora 34, 1999.",
+          "HAN, Byung-Chul. No Enxame: perspectivas do digital. Petrópolis: Vozes, 2018."
+        ],
+        "ipeTopic": "Cultura Digital, Algoritmos e IA",
+        "ipeScore": 90.1,
+        "priorityTier": "MAXIMA",
+        "isEmerging": true,
+        "cycle": 3,
+        "prerequisites": [
+          "Competência leitora crítica",
+          "Gêneros digitais e multimodalidade"
+        ]
+      },
+      {
+        "title": "Gramática Contextualizada e Valor Semântico dos Tempos Verbais",
+        "content": "## Gramática Aplicada à Produção de Sentido no ENEM (C6 e C8)\n\nO ENEM **nunca cobra nomenclatura gramatical isolada** (como classificar orações subordinadas sem contexto). A gramática é avaliada como **recurso expressivo e estilístico**: por que o autor escolheu determinada forma verbal, pontuação ou regência e qual efeito de sentido essa escolha produz.\n\n### 1. Valor Semântico dos Tempos e Modos Verbais\n- **Pretérito Imperfeito do Indicativo (*cantava, fazia, era*) [+ Observado 2026]:** expressa ação contínua, habitual ou durativa no passado, sendo fundamental na construção da **memória afetiva**, nostalgia e descrição de cenários em crônicas e narrativas.\n- **Pretérito Perfeito (*cantou, fez*):** ação pontual e concluída no passado.\n- **Presente do Indicativo:** usado em textos científicos e jornalísticos para enunciar verdades permanentes (presente gnômico) ou aproximar um fato histórico do leitor (presente histórico).\n- **Futuro do Pretérito (*seria, poderia*):** indica hipótese, polidez, incerteza ou discurso reportado sem comprometimento direto do jornalista.\n- **Modo Imperativo:** marca central da função conativa/apelativa em campanhas publicitárias e textos injuntivos.\n\n### 2. Pontuação Expressiva e Escolhas Sintáticas\n- **Aspas:** podem assinalar citação direta, ironia, neologismo, gíria ou distanciamento crítico do autor em relação a um termo.\n- **Travessões e Parênteses:** intercalam comentários avaliativos, explicações ou adendos argumentativos.\n- **Voz Passiva e Indeterminação do Sujeito:** recurso de impessoalização e objetividade científica ou ocultamento deliberado do agente de uma ação social.\n\n### 3. Como Desarmar os Distratores (Relatório 4)\n- Quando a questão perguntar o efeito de um verbo ou sinal de pontuação, volte ao parágrafo original e identifique a **intenção comunicativa** (memória, ironia, dúvida, hábito), descartando alternativas que apenas repetem a regra normativa da gramática escolar.",
+        "videos": [
+          "TEMPOS VERBAIS: indicativo - Português para o Enem [Curso Enem Gratuito] | https://www.youtube.com/watch?v=Nh2j4Stk9yM",
+          "Português - ENEM - Efeitos de sentido dos Tempos Verbais I [Kultivi] | https://www.youtube.com/watch?v=YRsbpYiTHao"
+        ],
+        "references": [
+          "INEP. Matriz de Referência de Linguagens, Códigos e suas Tecnologias — Competências 6, 7 e 8. Brasília: MEC/INEP, 2009.",
+          "ANTUNES, Irandé. Muito além da gramática: por um ensino de línguas sem pedras no caminho. São Paulo: Parábola Editorial, 2007.",
+          "BECHARA, Evanildo. Moderna Gramática Portuguesa. 37. ed. Rio de Janeiro: Nova Fronteira, 2009.",
+          "NEVES, Maria Helena de Moura. Gramática de Usos do Português. 2. ed. São Paulo: Editora UNESP, 2011."
+        ],
+        "ipeTopic": "Gramática Contextualizada",
+        "ipeScore": 76.8,
+        "priorityTier": "ALTA",
+        "isEmerging": false,
+        "cycle": 3,
+        "prerequisites": [
+          "Leitura de enunciados longos",
+          "Identificação de gênero e propósito comunicativo"
+        ]
       }
     ]
   },
@@ -94,7 +223,16 @@
           "HOLLANDA, Heloísa Buarque de. 26 Poetas Hoje. Rio de Janeiro: Aeroplano, 2007. (Referência definitiva sobre a poesia marginal contemporânea)."
         ],
         "youtubeUrl": "https://www.youtube.com/watch?v=WGZFBePibF0",
-        "videoTitle": "Introdução à Literatura - Linha do Tempo das Escolas Literárias [Prof.  Noslen]"
+        "videoTitle": "Introdução à Literatura - Linha do Tempo das Escolas Literárias [Prof.  Noslen]",
+        "ipeTopic": "Realismo, Romantismo e Pré-Modernismo",
+        "ipeScore": 80.2,
+        "priorityTier": "ALTA",
+        "isEmerging": false,
+        "cycle": 3,
+        "prerequisites": [
+          "Interpretação textual e figuras de linguagem",
+          "Contexto histórico-cultural brasileiro"
+        ]
       },
       {
         "title": "O Modernismo Brasileiro (As Três Fases)",
@@ -111,7 +249,16 @@
           "HOLLANDA, Heloísa Buarque de. 26 Poetas Hoje. Rio de Janeiro: Aeroplano, 2007. (Referência definitiva sobre a poesia marginal contemporânea)."
         ],
         "youtubeUrl": "https://www.youtube.com/watch?v=FEx0rIcWhGY",
-        "videoTitle": "O MODERNISMO No Brasil | Literatura"
+        "videoTitle": "O MODERNISMO No Brasil | Literatura",
+        "ipeTopic": "Modernismo 30/45",
+        "ipeScore": 90.8,
+        "priorityTier": "MAXIMA",
+        "isEmerging": false,
+        "cycle": 2,
+        "prerequisites": [
+          "Interpretação textual e figuras de linguagem",
+          "Contexto histórico-cultural brasileiro"
+        ]
       },
       {
         "title": "Literatura Contemporânea (Anos 1960 até a Atualidade)",
@@ -128,7 +275,61 @@
           "HOLLANDA, Heloísa Buarque de. 26 Poetas Hoje. Rio de Janeiro: Aeroplano, 2007. (Referência definitiva sobre a poesia marginal contemporânea)."
         ],
         "youtubeUrl": "https://www.youtube.com/watch?v=dWmGwQCl32s",
-        "videoTitle": "Literatura Contemporânea [Prof. Noslen]"
+        "videoTitle": "Literatura Contemporânea [Prof. Noslen]",
+        "ipeTopic": "Contemporânea",
+        "ipeScore": 90.8,
+        "priorityTier": "MAXIMA",
+        "isEmerging": false,
+        "cycle": 2,
+        "prerequisites": [
+          "Interpretação textual e figuras de linguagem",
+          "Contexto histórico-cultural brasileiro"
+        ]
+      },
+      {
+        "title": "Intertextualidade, Dramaturgia Política e Literaturas Afro-Brasileira, Indígena e Lusófona",
+        "content": "## Diálogos Intertextuais, Teatro Político e Vozes Afro-Lusófonas (C5 — H15, H16 e H17)\n\nClassificado com **IPE 82,3 (Prioridade Máxima e Emergente 2027+)**, este eixo reflete a transformação recente da prova de Literatura do ENEM (2024–2026), que ampliou o cânone para incluir a produção afro-brasileira, indígena, periférica e das literaturas africanas de língua portuguesa, além do cruzamento entre textos literários e não literários.\n\n### 1. Literaturas Africanas em Língua Portuguesa e Afro-Brasileira [+ Observado 2024–2026]\n- **Prosa Angolana e Moçambicana:** autores como **Ondjaki** (*Os da Minha Rua*, *Bom Dia Camaradas* — cobrado no ENEM 2026), Pepetela, Luandino Vieira e Mia Couto articulam memória da infância, pós-colonialismo, oralidade e reinvenção lexical do português.\n- **Literatura Afro-Brasileira e Escrevivência:** Conceição Evaristo, Carolina Maria de Jesus (*Quarto de Despejo*), Lima Barreto, Solano Trindade e Itamar Vieira Junior (*Torto Arado*), tematizando memória ancestral, racismo estrutural e direito à terra.\n- **Literatura Indígena Contemporânea:** Ailton Krenak, Daniel Munduruku e Eliane Potiguara, contrapondo cosmologias originárias à lógica predatória moderna.\n\n### 2. Intertextualidade e Dramaturgia Política [+ Observado 2026]\n- **Diálogo entre Literatura e Gêneros Não Literários:** o ENEM 2026 cobrou a relação entre textos literários e documentos históricos, reportagens ou letras de canção, exigindo identificar convergência temática ou paródia/paráfrase.\n- **Dramaturgia Política Brasileira:** peças como *Calabar: o Elogio da Traição* (Chico Buarque e Ruy Guerra [+ Observado 2026]), *Gota d'Água* e *Morte e Vida Severina*, que utilizam episódios históricos para criticar o autoritarismo e a censura durante a Ditadura Militar.\n\n### 3. Como Desarmar os Distratores (Relatório 4)\n- **Contaminação Estética:** cuidado com alternativas que reduzem obras afro-lusófonas ou indígenas a *\"registro folclórico exótico\"*; a banca sempre valoriza sua dimensão estética, crítica e identitária.",
+        "videos": [
+          "Intertextualidade e Paráfrase [Prof Noslen] | https://www.youtube.com/watch?v=DS5r3S_jGY0",
+          "Literatura Negra - Brasil Escola | https://www.youtube.com/watch?v=6vCt4Fe9nSE"
+        ],
+        "references": [
+          "INEP. Matriz de Referência de Linguagens — Competência 5 (H15, H16 e H17). Brasília: MEC/INEP, 2009.",
+          "BRASIL. Lei nº 10.639/2003 e Lei nº 11.645/2008 (Obrigatoriedade da História e Cultura Afro-Brasileira e Indígena). Brasília, 2008.",
+          "DUARTE, Eduardo de Assis (Org.). Literatura e Afrodescendência no Brasil: antologia crítica. Belo Horizonte: Editora UFMG, 2011.",
+          "CHAVES, Rita. Angola e Moçambique: experiência colonial e territórios literários. São Paulo: Ateliê Editorial, 2005."
+        ],
+        "ipeTopic": "Intertextualidade/Afro-Lusófona",
+        "ipeScore": 82.3,
+        "priorityTier": "MAXIMA",
+        "isEmerging": true,
+        "cycle": 3,
+        "prerequisites": [
+          "Interpretação textual e figuras de linguagem",
+          "Contexto histórico-cultural brasileiro"
+        ]
+      },
+      {
+        "title": "Escolas Coloniais (Quinhentismo, Barroco e Arcadismo), Simbolismo e Parnasianismo",
+        "content": "## Literatura Colonial e Estéticas de Fim de Século (IPE 50,2 — Ciclo 4)\n\nEmbora possuam menor recorrência quantitativa que o Modernismo e a Literatura Contemporânea, as escolas coloniais e a transição do final do século XIX reaparecem no ENEM (como o **Simbolismo em 2025**) associadas ao patrimônio histórico e à tensão entre forma e subjetividade.\n\n### 1. Era Colonial: Quinhentismo, Barroco e Arcadismo\n- **Quinhentismo (1500–1601):** Literatura de Informação (crônicas de viagem, como a *Carta* de Pero Vaz de Caminha, sob olhar eurocêntrico) e Literatura Jesuítica de Catequese (autos teatrais e poemas de José de Anchieta).\n- **Barroco (1601–1768):** contexto da Contrarreforma e economia açucareira/aurífera; tensão entre **antropocentrismo (carpe diem)** e **teocentrismo (culpa cristã)**; figuras de oposição (antítese e paradoxo); **Cultismo** (jogo formal e sensorial de palavras) e **Conceptismo** (jogo lógico de ideias e raciocínio nos sermões de Padre Antônio Vieira); poesia lírica, sacra e satírica de Gregório de Matos.\n- **Arcadismo / Neoclassicismo (1768–1836):** influência do Iluminismo e contexto da Inconfidência Mineira em Vila Rica; busca de equilíbrio, simplicidade e razão; lemas latinos: *fugere urbem* (fuga da cidade), *locus amoenus* (refúgio bucólico idealizado), *inutilia truncat* (cortar o inútil) e *aurea mediocritas* (felicidade na vida simples). Autores: Tomás Antônio Gonzaga (*Marília de Dirceu*) e Cláudio Manuel da Costa.\n\n### 2. Parnasianismo vs. Simbolismo (Final do Séc. XIX)\n- **Parnasianismo:** *\"Arte pela Arte\"*, objetividade descritiva, culto à forma perfeita (soneto, métrica rígida, rimas ricas) e temática greco-romana (Olavo Bilac, Raimundo Correia, Alberto de Oliveira).\n- **Simbolismo [+ Observado 2025]:** reação antipositivista; subjetivismo profundo, musicalidade, **sinestesia** (cruzamento de sentidos), aliteração, misticismo, espiritualidade e dor existencial. Destaque para **Cruz e Sousa** (*Broquéis*, *Missal* — angústia racial e transcendência) e Alphonsus de Guimaraens.",
+        "videos": [
+          "Quinhentismo, Barroco e Arcadismo - Literatura e Artes para o ENEM [WBF Academy Português] | https://www.youtube.com/watch?v=aRjin323GAE",
+          "SIMBOLISMO - Resumo de Literatura para o Enem [Curso Enem Gratuito] | https://www.youtube.com/watch?v=3HTlVTjxvnQ"
+        ],
+        "references": [
+          "BOSI, Alfredo. História Concisa da Literatura Brasileira. 52. ed. São Paulo: Cultrix, 2017.",
+          "CANDIDO, Antonio. Formação da Literatura Brasileira: momentos decisivos. 15. ed. Rio de Janeiro: Ouro sobre Azul, 2014.",
+          "HANSEN, João Adolfo. A Sátira e o Engenho: Gregório de Matos e a Bahia do século XVII. São Paulo: Companhia das Letras, 1989."
+        ],
+        "ipeTopic": "Escolas Coloniais (Barroco/Arcadismo), Simbolismo e Parnasianismo",
+        "ipeScore": 50.2,
+        "priorityTier": "MEDIA",
+        "isEmerging": false,
+        "cycle": 4,
+        "prerequisites": [
+          "Interpretação textual e figuras de linguagem",
+          "Contexto histórico-cultural brasileiro"
+        ]
       }
     ]
   },
@@ -149,6 +350,15 @@
         "videos": [
           "Entenda a ESTRUTURA da REDAÇÃO do ENEM #NoENEMComNoslen | Professor Noslen | https://www.youtube.com/watch?v=CjUCTZstyK8",
           "Como elaborar CADA PARTE da sua redação do ENEM #NoENEMComNoslen | Professor Noslen | https://www.youtube.com/watch?v=MeKHJVPNV30"
+        ],
+        "ipeTopic": "Redação Nota 1000 — Cartilha INEP 2026",
+        "ipeScore": 100,
+        "priorityTier": "MAXIMA",
+        "isEmerging": false,
+        "cycle": 1,
+        "prerequisites": [
+          "Estrutura dissertativo-argumentativa",
+          "Domínio das 5 competências da Matriz de Redação INEP"
         ]
       },
       {
@@ -162,6 +372,15 @@
         "videos": [
           "Competência 1 da Redação Enem - Professor Noslen | https://www.youtube.com/watch?v=AMbFB_cFYek",
           "As cinco competências da redação do Enem - Brasil Escola | https://www.youtube.com/watch?v=QpHlgzZKyQM"
+        ],
+        "ipeTopic": "Redação Nota 1000 — Cartilha INEP 2026",
+        "ipeScore": 100,
+        "priorityTier": "MAXIMA",
+        "isEmerging": false,
+        "cycle": 1,
+        "prerequisites": [
+          "Estrutura dissertativo-argumentativa",
+          "Domínio das 5 competências da Matriz de Redação INEP"
         ]
       },
       {
@@ -175,6 +394,36 @@
         "videos": [
           "PROPOSTA DE INTERVENÇÃO  DO ENEM COMPLETA | https://www.youtube.com/watch?v=1mlMoLJpZmM",
           "Como fazer INTRODUÇÃO REDAÇÃO ENEM [Professor Noslen] | https://www.youtube.com/watch?v=WfP2bl5xb5E"
+        ],
+        "ipeTopic": "Redação Nota 1000 — Cartilha INEP 2026",
+        "ipeScore": 100,
+        "priorityTier": "MAXIMA",
+        "isEmerging": false,
+        "cycle": 1,
+        "prerequisites": [
+          "Estrutura dissertativo-argumentativa",
+          "Domínio das 5 competências da Matriz de Redação INEP"
+        ]
+      },
+      {
+        "title": "Cartilha INEP 2026: Repertório Produtivo vs. De Bolso, Constatar vs. Propor e 8 Eixos 2027+",
+        "content": "## Diretrizes Atualizadas da Cartilha do Participante INEP 2026\n\nA edição de 2026 da Cartilha do Participante do INEP trouxe alertas explícitos da banca corretora para combater fórmulas engessadas (\"esqueletos de cursinho\") nas Competências 2, 3 e 5.\n\n### 1. Competência 2: O Fim do \"Repertório de Bolso\" (Teto de 120 Pontos)\n- **O que é Repertório de Bolso:** citações genéricas memorizadas (ex.: *\"Modernidade Líquida de Zygmunt Bauman\"*, *\"Utopia de Thomas More\"*, *\"O homem é o lobo do homem de Hobbes\"*, *\"Art. 5º ou 6º da Constituição Federal\"*) encaixadas artificialmente na introdução sem vínculo real com o recorte específico do tema.\n- **Regra da Banca 2026:** para alcançar **160 ou 200 pontos na C2**, o repertório externo precisa ser **legitimado, pertinente ao tema e PRODUTIVO** — isto é, deve ser efetivamente interpretado e articulado à discussão dos argumentos ao longo do parágrafo. Repertórios meramente decorativos travam a C2 em **120 pontos**.\n\n### 2. Competência 3 e o Risco de Tangenciamento (Trava de 40 Pontos)\n- **Abordagem Completa vs. Tangenciamento:** toda frase temática do ENEM possui um **núcleo central** e **recortes qualificadores** (ex.: em 2026, *\"Perspectivas acerca do envelhecimento na sociedade brasileira\"*). Falar apenas de saúde ou previdência sem discutir o **envelhecimento** configura tangenciamento, travando **C2, C3 e C5 em no máximo 40 pontos cada**.\n\n### 3. Competência 5: \"Constatar vs. Propor\" e Checklist dos 5 Elementos\n- **Alerta \"Constatar vs. Propor\":** frases genéricas como *\"É preciso que o Estado invista mais\"* ou *\"A sociedade deve se conscientizar\"* apenas **constatam** um dever moral, sem formular uma proposta interventiva concreta (limitadas a 80 pontos).\n- **Os 5 Elementos Obrigatórios (40 pts cada = 200 pts):**\n  1. **Agente** (Quem executa? Ex.: Ministério da Saúde, MEC, ANPD, Secretarias Estaduais);\n  2. **Ação** (O que fará concretamente?);\n  3. **Meio / Modo** (Como será operacionalizado? *\"por meio de...\"*, *\"mediante...\"*);\n  4. **Efeito / Finalidade** (Qual resultado social alcançará? *\"a fim de...\"*);\n  5. **Detalhamento** (Explicação, exemplificação ou justificativa acoplada a um dos 4 elementos anteriores).\n\n### 4. Os 8 Eixos Estratégicos Projetados para 2027+\n1. Governança Digital, IA, Desinformação e Saúde Mental Digital;\n2. Emergência Climática, Justiça Ambiental, Água e Transição Justa;\n3. Saúde Coletiva, Neurodiversidade, Saúde Mental e SUS;\n4. Trabalho, Economia do Cuidado, Informalidade e Automação;\n5. Educação, Inclusão Escolar, Ciência e Combate à Evasão;\n6. Diversidade, Povos Tradicionais, Antirracismo e Patrimônio Imaterial;\n7. Cidade, Moradia, Mobilidade Urbana, Saneamento e Segurança Alimentar;\n8. Democracia, Direitos Humanos, Acesso à Justiça e Cidadania.",
+        "videos": [
+          "COMO UTILIZAR REPERTÓRIO SOCIOCULTURAL NA REDAÇÃO DO ENEM - Aula 04 [Suzana Luz Redação] | https://www.youtube.com/watch?v=M0jaVO1P8Lk",
+          "COMO FAZER REPERTÓRIO? - Os 5 Monstros da Redação - COMPETÊNCIA II [Prof. Henrique Araújo] | https://www.youtube.com/watch?v=HNsmhXBDe8Y"
+        ],
+        "references": [
+          "INEP. A Redação no ENEM 2026 — Cartilha do Participante. Brasília: Ministério da Educação / INEP, 2026.",
+          "INEP. Manual de Correção da Redação do ENEM: Competências 1 a 5. Brasília: MEC/INEP, 2024–2026."
+        ],
+        "ipeTopic": "Interpretação/Leitura",
+        "ipeScore": 100,
+        "priorityTier": "MAXIMA",
+        "isEmerging": false,
+        "cycle": 1,
+        "prerequisites": [
+          "Leitura de enunciados longos",
+          "Identificação de gênero e propósito comunicativo"
         ]
       }
     ]
@@ -200,7 +449,16 @@
           "MAGALDI, Sábato. Panorama do Teatro Brasileiro. São Paulo: Global Editora, 2004. (A obra essencial de referência sobre a história das artes cênicas no Brasil)."
         ],
         "youtubeUrl": "https://www.youtube.com/watch?v=U1xRLJIRRnM",
-        "videoTitle": "VANGUARDAS EUROPEIAS | QUER QUE DESENHE | DESCOMPLICA"
+        "videoTitle": "VANGUARDAS EUROPEIAS | QUER QUE DESENHE | DESCOMPLICA",
+        "ipeTopic": "Vanguardas e Modernismo nas Artes",
+        "ipeScore": 69.2,
+        "priorityTier": "ALTA",
+        "isEmerging": false,
+        "cycle": 3,
+        "prerequisites": [
+          "Leitura de imagem e multimodalidade",
+          "História cultural e patrimônio"
+        ]
       },
       {
         "title": "Arte Brasileira (Do Barroco à Arte Contemporânea)",
@@ -218,7 +476,16 @@
           "MAGALDI, Sábato. Panorama do Teatro Brasileiro. São Paulo: Global Editora, 2004. (A obra essencial de referência sobre a história das artes cênicas no Brasil)."
         ],
         "youtubeUrl": "https://www.youtube.com/watch?v=fmE10_5TqRo",
-        "videoTitle": "CORTES DOS AULÕES ENEM 2025: Arte Brasileira | Artes para o Enem | Mariane Martins"
+        "videoTitle": "CORTES DOS AULÕES ENEM 2025: Arte Brasileira | Artes para o Enem | Mariane Martins",
+        "ipeTopic": "Arte Contemporânea/Indígena/Afro",
+        "ipeScore": 87.6,
+        "priorityTier": "MAXIMA",
+        "isEmerging": true,
+        "cycle": 3,
+        "prerequisites": [
+          "Leitura de imagem e multimodalidade",
+          "História cultural e patrimônio"
+        ]
       },
       {
         "title": "Música Brasileira e Suas Conexões",
@@ -236,7 +503,16 @@
           "MAGALDI, Sábato. Panorama do Teatro Brasileiro. São Paulo: Global Editora, 2004. (A obra essencial de referência sobre a história das artes cênicas no Brasil)."
         ],
         "youtubeUrl": "https://www.youtube.com/watch?v=mzRA0ClbarQ",
-        "videoTitle": "O QUE É ARTE? | Resumo de Artes para o Enem - Professora Marianne Martins"
+        "videoTitle": "O QUE É ARTE? | Resumo de Artes para o Enem - Professora Marianne Martins",
+        "ipeTopic": "Patrimônio, Dança, Música e Teatro",
+        "ipeScore": 81.6,
+        "priorityTier": "ALTA",
+        "isEmerging": false,
+        "cycle": 3,
+        "prerequisites": [
+          "Leitura de imagem e multimodalidade",
+          "História cultural e patrimônio"
+        ]
       },
       {
         "title": "Teatro: Das Origens ao Teatro Brasileiro",
@@ -254,7 +530,39 @@
           "MAGALDI, Sábato. Panorama do Teatro Brasileiro. São Paulo: Global Editora, 2004. (A obra essencial de referência sobre a história das artes cênicas no Brasil)."
         ],
         "youtubeUrl": "https://www.youtube.com/watch?v=uxYH5hACrP4",
-        "videoTitle": "5 minutos sobre: Teatro Brasileiro"
+        "videoTitle": "5 minutos sobre: Teatro Brasileiro",
+        "ipeTopic": "Patrimônio, Dança, Música e Teatro",
+        "ipeScore": 81.6,
+        "priorityTier": "ALTA",
+        "isEmerging": false,
+        "cycle": 3,
+        "prerequisites": [
+          "Leitura de imagem e multimodalidade",
+          "História cultural e patrimônio"
+        ]
+      },
+      {
+        "title": "Arte Contemporânea, Instalações e Arte Indígena e Afro-Brasileira",
+        "content": "## Arte Contemporânea, Decolonialidade e Novas Poéticas Visuais (C4 — H12, H13 e H14)\n\nCom **IPE 87,6 (Prioridade Máxima e Emergente 2027+)**, a Arte Contemporânea é o tema número 1 de Artes no ENEM. A prova avalia a ruptura com o suporte tradicional (quadro/moldura) e o protagonismo das poéticas indígenas e afro-brasileiras no circuito artístico global.\n\n### 1. Linguagens da Arte Contemporânea\n- **Instalação e Site-Specific:** obras que ocupam e transformam o espaço arquitetônico, exigindo a imersão física e sensorial do espectador (ex.: Cildo Meireles, Ernesto Neto).\n- **Performance e Happening:** o corpo do artista como suporte direto da obra; caráter efêmero (não mercantil) e quebra da fronteira entre arte e vida (Lygia Pape, Artur Barrio).\n- **Ressignificação de Objetos Cotidianos e Abstração [+ Observado 2026]:** herança do *ready-made* de Duchamp e da gravura/abstração informal brasileira (**Renina Katz** — cobrada no ENEM 2026 pela dimensão lírica e social da gravura).\n- **Arte Conceitual e Intervenção Urbana:** a ideia e o questionamento institucional prevalecem sobre o acabamento técnico tradicional (grafite, lambe-lambe, projeções).\n\n### 2. Arte Indígena e Afro-Brasileira Contemporânea [+ Observado 2025–2026]\n- **Protagonismo Indígena nas Bienais [+ Observado 2026]:** coletivo **MAHKU (Movimento dos Artistas Huni Kuin)** na Bienal de Veneza, **Daiara Tukano**, Jaider Esbell e Denilson Baniwa — obras que unem cosmologia ancestral, cantos visuais (*kene*) e crítica à devastação ambiental e ao colonialismo dos museus.\n- **Arte Afro-Brasileira:** Rosana Paulino, Bispo do Rosário, Mestre Didi, Rubem Valentim e Maxwell Alexandre, resgatando memória da diáspora, corporeidade e sacralidade afro-atlântica.\n\n### 3. Como Desarmar os Distratores (Relatório 4)\n- O gabarito em Arte Contemporânea quase sempre aponta para a **desautomatização do olhar**, a **participação ativa do público**, a **ressignificação do espaço/objeto** ou a **valorização de epistemologias originárias/afrodescendentes**.",
+        "videos": [
+          "ARTE NO ENEM: o que mais cai? - Cortes dos Aulões do Enem - Artes [Curso Enem Gratuito] | https://www.youtube.com/watch?v=hoTeCeH2Jjs",
+          "Arte no Brasil (2/4): Arte contemporânea no Brasil - Mundo Artes - ENEM [MundoEdu ENEM] | https://www.youtube.com/watch?v=Sc6MSR9l1g0"
+        ],
+        "references": [
+          "INEP. Matriz de Referência de Linguagens — Competência 4 (H12, H13 e H14). Brasília: MEC/INEP, 2009.",
+          "ARCHER, Michael. Arte Contemporânea: uma história concisa. 2. ed. São Paulo: Martins Fontes, 2012.",
+          "CANTON, Katia. Temas da Arte Contemporânea: do moderno ao contemporâneo. São Paulo: WMF Martins Fontes, 2009.",
+          "FUNDAÇÃO BIENAL DE SÃO PAULO. Catálogos Educativos da 34ª e 35ª Bienal de São Paulo (Coreografias do Impossível). São Paulo, 2021–2023."
+        ],
+        "ipeTopic": "Arte Contemporânea/Indígena/Afro",
+        "ipeScore": 87.6,
+        "priorityTier": "MAXIMA",
+        "isEmerging": true,
+        "cycle": 3,
+        "prerequisites": [
+          "Leitura de imagem e multimodalidade",
+          "História cultural e patrimônio"
+        ]
       }
     ]
   },
@@ -279,7 +587,15 @@
           "ORGANIZAÇÃO MUNDIAL DA SAÚDE (OMS). Diretrizes da OMS para atividade física e comportamento sedentário. Genebra: OMS, 2020. (Documento científico oficial com recomendações globais de saúde)."
         ],
         "youtubeUrl": "https://www.youtube.com/watch?v=jGQ4AecYoE4",
-        "videoTitle": "CULTURA CORPORAL DO MOVIMENTO | Prof Davi Mendonça | Educação Física | Anota Aí | 1ª Temporada"
+        "videoTitle": "CULTURA CORPORAL DO MOVIMENTO | Prof Davi Mendonça | Educação Física | Anota Aí | 1ª Temporada",
+        "ipeTopic": "Esporte, Corpo e Sociedade",
+        "ipeScore": 88.1,
+        "priorityTier": "MAXIMA",
+        "isEmerging": false,
+        "cycle": 1,
+        "prerequisites": [
+          "Compreensão de cultura corporal e saúde coletiva"
+        ]
       },
       {
         "title": "Corpo, Padrões Estéticos e Sociedade",
@@ -297,7 +613,15 @@
           "ORGANIZAÇÃO MUNDIAL DA SAÚDE (OMS). Diretrizes da OMS para atividade física e comportamento sedentário. Genebra: OMS, 2020. (Documento científico oficial com recomendações globais de saúde)."
         ],
         "youtubeUrl": "https://www.youtube.com/watch?v=ugIQS0MIoMQ",
-        "videoTitle": "PADRÕES DE BELEZA | Atualidades para o Enem"
+        "videoTitle": "PADRÕES DE BELEZA | Atualidades para o Enem",
+        "ipeTopic": "Esporte, Corpo e Sociedade",
+        "ipeScore": 88.1,
+        "priorityTier": "MAXIMA",
+        "isEmerging": false,
+        "cycle": 1,
+        "prerequisites": [
+          "Compreensão de cultura corporal e saúde coletiva"
+        ]
       },
       {
         "title": "Saúde, Atividade Física e Aptidão",
@@ -315,7 +639,15 @@
           "ORGANIZAÇÃO MUNDIAL DA SAÚDE (OMS). Diretrizes da OMS para atividade física e comportamento sedentário. Genebra: OMS, 2020. (Documento científico oficial com recomendações globais de saúde)."
         ],
         "youtubeUrl": "https://www.youtube.com/watch?v=tdk750-F6G0",
-        "videoTitle": "Enem 2020 - Educação Física - Aptidão física e saúde"
+        "videoTitle": "Enem 2020 - Educação Física - Aptidão física e saúde",
+        "ipeTopic": "Saúde e Ativ. Física",
+        "ipeScore": 84.6,
+        "priorityTier": "MAXIMA",
+        "isEmerging": false,
+        "cycle": 1,
+        "prerequisites": [
+          "Compreensão de cultura corporal e saúde coletiva"
+        ]
       },
       {
         "title": "Esporte, Saúde e Mídias",
@@ -333,7 +665,15 @@
           "ORGANIZAÇÃO MUNDIAL DA SAÚDE (OMS). Diretrizes da OMS para atividade física e comportamento sedentário. Genebra: OMS, 2020. (Documento científico oficial com recomendações globais de saúde)."
         ],
         "youtubeUrl": "https://www.youtube.com/watch?v=OFyNwS37X7M",
-        "videoTitle": "ENEM 2025 Belém Questão 26 Resolvida | Educação Física: Linguagem Corporal"
+        "videoTitle": "ENEM 2025 Belém Questão 26 Resolvida | Educação Física: Linguagem Corporal",
+        "ipeTopic": "Esporte, Corpo e Sociedade",
+        "ipeScore": 88.1,
+        "priorityTier": "MAXIMA",
+        "isEmerging": false,
+        "cycle": 1,
+        "prerequisites": [
+          "Compreensão de cultura corporal e saúde coletiva"
+        ]
       }
     ]
   },
@@ -357,7 +697,16 @@
           "MATTE BON, Francisco. Gramática Comunicativa del Español. Madri: Edelsa, 1995. (Estudo do espanhol em uso e pragmática do discurso para leitura)."
         ],
         "youtubeUrl": "https://www.youtube.com/watch?v=dwz0zPtD16w",
-        "videoTitle": "AULÃO ENEM DE INTERPRETAÇÃO DE TEXTO | AULÃO DA SALVAÇÃO. Profe. Mercedes Bonorino"
+        "videoTitle": "AULÃO ENEM DE INTERPRETAÇÃO DE TEXTO | AULÃO DA SALVAÇÃO. Profe. Mercedes Bonorino",
+        "ipeTopic": "Inglês/Espanhol Leitura e Cultura",
+        "ipeScore": 92.8,
+        "priorityTier": "MAXIMA",
+        "isEmerging": false,
+        "cycle": 1,
+        "prerequisites": [
+          "Leitura instrumental e vocabulário em contexto",
+          "Gêneros textuais multimodais"
+        ]
       },
       {
         "title": "Inglês Instrumental para Leitura",
@@ -374,7 +723,16 @@
           "MATTE BON, Francisco. Gramática Comunicativa del Español. Madri: Edelsa, 1995. (Estudo do espanhol em uso e pragmática do discurso para leitura)."
         ],
         "youtubeUrl": "https://www.youtube.com/watch?v=0oNeqpLPJjU",
-        "videoTitle": "GANHE TEMPO NA INTERPRETAÇÃO DE TEXTO | Resumo de Inglês para o Enem"
+        "videoTitle": "GANHE TEMPO NA INTERPRETAÇÃO DE TEXTO | Resumo de Inglês para o Enem",
+        "ipeTopic": "Inglês/Espanhol Leitura e Cultura",
+        "ipeScore": 92.8,
+        "priorityTier": "MAXIMA",
+        "isEmerging": false,
+        "cycle": 1,
+        "prerequisites": [
+          "Leitura instrumental e vocabulário em contexto",
+          "Gêneros textuais multimodais"
+        ]
       },
       {
         "title": "Espanhol Instrumental para Leitura",
@@ -391,7 +749,16 @@
           "MATTE BON, Francisco. Gramática Comunicativa del Español. Madri: Edelsa, 1995. (Estudo do espanhol em uso e pragmática do discurso para leitura)."
         ],
         "youtubeUrl": "https://www.youtube.com/watch?v=sxzZphiJkug",
-        "videoTitle": "5 DICAS DE INTERPRETAÇÃO DE TEXTO DE ESPANHOL PARA O ENEM"
+        "videoTitle": "5 DICAS DE INTERPRETAÇÃO DE TEXTO DE ESPANHOL PARA O ENEM",
+        "ipeTopic": "Inglês/Espanhol Leitura e Cultura",
+        "ipeScore": 92.8,
+        "priorityTier": "MAXIMA",
+        "isEmerging": false,
+        "cycle": 1,
+        "prerequisites": [
+          "Leitura instrumental e vocabulário em contexto",
+          "Gêneros textuais multimodais"
+        ]
       },
       {
         "title": "Gêneros Textuais Recorrentes em Provas de Língua Estrangeira",
@@ -408,7 +775,38 @@
           "MATTE BON, Francisco. Gramática Comunicativa del Español. Madri: Edelsa, 1995. (Estudo do espanhol em uso e pragmática do discurso para leitura)."
         ],
         "youtubeUrl": "https://www.youtube.com/watch?v=9mbroHjR1qY",
-        "videoTitle": "CORTES DOS AULÕES ENEM 2025: Funções da Linguagem | Português para o Enem | Mercedes Bonorino"
+        "videoTitle": "CORTES DOS AULÕES ENEM 2025: Funções da Linguagem | Português para o Enem | Mercedes Bonorino",
+        "ipeTopic": "Inglês/Espanhol Leitura e Cultura",
+        "ipeScore": 92.8,
+        "priorityTier": "MAXIMA",
+        "isEmerging": false,
+        "cycle": 1,
+        "prerequisites": [
+          "Leitura instrumental e vocabulário em contexto",
+          "Gêneros textuais multimodais"
+        ]
+      },
+      {
+        "title": "Interculturalidade, Diáspora, Identidade Latino-Americana e Spanglish",
+        "content": "## Língua Estrangeira como Identidade, Fronteira e Resistência Cultural (C2 — H5 a H8)\n\nCom **IPE 92,8 (Prioridade Máxima — Ciclo 1)**, as 5 questões de Inglês ou Espanhol que abrem o 1º dia pertencem majoritariamente à **Zona Verde da TRI** (altas taxas de acerto nacional). Errar essas questões penaliza severamente a coerência da nota de Linguagens.\n\n### 1. Padrões Temáticos Dominantes em 2024–2026\n- **Hibridismo Linguístico e *Spanglish* [+ Observado 2026]:** poemas e relatos de autores chicanos, porto-riquenhos e latino-americanos nos EUA (ex.: Questão 04 de Inglês do ENEM 2026) que alternam inglês e espanhol (*code-switching*) não por falta de domínio, mas como **afirmação identitária bicultural** e resistência à assimilação forçada.\n- **Vozes Indígenas e Afro-Latinas no Espanhol [+ Observado 2024–2026]:** valorização de línguas originárias (quéchua, guarani, náuatle, mapudungun), gastronomia tradicional (milho, cacau), memória das ditaduras cone-sulistas e direitos territoriais na América Latina.\n- **Gêneros Multimodais (Cartuns, Tirinhas e Campanhas):** cruzamento entre linguagem verbal concisa e expressão facial/visual (Mafalda/Quino, Gaturro, cartuns do *The New Yorker*), exigindo captar **ironia** e **crítica a hábitos de consumo ou tecnologia**.\n\n### 2. Protocolo de Resolução Rápida (Zona Verde TRI)\n1. **Leia primeiro a fonte e o comando em português:** o comando já entrega o recorte temático do texto em língua estrangeira.\n2. **Localize os marcadores de contraste (*but, however, yet / pero, sin embargo, aunque*):** a tese principal quase sempre aparece imediatamente após o conector adversativo.\n3. **Atenção ao vocabulário polissêmico em contexto [+ Observado 2026]:** palavras simples (como *teach*, *one*, *save*, *carrera*, *embarazada*) assumem sentido específico dado pelo co-texto literário ou jornalístico.",
+        "videos": [
+          "Pré-Enem 2022 - Interpretação de Texto em Espanhol - Brasil Escola | https://www.youtube.com/watch?v=tL2_12lSj70",
+          "TÉCNICAS DE INTERPRETAÇÃO DE TEXTOS EM INGLÊS - ENEM - Prof. Rodrigo [Curso Enem Gratuito] | https://www.youtube.com/watch?v=TG9DjhSwT2k"
+        ],
+        "references": [
+          "INEP. Matriz de Referência de Linguagens — Competência 2 (H5, H6, H7 e H8). Brasília: MEC/INEP, 2009.",
+          "ANZALDÚA, Gloria. Borderlands / La Frontera: The New Mestiza. San Francisco: Aunt Lute Books, 1987.",
+          "RAJAGOPALAN, Kanavillil. Por uma linguística crítica: linguagem, identidade e a questão ética. São Paulo: Parábola Editorial, 2003."
+        ],
+        "ipeTopic": "Inglês/Espanhol Leitura e Cultura",
+        "ipeScore": 92.8,
+        "priorityTier": "MAXIMA",
+        "isEmerging": false,
+        "cycle": 1,
+        "prerequisites": [
+          "Leitura instrumental e vocabulário em contexto",
+          "Gêneros textuais multimodais"
+        ]
       }
     ]
   },
@@ -432,7 +830,16 @@
           "SKIDMORE, Thomas. Brasil: de Getúlio a Castelo (1930–1964) e Brasil: de Castelo a Tancredo (1964–1985). São Paulo: Paz e Terra. (Análise política e econômica detalhada da Era Vargas e do Regime Militar)."
         ],
         "youtubeUrl": "https://www.youtube.com/watch?v=FmGVa7W--mg",
-        "videoTitle": "Resumo de História: REPÚBLICA OLIGÁRQUICA (Débora Aladim)"
+        "videoTitle": "Resumo de História: REPÚBLICA OLIGÁRQUICA (Débora Aladim)",
+        "ipeTopic": "Brasil República",
+        "ipeScore": 95.7,
+        "priorityTier": "MAXIMA",
+        "isEmerging": false,
+        "cycle": 2,
+        "prerequisites": [
+          "Linha temporal macro (Colônia–Império–República)",
+          "Leitura e comparação de fontes históricas"
+        ]
       },
       {
         "title": "Brasil Império (1822–1889)",
@@ -449,7 +856,16 @@
           "SKIDMORE, Thomas. Brasil: de Getúlio a Castelo (1930–1964) e Brasil: de Castelo a Tancredo (1964–1985). São Paulo: Paz e Terra. (Análise política e econômica detalhada da Era Vargas e do Regime Militar)."
         ],
         "youtubeUrl": "https://www.youtube.com/watch?v=5Qqm8zwzw0s",
-        "videoTitle": "LIVE DE REVISÃO ENEM 2025 - BRASIL IMPÉRIO"
+        "videoTitle": "LIVE DE REVISÃO ENEM 2025 - BRASIL IMPÉRIO",
+        "ipeTopic": "Brasil Império",
+        "ipeScore": 84.7,
+        "priorityTier": "MAXIMA",
+        "isEmerging": false,
+        "cycle": 1,
+        "prerequisites": [
+          "Linha temporal macro (Colônia–Império–República)",
+          "Leitura e comparação de fontes históricas"
+        ]
       },
       {
         "title": "Era Vargas (1930–1945 / 1951–1954)",
@@ -466,7 +882,16 @@
           "SKIDMORE, Thomas. Brasil: de Getúlio a Castelo (1930–1964) e Brasil: de Castelo a Tancredo (1964–1985). São Paulo: Paz e Terra. (Análise política e econômica detalhada da Era Vargas e do Regime Militar)."
         ],
         "youtubeUrl": "https://www.youtube.com/watch?v=jQU6Ojetq8M",
-        "videoTitle": "TUDO QUE VOCÊ PRECISA SABER SOBRE A ERA VARGAS: tá longo, mas vale a pena! (Débora Aladim)"
+        "videoTitle": "TUDO QUE VOCÊ PRECISA SABER SOBRE A ERA VARGAS: tá longo, mas vale a pena! (Débora Aladim)",
+        "ipeTopic": "Brasil República",
+        "ipeScore": 95.7,
+        "priorityTier": "MAXIMA",
+        "isEmerging": false,
+        "cycle": 2,
+        "prerequisites": [
+          "Linha temporal macro (Colônia–Império–República)",
+          "Leitura e comparação de fontes históricas"
+        ]
       },
       {
         "title": "Ditadura Militar Brasileira (1964–1985)",
@@ -483,7 +908,16 @@
           "SKIDMORE, Thomas. Brasil: de Getúlio a Castelo (1930–1964) e Brasil: de Castelo a Tancredo (1964–1985). São Paulo: Paz e Terra. (Análise política e econômica detalhada da Era Vargas e do Regime Militar)."
         ],
         "youtubeUrl": "https://www.youtube.com/watch?v=0A8fvJKzhcc",
-        "videoTitle": "TUDO SOBRE A DITADURA MILITAR (1964-1985) - Débora Aladim"
+        "videoTitle": "TUDO SOBRE A DITADURA MILITAR (1964-1985) - Débora Aladim",
+        "ipeTopic": "Brasil República",
+        "ipeScore": 95.7,
+        "priorityTier": "MAXIMA",
+        "isEmerging": false,
+        "cycle": 2,
+        "prerequisites": [
+          "Linha temporal macro (Colônia–Império–República)",
+          "Leitura e comparação de fontes históricas"
+        ]
       },
       {
         "title": "Eixos Centrais de História Geral",
@@ -500,7 +934,16 @@
           "SKIDMORE, Thomas. Brasil: de Getúlio a Castelo (1930–1964) e Brasil: de Castelo a Tancredo (1964–1985). São Paulo: Paz e Terra. (Análise política e econômica detalhada da Era Vargas e do Regime Militar)."
         ],
         "youtubeUrl": "https://www.youtube.com/watch?v=cuHddXfinDE",
-        "videoTitle": "TODA A HISTÓRIA DO ENEM - REVISÃO (Débora Aladim)"
+        "videoTitle": "TODA A HISTÓRIA DO ENEM - REVISÃO (Débora Aladim)",
+        "ipeTopic": "Idade Contemporânea",
+        "ipeScore": 83.2,
+        "priorityTier": "MAXIMA",
+        "isEmerging": false,
+        "cycle": 2,
+        "prerequisites": [
+          "Linha temporal macro (Colônia–Império–República)",
+          "Leitura e comparação de fontes históricas"
+        ]
       },
       {
         "title": "Brasil Colônia: Economia Açucareira, Mineração e Escravidão",
@@ -514,6 +957,105 @@
         "videos": [
           "CICLO DO AÇÚCAR, ESCAMBO E ECONOMIA COLONIAL - HISTÓRIA DO BRASIL PELO BRASIL, Ep.3 (Débora Aladim) | https://www.youtube.com/watch?v=tHFfCDiV6Zg",
           "TODA A HISTÓRIA DO ENEM - REVISÃO (Débora Aladim) | https://www.youtube.com/watch?v=cuHddXfinDE"
+        ],
+        "ipeTopic": "Brasil Colônia/Escravidão",
+        "ipeScore": 92.5,
+        "priorityTier": "MAXIMA",
+        "isEmerging": false,
+        "cycle": 1,
+        "prerequisites": [
+          "Linha temporal macro (Colônia–Império–República)",
+          "Leitura e comparação de fontes históricas"
+        ]
+      },
+      {
+        "title": "Patrimônio, Memória, Museus, Quilombos Urbanos e História Afro-Indígena",
+        "content": "## Patrimônio Cultural, Memória Pública e Protagonismo Afro-Indígena (C1 — H1 a H5)\n\nCom **IPE 92,1 (Prioridade Máxima e Emergente 2027+)**, este é um dos tópicos mais recorrentes da prova de Ciências Humanas, conectando História, Antropologia, Artes e Direitos Constitucionais (Art. 215 e 216 da CF/1988).\n\n### 1. Patrimônio Material (\"Pedra e Cal\") vs. Patrimônio Imaterial\n- **Patrimônio Material:** conjuntos arquitetônicos, sítios arqueológicos, acervos museológicos e documentos físicos (tombamento pelo IPHAN, criado em 1937 sob influência modernista de Mário de Andrade e Rodrigo Melo Franco).\n- **Patrimônio Imaterial (Decreto nº 3.551/2000):** saberes, ofícios, festas, celebrações, formas de expressão e lugares (ex.: Roda de Capoeira, Samba de Roda do Recôncavo, Ofício das Baianas de Acarajé, Arte Kusiwa dos Wajãpi, Carimbó).\n- **Democratização da Memória:** passagem da preservação exclusiva de monumentos das elites coloniais/imperiais para o reconhecimento dos grupos historicamente subalternizados.\n\n### 2. Tópicos Cobrados no ENEM 2024–2026\n- **Museus, Arquivos e Gabinetes de Leitura no Século XIX [+ Observado 2026]:** o papel do IHGB (Instituto Histórico e Geográfico Brasileiro, 1838) e dos museus nacionais na construção de uma identidade oficial do Império.\n- **Quilombos Urbanos e Territórios Negros [+ Observado 2026]:** espaços de resistência, sociabilidade, auxílio mútuo (irmandades negras) e preservação cultural dentro das cidades coloniais e pós-abolição (ex.: Cais do Valongo, Pequena África no Rio de Janeiro, Quilombo do Cabula).\n- **Agência Histórica Indígena:** aldeamentos, guerras guaraníticas, Santidade de Jaguaripe e movimentos contemporâneos pela demarcação de terras.\n\n### 3. Como Desarmar os Distratores (Relatório 4)\n- Rejeite alternativas que afirmem que o registro do patrimônio imaterial *\"substitui o tombamento arquitetônico\"* ou tem finalidade *\"meramente mercadológica/turística\"*. O foco do INEP é sempre **identidade, memória coletiva e cidadania cultural**.",
+        "videos": [
+          "Patrimônio, Cultura e Memória no Enem - Brasil Escola | https://www.youtube.com/watch?v=WkfH_IjDHk8",
+          "PATRIMÔNIO CULTURAL: conceito, história e tipos - Cortes dos Aulões Enem [Curso Enem Gratuito] | https://www.youtube.com/watch?v=_bjGPdzbNHQ"
+        ],
+        "references": [
+          "INEP. Matriz de Referência de Ciências Humanas e suas Tecnologias — Competência 1 (H1 a H5). Brasília: MEC/INEP, 2009.",
+          "BRASIL. Constituição da República Federativa do Brasil de 1988 (Artigos 215 e 216) e Decreto nº 3.551/2000.",
+          "FUNARI, Pedro Paulo; PELEGRINI, Sandra C. A. Patrimônio Histórico e Cultural. Rio de Janeiro: Zahar, 2006.",
+          "SCHWARCZ, Lilia Moritz. O Espetáculo das Raças: cientistas, instituições e questão racial no Brasil (1870–1930). São Paulo: Companhia das Letras, 1993."
+        ],
+        "ipeTopic": "Patrimônio/Memória Afro-Indígena",
+        "ipeScore": 92.1,
+        "priorityTier": "MAXIMA",
+        "isEmerging": true,
+        "cycle": 3,
+        "prerequisites": [
+          "Linha temporal macro (Colônia–Império–República)",
+          "Leitura e comparação de fontes históricas"
+        ]
+      },
+      {
+        "title": "Idade Moderna: Renascimento, Reforma, Absolutismo, Iluminismo e Expansão Marítima",
+        "content": "## Transformações da Modernidade Europeia e Atlântica (Séculos XV–XVIII) — IPE 80,8\n\nA transição do mundo medieval para a Idade Moderna é cobrada no ENEM pela articulação entre **expansão comercial**, **formação dos Estados Nacionais**, **racionalismo científico** e **encontro/conquista colonial**.\n\n### 1. Renascimento Cultural e Científico e Reformas Religiosas\n- **Humanismo e Racionalismo:** antropocentrismo, valorização da observação empírica, heliocentrismo (Copérnico, Galileu) e imprensa de Gutenberg, coexistindo com a religiosidade (não foi um movimento ateu).\n- **Reforma Protestante (Lutero, Calvino, Henrique VIII) e Contrarreforma Católica (Concílio de Trento, 1545):** quebra do monopólio espiritual de Roma, ética calvinista de valorização do trabalho e criação da Companhia de Jesus (jesuítas), fundamental na colonização da América.\n\n### 2. Absolutismo, Mercantilismo e Expansão Marítima\n- **Estado Absolutista:** centralização do poder real (exército permanente, burocracia, tributação unificada), legitimada por teóricos como Bossuet (direito divino) e Thomas Hobbes (*Leviatã* — contrato social pela segurança).\n- **Práticas Mercantilistas:** metalismo (bulionismo), balança comercial favorável, protecionismo alfandegário (Colbertismo) e **Pacto Colonial (Exclusivo Metropolitano)** sobre as colônias atlânticas.\n\n### 3. Iluminismo e Crise do Antigo Regime (Século XVIII)\n- Crítica ao absolutismo, ao mercantilismo e à intolerância religiosa: **Montesquieu** (tripartição dos poderes), **Voltaire** (liberdade de expressão), **Rousseau** (soberania popular), **Adam Smith** (liberalismo econômico) e **Diderot/D'Alembert** (*Enciclopédia*).\n- Impacto direto na Revolução Francesa (1789), Independência dos EUA (1776), Revolução Haitiana (1791) e Conjurações Mineira (1789) e Baiana (1798).",
+        "videos": [
+          "IDADE MODERNA - RESUMO PARA O ENEM [Dáskalos] | https://www.youtube.com/watch?v=pHCXdGZeouw",
+          "ENEM, História Geral - Marcos Iniciais da idade moderna: Absolutismo e mercantilismo | https://www.youtube.com/watch?v=78JTnHkjU9M"
+        ],
+        "references": [
+          "INEP. Matriz de Referência de Ciências Humanas e suas Tecnologias — Competências 1, 2 e 5. Brasília: MEC/INEP, 2009.",
+          "HOBSBAWM, Eric. A Era das Revoluções (1789–1848). Rio de Janeiro: Paz e Terra, 2012.",
+          "BOXER, Charles R. O Império Marítimo Português (1415–1825). São Paulo: Companhia das Letras, 2002.",
+          "BIGNOTTO, Newton (Org.). Pensar a República. Belo Horizonte: Editora UFMG, 2000."
+        ],
+        "ipeTopic": "Idade Moderna — Iluminismo e Navegações",
+        "ipeScore": 80.8,
+        "priorityTier": "ALTA",
+        "isEmerging": false,
+        "cycle": 3,
+        "prerequisites": [
+          "Linha temporal macro (Colônia–Império–República)",
+          "Leitura e comparação de fontes históricas"
+        ]
+      },
+      {
+        "title": "Idade Média: Feudalismo, Igreja, Universidades e Cruzadas",
+        "content": "## Mundo Medieval no ENEM (C1 e C5 | IPE 73,2 — Ciclo 3)\n\nO ENEM aborda a Idade Média desconstruindo o mito iluminista de \"Idade das Trevas\" e destacando o patrimônio arquitetônico, o surgimento das universidades, o papel dos mosteiros e a síntese cultural entre os mundos romano, germânico, bizantino e islâmico.\n\n### 1. Estrutura Feudal (Séculos V–XV)\n- **Política:** descentralização do poder real e laços pessoais de **suserania e vassalagem** (benefício/feudo em troca de fidelidade militar).\n- **Economia e Sociedade Estamental:** economia agrária senhorial (manso senhorial, manso servil e terras comunais) e obrigações servis (**corveia** — trabalho gratuito nas terras do senhor; **talha** — parte da produção agrícola; **banalidades** — taxa pelo uso do moinho/forno do feudo; **mão-morta** — taxa de herança).\n\n### 2. Cultura Medieval, Igreja Católica e Papel da Mulher\n- **Mosteiros e Universidades:** preservação de manuscritos greco-latinos pelos **monges copistas**, surgimento das **universidades medievais** (Bolonha, Paris, Oxford, Coimbra), arquitetura **românica** (paredes grossas, arcos plenos, horizontalidade) e **gótica** (arcos ogivais, vitrais coloridos, verticalidade urbana).\n- **Baixa Idade Média (Séculos XI–XV):** Cruzadas, reabertura do Mediterrâneo, renascimento comercial e urbano (burgos, guildas/corporações de ofício, feiras de Champagne) e crise do século XIV (Peste Negra, Guerra dos Cem Anos e revoltas camponesas — *Jacqueries*).",
+        "videos": [
+          "REVISÃO DE FEUDALISMO PARA O ENEM E VESTIBULARES [Parabólica] | https://www.youtube.com/watch?v=rizBR5gC0W4",
+          "BAIXA IDADE MÉDIA - Cortes dos Aulões do Enem - História [Curso Enem Gratuito] | https://www.youtube.com/watch?v=ge1vR_FTeI0"
+        ],
+        "references": [
+          "INEP. Matriz de Referência de Ciências Humanas e suas Tecnologias — Competências 1 e 5. Brasília: MEC/INEP, 2009.",
+          "LE GOFF, Jacques. A Civilização do Ocidente Medieval. Petrópolis: Vozes, 2016.",
+          "FRANCO JÚNIOR, Hilário. A Idade Média: nascimento do Ocidente. São Paulo: Brasiliense, 2006."
+        ],
+        "ipeTopic": "Idade Média — Feudalismo e Igreja",
+        "ipeScore": 73.2,
+        "priorityTier": "ALTA",
+        "isEmerging": false,
+        "cycle": 3,
+        "prerequisites": [
+          "Linha temporal macro (Colônia–Império–República)",
+          "Leitura e comparação de fontes históricas"
+        ]
+      },
+      {
+        "title": "História Antiga: Grécia (Democracia Ateniense), Roma (República e Direito) e Oriente",
+        "content": "## Antiguidade Oriental e Clássica no ENEM (C1 e C5 | IPE 63,0 — Ciclo 4)\n\nO ENEM cobra a Antiguidade sempre por comparação com o presente: **cidadania e democracia direta em Atenas**, **direito escrito e república em Roma**, **escravidão antiga vs. moderna** e **sociedades hidráulicas do Oriente Próximo**.\n\n### 1. Antiguidade Oriental (Egito e Mesopotâmia — Crescente Fértil)\n- **Modo de Produção Asiático (Sociedades Hidráulicas):** controle estatal das cheias dos rios Nilo, Tigre e Eufrates para irrigação agrícola; poder teocrático (Faraó/Patesi).\n- **Código de Hamurabi (Babilônia):** compilação de leis escritas baseada no princípio de Talião (*\"olho por olho, dente por dente\"*) com penas diferenciadas conforme o estamento social da vítima e do agressor.\n\n### 2. Grécia Antiga (Atenas vs. Esparta e Período Helenístico)\n- **Democracia Direta Ateniense (Século V a.C. — Péricles):** participação direta dos cidadãos na *Eclésia* (Assembleia) na *Ágora*, com **isonomia** (igualdade perante a lei) e **isegoria** (direito à palavra pública). **Limitação estrutural:** cidadania restrita a homens livres adultos filhos de pai e mãe atenienses (~10% da população), **excluindo mulheres, metecos (estrangeiros) e escravizados**.\n- **Helenismo (Alexandre, o Grande):** fusão entre a cultura grega clássica e as culturas orientais (persa, egípcia, mesopotâmica), com centros científicos como a Biblioteca de Alexandria.\n\n### 3. Roma Antiga (Monarquia, República e Império)\n- **República Romana (509–27 a.C.):** Senado (oligarquia patrícia) e **lutas sociais da plebe** que conquistaram os **Tribunos da Plebe**, a **Lei das Doze Tábuas** (primeira legislação escrita romana) e a Lei Licínia/Canuleia.\n- **Império Romano e Crise:** expansão territorial, escravismo em larga escala, política do *\"pão e circo\"*, engenharia pública (aquedutos, estradas), ascensão do Cristianismo (Édito de Milão e Édito de Tessalônica) e fragmentação do Império Romano do Ocidente (476 d.C.).",
+        "videos": [
+          "REVISÃO DE GRÉCIA E ROMA PARA O ENEM E VESTIBULARES [Parabólica] | https://www.youtube.com/watch?v=vmXeFF5Gudo",
+          "A GRÉCIA ANTIGA [Parabólica] | https://www.youtube.com/watch?v=HI1RKfic_yE"
+        ],
+        "references": [
+          "INEP. Matriz de Referência de Ciências Humanas e suas Tecnologias — Competências 1 e 5. Brasília: MEC/INEP, 2009.",
+          "FINLEY, Moses I. Democracia Antiga e Moderna. Rio de Janeiro: Graal, 1988.",
+          "FUNARI, Pedro Paulo. Grécia e Roma. São Paulo: Contexto, 2002."
+        ],
+        "ipeTopic": "História Antiga — Grécia, Roma e Oriente",
+        "ipeScore": 63,
+        "priorityTier": "MEDIA",
+        "isEmerging": false,
+        "cycle": 4,
+        "prerequisites": [
+          "Linha temporal macro (Colônia–Império–República)",
+          "Leitura e comparação de fontes históricas"
         ]
       }
     ]
@@ -538,7 +1080,16 @@
           "MAGNOLI, Demétrio. Geopolítica do Brasil. São Paulo: Contexto, 2008. (Análise estruturada sobre fronteiras, relações internacionais e formação territorial brasileira)."
         ],
         "youtubeUrl": "https://www.youtube.com/watch?v=9UnL4rdxIjI",
-        "videoTitle": "Geografia no Enem 2026: o que MAIS CAI (Espaço Agrário, Urbano e Geopolítica) | Aulão Completo"
+        "videoTitle": "Geografia no Enem 2026: o que MAIS CAI (Espaço Agrário, Urbano e Geopolítica) | Aulão Completo",
+        "ipeTopic": "Urbanização",
+        "ipeScore": 93.6,
+        "priorityTier": "MAXIMA",
+        "isEmerging": false,
+        "cycle": 1,
+        "prerequisites": [
+          "Leitura de mapas, escalas e gráficos",
+          "Noção espacial dos domínios morfoclimáticos"
+        ]
       },
       {
         "title": "Globalização e Divisão Internacional do Trabalho",
@@ -555,7 +1106,16 @@
           "MAGNOLI, Demétrio. Geopolítica do Brasil. São Paulo: Contexto, 2008. (Análise estruturada sobre fronteiras, relações internacionais e formação territorial brasileira)."
         ],
         "youtubeUrl": "https://www.youtube.com/watch?v=QGvwWyP1S4o",
-        "videoTitle": "Globalização (AULA COMPLETA) | Ricardo Marcílio"
+        "videoTitle": "Globalização (AULA COMPLETA) | Ricardo Marcílio",
+        "ipeTopic": "Geopolítica/Recursos Estratégicos",
+        "ipeScore": 89.2,
+        "priorityTier": "MAXIMA",
+        "isEmerging": true,
+        "cycle": 3,
+        "prerequisites": [
+          "Leitura de mapas, escalas e gráficos",
+          "Noção espacial dos domínios morfoclimáticos"
+        ]
       },
       {
         "title": "Geopolítica Contemporânea",
@@ -572,7 +1132,16 @@
           "MAGNOLI, Demétrio. Geopolítica do Brasil. São Paulo: Contexto, 2008. (Análise estruturada sobre fronteiras, relações internacionais e formação territorial brasileira)."
         ],
         "youtubeUrl": "https://www.youtube.com/watch?v=QGvwWyP1S4o",
-        "videoTitle": "Globalização (AULA COMPLETA) | Ricardo Marcílio"
+        "videoTitle": "Globalização (AULA COMPLETA) | Ricardo Marcílio",
+        "ipeTopic": "Geopolítica/Recursos Estratégicos",
+        "ipeScore": 89.2,
+        "priorityTier": "MAXIMA",
+        "isEmerging": true,
+        "cycle": 3,
+        "prerequisites": [
+          "Leitura de mapas, escalas e gráficos",
+          "Noção espacial dos domínios morfoclimáticos"
+        ]
       },
       {
         "title": "Meio Ambiente e Dinâmicas Ecológicas",
@@ -589,7 +1158,16 @@
           "MAGNOLI, Demétrio. Geopolítica do Brasil. São Paulo: Contexto, 2008. (Análise estruturada sobre fronteiras, relações internacionais e formação territorial brasileira)."
         ],
         "youtubeUrl": "https://www.youtube.com/watch?v=7av6Btf7umg",
-        "videoTitle": "Problemas ambientais Urbanos | AULA COMPLETA | Ricardo Marcílio"
+        "videoTitle": "Problemas ambientais Urbanos | AULA COMPLETA | Ricardo Marcílio",
+        "ipeTopic": "Meio Ambiente/Clima",
+        "ipeScore": 96.2,
+        "priorityTier": "MAXIMA",
+        "isEmerging": true,
+        "cycle": 3,
+        "prerequisites": [
+          "Leitura de mapas, escalas e gráficos",
+          "Noção espacial dos domínios morfoclimáticos"
+        ]
       },
       {
         "title": "Climatologia e Biomas Brasileiros (Domínios Morfoclimáticos)",
@@ -602,6 +1180,82 @@
         "videos": [
           "Clima do Brasil (Aula completa) | Ricardo Marcílio | https://www.youtube.com/watch?v=bEQz0HijQpA",
           "Climas do mundo (Aula completa) | Ricardo Marcílio | https://www.youtube.com/watch?v=EGNL57rlUaw"
+        ],
+        "ipeTopic": "Geografia Física — Geologia, Relevo, Clima e Solos",
+        "ipeScore": 81.3,
+        "priorityTier": "ALTA",
+        "isEmerging": false,
+        "cycle": 3,
+        "prerequisites": [
+          "Leitura de mapas, escalas e gráficos",
+          "Noção espacial dos domínios morfoclimáticos"
+        ]
+      },
+      {
+        "title": "Espaço Agrário: Modernização Conservadora, Agronegócio, Agroecologia e Segurança Alimentar",
+        "content": "## Geografia Agrária Brasileira e Mundial (C4 e C6 — H16 a H20, H26 a H30)\n\nCom **IPE 93,5 (Prioridade Máxima — Ciclo 2)**, o Espaço Agrário aparece em todas as edições do ENEM, contrastando a expansão tecnológica do agronegócio com a concentração fundiária, a agricultura familiar e os conflitos socioambientais.\n\n### 1. Modernização Conservadora e Estrutura Fundiária\n- **Revolução Verde e Modernização Conservadora (Anos 1960–1980):** mecanização, pacotes agroquímicos (fertilizantes e agrotóxicos) e biotecnologia (sementes transgênicas) elevaram a produtividade sem realizar reforma agrária, mantendo o **latifúndio historicamente concentrado** (herança das sesmarias e da Lei de Terras de 1850) e acelerando o êxodo rural.\n- **Expansão da Fronteira Agrícola (MATOPIBA e Arco do Desmatamento):** avanço da soja e da pecuária sobre o Cerrado e a borda sul da Amazônia, gerando pressão sobre recursos hídricos, compactação/erosão de solos e **salinização por irrigação mal manejada em áreas semiáridas [+ Observado 2026]**.\n\n### 2. Agronegócio vs. Agricultura Familiar e Segurança Alimentar [+ Observado 2026]\n- **Paradoxo da Fome e Commodities [+ Observado 2026]:** coexistência entre recordes de exportação de grãos/proteína animal e insegurança alimentar, explicada pela priorização de *commodities* de exportação e desigualdade de renda.\n- **Agricultura Familiar e Agroecologia:** responsável por parcela expressiva do abastecimento alimentar interno e da ocupação de mão de obra no campo; sistemas agroflorestais (SAFs), rotação de culturas, fixação biológica de nitrogênio e reforma agrária / movimentos sociais do campo (MST, povos tradicionais, demarcação de terras indígenas e quilombolas).",
+        "videos": [
+          "ESPAÇO RURAL BRASILEIRO - Resumo de Geografia para o Enem [Curso Enem Gratuito] | https://www.youtube.com/watch?v=DQayIlyi5LU",
+          "Transformações do espaço agrário brasileiro [Descomplica] | https://www.youtube.com/watch?v=63cgGmoW7ok"
+        ],
+        "references": [
+          "INEP. Matriz de Referência de Ciências Humanas e suas Tecnologias — Competências 4 e 6. Brasília: MEC/INEP, 2009.",
+          "OLIVEIRA, Ariovaldo Umbelino de. A Geografia das Lutas no Campo. São Paulo: Contexto, 2001.",
+          "DELGADO, Guilherme Costa. Do Capital Financeiro na Agricultura à Economia do Agronegócio. Porto Alegre: Editora da UFRGS, 2012.",
+          "IBGE. Censo Agropecuário: Resultados Definitivos. Rio de Janeiro: IBGE, 2019."
+        ],
+        "ipeTopic": "Espaço Agrário",
+        "ipeScore": 93.5,
+        "priorityTier": "MAXIMA",
+        "isEmerging": false,
+        "cycle": 2,
+        "prerequisites": [
+          "Leitura de mapas, escalas e gráficos",
+          "Noção espacial dos domínios morfoclimáticos"
+        ]
+      },
+      {
+        "title": "Fontes de Energia, Transição Energética, Hidrogênio Verde e Minerais Estratégicos",
+        "content": "## Matriz Energética, Transição Verde e Geopolítica dos Recursos (C2, C4 e C6)\n\nCom **IPE 84,8 (Prioridade Máxima e Emergente 2027+)**, a questão energética no ENEM (2024–2026) vai além de listar fontes renováveis e fósseis: a banca cobra os **impactos socioambientais das próprias energias limpas** e a **geopolítica das cadeias minerais**.\n\n### 1. Matriz Elétrica vs. Matriz Energética Brasileira\n- **Matriz Elétrica (Geração de Eletricidade):** predominantemente renovável (~85%+), liderada pela **hidreletricidade**, com rápida expansão das fontes **eólica** (Nordeste e Sul) e **solar fotovoltaica** (geração centralizada e distribuída), além da biomassa (bagaço de cana).\n- **Matriz Energética Total (Inclui Transportes e Indústria):** forte presença de derivados de petróleo (diesel e gasolina no modal rodoviário), equilibrada pelo etanol, biodiesel e gás natural.\n\n### 2. Temas Emergentes Cobrados em 2025–2026\n- **Ciclo de Vida e Descarte de Painéis Solares e Baterias [+ Observado 2026]:** necessidade de logística reversa e reciclagem de metais pesados e silício ao fim da vida útil de módulos fotovoltaicos.\n- **Terras-Raras, Lítio e Cadeia Mineral Estratégica [+ Observado 2026]:** concentração do refino químico de terras-raras na China e disputa geopolítica por insumos de turbinas eólicas, carros elétricos e semicondutores.\n- **Gargalos Marítimos do Petróleo (Estreito de Ormuz e Bab el-Mandeb) [+ Observado 2026]:** vulnerabilidade das rotas globais de hidrocarbonetos no Oriente Médio.\n- **Impactos Locais de Renováveis:** hidrelétricas a fio d'água vs. grandes reservatórios (alteração do regime fluvial, emissão de metano por biomassa submersa e deslocamento de populações ribeirinhas/indígenas); conflitos fundiários e ruído em parques eólicos.",
+        "videos": [
+          "FONTES DE ENERGIA E MATRIZES ENERGÉTICAS - Resumo de Geografia para o Enem [Curso Enem Gratuito] | https://www.youtube.com/watch?v=rhYtEp6qInk",
+          "FONTES DE ENERGIA - Cortes dos Aulões do Enem - Geografia [Curso Enem Gratuito] | https://www.youtube.com/watch?v=Bls6ACgNoI4"
+        ],
+        "references": [
+          "INEP. Matriz de Referência de Ciências Humanas e suas Tecnologias — Competências 2, 4 e 6. Brasília: MEC/INEP, 2009.",
+          "EPE (Empresa de Pesquisa Energética). Balanço Energético Nacional (BEN). Brasília: MME/EPE, 2025.",
+          "GOLDEMBERG, José; LUCON, Oswaldo. Energia, Meio Ambiente e Desenvolvimento. 3. ed. São Paulo: Edusp, 2012."
+        ],
+        "ipeTopic": "Fontes de Energia/Transição",
+        "ipeScore": 84.8,
+        "priorityTier": "MAXIMA",
+        "isEmerging": true,
+        "cycle": 3,
+        "prerequisites": [
+          "Leitura de mapas, escalas e gráficos",
+          "Noção espacial dos domínios morfoclimáticos"
+        ]
+      },
+      {
+        "title": "Cartografia Temática, Mapas Esquemáticos, Projeções e Dinâmica Demográfica",
+        "content": "## Linguagem Cartográfica e Transição Demográfica (C2 e C4 — IPE 72,4)\n\n### 1. Cartografia, Escalas, Projeções e Mapas Esquemáticos\n- **Escala Cartográfica ($E = d / D$):**\n  - **Escala Grande (ex.: 1:5.000):** denominador pequeno, área retratada pequena (bairro/planta urbana) e **grande riqueza de detalhes**.\n  - **Escala Pequena (ex.: 1:50.000.000):** denominador grande, área retratada continental/mundial e **pequeno detalhamento**.\n  - **Atenção para Áreas ($E_{\\text{área}} = (d/D)^2$):** se a escala linear é $1:k$, a razão entre a área no mapa e a área real é $1:k^2$.\n- **Projeções Cartográficas e Ideologia:** Mercator (cilíndrica conforme — preserva ângulos/formas e amplia áreas de altas latitudes, visão eurocêntrica), Peters (cilíndrica equivalente — preserva proporção de áreas, destacando o Sul Global) e Azimutal Equidistante (logotipo da ONU).\n- **Mapas Esquemáticos e Topológicos [+ Observado 2026]:** como o **mapa do metrô de Londres de Harry Beck** (cobrado no ENEM 2026), que sacrifica a escala métrica e as distâncias reais para priorizar a **conectividade funcional e a clareza de orientação do usuário**.\n- **Curvas de Nível (Isolinhas de Altitude):** linhas muito próximas indicam **vertente íngreme (alta declividade)**; linhas afastadas indicam **relevo plano/suave**.\n\n### 2. Demografia Brasileira e Mundial\n- **Transição Demográfica Acelerada no Brasil:** queda abrupta da taxa de fecundidade (< 1,6 filho por mulher, abaixo da taxa de reposição de 2,1) combinada ao aumento da expectativa de vida.\n- **Envelhecimento Populacional (Tema da Redação e Questões 2026):** estreitamento da base e alargamento do topo da pirâmide etária, fim progressivo do **bônus demográfico**, pressão sobre a Previdência Social, o SUS e a economia do cuidado.\n- **Migrações Contemporâneas:** migração de retorno no Brasil, pendularidade metropolitana, refugiados climáticos/geopolíticos e xenofobia.",
+        "videos": [
+          "Projeções Cartográficas - Brasil Escola | https://www.youtube.com/watch?v=9mySKrQgeXo",
+          "DEMOGRAFIA E TRANSIÇÃO DEMOGRÁFICA - Resumo de Geografia Enem [Curso Enem Gratuito] | https://www.youtube.com/watch?v=pQbVa6mO8kI"
+        ],
+        "references": [
+          "INEP. Matriz de Referência de Ciências Humanas e suas Tecnologias — Competências 2 e 4. Brasília: MEC/INEP, 2009.",
+          "IBGE. Censo Demográfico 2022: População e Domicílios. Rio de Janeiro: IBGE, 2023.",
+          "ARCHELA, Rosely Sampaio; THÉRY, Hervé. Orientação Metodológica para Construção e Leitura de Mapas Temáticos. Confins, n. 3, 2008."
+        ],
+        "ipeTopic": "Cartografia e Demografia",
+        "ipeScore": 72.4,
+        "priorityTier": "ALTA",
+        "isEmerging": false,
+        "cycle": 3,
+        "prerequisites": [
+          "Leitura de mapas, escalas e gráficos",
+          "Noção espacial dos domínios morfoclimáticos"
         ]
       }
     ]
@@ -626,7 +1280,16 @@
           "WEFFORT, Francisco (Org.). Os Clássicos da Política (Vols. 1 e 2). São Paulo: Ática, 2006. (Coletânea com análises e excertos diretos de Maquiavel, Hobbes, Locke, Rousseau, Montesquieu e Marx)."
         ],
         "youtubeUrl": "https://www.youtube.com/watch?v=3H7JZNj8YKE",
-        "videoTitle": "Filosofia - Filosofia Clássica"
+        "videoTitle": "Filosofia - Filosofia Clássica",
+        "ipeTopic": "Filosofia Antiga",
+        "ipeScore": 91.4,
+        "priorityTier": "MAXIMA",
+        "isEmerging": false,
+        "cycle": 1,
+        "prerequisites": [
+          "Leitura conceitual de textos filosóficos",
+          "Mapa histórico dos filósofos clássicos e modernos"
+        ]
       },
       {
         "title": "Filosofia Política e Contratualismo",
@@ -643,7 +1306,16 @@
           "WEFFORT, Francisco (Org.). Os Clássicos da Política (Vols. 1 e 2). São Paulo: Ática, 2006. (Coletânea com análises e excertos diretos de Maquiavel, Hobbes, Locke, Rousseau, Montesquieu e Marx)."
         ],
         "youtubeUrl": "https://www.youtube.com/watch?v=vVwckAou7LY",
-        "videoTitle": "CONTRATO SOCIAL DE HOBBES, LOCKE E  ROUSSEAU"
+        "videoTitle": "CONTRATO SOCIAL DE HOBBES, LOCKE E  ROUSSEAU",
+        "ipeTopic": "Filosofia Política/Contratualismo",
+        "ipeScore": 90.5,
+        "priorityTier": "MAXIMA",
+        "isEmerging": false,
+        "cycle": 2,
+        "prerequisites": [
+          "Leitura conceitual de textos filosóficos",
+          "Mapa histórico dos filósofos clássicos e modernos"
+        ]
       },
       {
         "title": "Teoria do Conhecimento e Filosofia Moderna",
@@ -660,7 +1332,84 @@
           "WEFFORT, Francisco (Org.). Os Clássicos da Política (Vols. 1 e 2). São Paulo: Ática, 2006. (Coletânea com análises e excertos diretos de Maquiavel, Hobbes, Locke, Rousseau, Montesquieu e Marx)."
         ],
         "youtubeUrl": "https://www.youtube.com/watch?v=IvuSAT_YOGI",
-        "videoTitle": "💭 Teoria do Conhecimento (2/8): Racionalismo e Empirismo - Filosofia - ENEM"
+        "videoTitle": "💭 Teoria do Conhecimento (2/8): Racionalismo e Empirismo - Filosofia - ENEM",
+        "ipeTopic": "Moderna/Epistemologia",
+        "ipeScore": 83.4,
+        "priorityTier": "MAXIMA",
+        "isEmerging": false,
+        "cycle": 2,
+        "prerequisites": [
+          "Leitura conceitual de textos filosóficos",
+          "Mapa histórico dos filósofos clássicos e modernos"
+        ]
+      },
+      {
+        "title": "Ética, Bioética, Engenharia Genética e Limites Morais da Ciência",
+        "content": "## Ética Clássica, Dever Kantiano e Bioética Contemporânea (IPE 91,2 — Emergente 2027+)\n\nCom **IPE 91,2 (Prioridade Máxima e Emergente)**, o cruzamento entre Ética e Ciência/Tecnologia destacou-se nas provas de 2024 a 2026, exigindo comparar matrizes éticas diante de dilemas médicos, ambientais e biotecnológicos.\n\n### 1. As Três Grandes Matrizes da Filosofia Moral\n- **Ética das Virtudes (Aristóteles e Estoicismo):**\n  - **Aristóteles (*Ética a Nicômaco*):** a finalidade humana é a *eudaimonia* (felicidade/florescimento coletivo), alcançada pela prática habitual da virtude como **justa medida (*mediania*)** entre dois vícios extremos (falta e excesso), mediante ações voluntárias e prudência (*phronesis*).\n  - **Estoicismo / Helenismo (Epicteto, Sêneca, Marco Aurélio) [+ Observado 2026]:** distinção entre o que depende de nós (nossos juízos, desejos e ações) e o que não depende de nós (acontecimentos externos), buscando a serenidade (*ataraxia*) pelo domínio racional das paixões.\n- **Ética Deontológica ou do Dever (Immanuel Kant):** a moralidade de uma ação reside na intenção autônoma de cumprir o dever por respeito à lei racional (**Imperativo Categórico**: *\"Age apenas segundo uma máxima tal que possas ao mesmo tempo querer que ela se torne lei universal\"*; tratar a humanidade sempre como **fim em si mesma**, nunca apenas como meio).\n- **Ética Utilitarista (Jeremy Bentham e John Stuart Mill):** avaliação consequencialista — a ação correta é aquela que maximiza o bem-estar e minimiza a dor para o maior número de seres sencientes.\n\n### 2. Bioética e Limites Morais da Biotecnologia [+ Observado 2026]\n- **Michael Sandel (*Contra a Perfeição*) [+ Observado 2026]:** crítica ética à **engenharia genética de aprimoramento (eugenia liberal)** — projetar filhos geneticamente para desempenho atlético ou intelectual transforma a vida em mercadoria planejada, corroendo a humildade, a abertura ao não planejado e a solidariedade social.\n- **Hans Jonas (*O Princípio Responsabilidade*):** diante do poder destrutivo da técnica moderna, devemos agir de modo que os efeitos de nossa ação sejam compatíveis com a permanência de uma vida humana autêntica na Terra.",
+        "videos": [
+          "Bioética - Brasil Escola | https://www.youtube.com/watch?v=eCUKQU58SQI"
+        ],
+        "references": [
+          "INEP. Matriz de Referência de Ciências Humanas e suas Tecnologias — Competências 1, 3 e 5. Brasília: MEC/INEP, 2009.",
+          "ARISTÓTELES. Ética a Nicômaco. São Paulo: Atlas, 2009.",
+          "KANT, Immanuel. Fundamentação da Metafísica dos Costumes. Lisboa: Edições 70, 2007.",
+          "SANDEL, Michael J. Contra a Perfeição: ética na era da engenharia genética. Rio de Janeiro: Civilização Brasileira, 2013.",
+          "JONAS, Hans. O Princípio Responsabilidade: ensaio de uma ética para a civilização tecnológica. Rio de Janeiro: Contraponto / PUC-Rio, 2006."
+        ],
+        "ipeTopic": "Ética/Bioética",
+        "ipeScore": 91.2,
+        "priorityTier": "MAXIMA",
+        "isEmerging": true,
+        "cycle": 3,
+        "prerequisites": [
+          "Leitura conceitual de textos filosóficos",
+          "Mapa histórico dos filósofos clássicos e modernos"
+        ]
+      },
+      {
+        "title": "Filosofia Contemporânea: Escola de Frankfurt, Hannah Arendt, Foucault, Rawls e Bachelard",
+        "content": "## Crítica da Modernidade, Poder, Justiça e Memória no Século XX (IPE 85,0 — Ciclo 2)\n\n### 1. Escola de Frankfurt e a Teoria Crítica (Adorno, Horkheimer, Walter Benjamin e Habermas)\n- **Razão Instrumental (*Dialética do Esclarecimento*):** a razão iluminista, que prometia emancipar o ser humano do mito, converteu-se em cálculo técnico de dominação da natureza e de outros seres humanos.\n- **Indústria Cultural (Adorno e Horkheimer):** padronização da arte e do entretenimento como mercadorias de consumo de massa, produzindo conformismo e passividade acrítica.\n- **Walter Benjamin:** a perda da *\"aura\"* da obra de arte na era de sua reprodutibilidade técnica (fotografia e cinema) e a concepção da história a partir da memória dos vencidos.\n- **Jürgen Habermas:** razão comunicativa e esfera pública democrática baseada no consenso argumentativo livre de coerção.\n\n### 2. Hannah Arendt, Memória Pós-Nazismo e Espaço Público [+ Observado 2026]\n- **Totalitarismo e Banalidade do Mal (*Eichmann em Jerusalém*):** o mal extremo praticado por burocratas que renunciam à faculdade de pensar criticamente e obedecem acriticamente a ordens administrativas.\n- **Memória e Reparação Moral Pós-Holocausto [+ Observado 2026]:** responsabilidade histórica coletiva e preservação da memória das vítimas como barreira ética contra a repetição da barbárie.\n- **Vita Activa:** distinção entre *labor* (manutenção biológica), *trabalho* (fabricação de objetos duráveis) e *ação* (atividade política plural no espaço público).\n\n### 3. Michel Foucault, John Rawls e Gaston Bachelard\n- **Michel Foucault (Microfísica do Poder e Biopolítica):** o poder não está apenas no Estado, mas capilarizado em instituições disciplinares (escola, prisão, hospital, fábrica) que adestram corpos (*docilização*) e produzem saberes (*vigiar e punir*).\n- **John Rawls (*Uma Teoria da Justiça*):** justiça como equidade; o **Véu da Ignorância** e o **Princípio da Diferença** (desigualdades socioeconômicas só são justas se beneficiarem os membros mais vulneráveis da sociedade).\n- **Gaston Bachelard (*A Poética do Espaço*) [+ Observado 2026]:** fenomenologia da casa, da memória afetiva e da imaginação criadora, além do conceito epistemológico de *obstáculo epistemológico* (a ciência avança rompendo com o senso comum).",
+        "videos": [
+          "Escola de Frankfurt - Brasil Escola | https://www.youtube.com/watch?v=wsz3FMaEkkE",
+          "Michel Foucault: Poder - Brasil Escola | https://www.youtube.com/watch?v=A-D1qdR9zKI"
+        ],
+        "references": [
+          "ADORNO, Theodor W.; HORKHEIMER, Max. Dialética do Esclarecimento. Rio de Janeiro: Zahar, 1985.",
+          "ARENDT, Hannah. A Condição Humana. 13. ed. Rio de Janeiro: Forense Universitária, 2016.",
+          "FOUCAULT, Michel. Vigiar e Punir: nascimento da prisão. Petrópolis: Vozes, 2014.",
+          "RAWLS, John. Uma Teoria da Justiça. São Paulo: Martins Fontes, 2008.",
+          "BACHELARD, Gaston. A Poética do Espaço. São Paulo: Martins Fontes, 2008."
+        ],
+        "ipeTopic": "Contemporânea/Frankfurt/Arendt",
+        "ipeScore": 85,
+        "priorityTier": "MAXIMA",
+        "isEmerging": false,
+        "cycle": 2,
+        "prerequisites": [
+          "Leitura conceitual de textos filosóficos",
+          "Mapa histórico dos filósofos clássicos e modernos"
+        ]
+      },
+      {
+        "title": "Filosofia Medieval: Patrística (Santo Agostinho) e Escolástica (Tomás de Aquino)",
+        "content": "## Fé, Razão e Interioridade na Filosofia Medieval (IPE 51,5 — Ciclo 4)\n\nA Filosofia Medieval no ENEM gira em torno da conciliação entre a **herança filosófica greco-romana** e a **revelação cristã (bem como islâmica e judaica)**, além da natureza do tempo, do livre-arbítrio e do problema do mal.\n\n### 1. Patrística (Séculos II–VIII) — Santo Agostinho de Hipona\n- **Cristianização do Platonismo:** assim como Platão distinguia o mundo sensível do mundo inteligível das Ideias, Agostinho localiza as ideias eternas na mente divina (**Teoria da Iluminação Divina**).\n- **Fé e Razão:** *\"Creio para compreender, e compreendo para crer melhor\"* — a razão auxilia a fé, mas subordina-se à iluminação interior.\n- **Problema do Mal e Livre-Arbítrio:** o mal não é uma substância criada por Deus, mas a **privação ou ausência do bem** decorrente do mau uso do livre-arbítrio humano ao afastar-se do Bem supremo.\n- **Interioridade e Tempo (*Confissões*):** o tempo é uma distensão da alma (memória do passado, atenção ao presente e expectativa do futuro).\n\n### 2. Escolástica (Séculos IX–XIV) — São Tomás de Aquino\n- **Cristianização do Aristotelismo:** redescoberta de Aristóteles (mediada por filósofos árabes como Averróis e Avicena) nas universidades medievais.\n- **Harmonia e Autonomia Relativa entre Fé e Razão (*Suma Teológica*):** a razão natural parte da experiência sensível e pode demonstrar racionalmente preâmbulos da fé (as **Cinco Vias** para provar a existência de Deus: motor imóvel, causa eficiente, contingente/necessário, graus de perfeição e finalidade/ordem).\n- **Política e Bem Comum:** o ser humano é naturalmente social e político; a lei humana justa deve ordenar-se ao bem comum, em consonância com a lei natural.\n\n### 3. Como Desarmar os Distratores (Relatório 4)\n- **Contaminação Conceitual:** o distrator clássico atribui o empirismo aristotélico a Santo Agostinho ou o inatismo platônico a Tomás de Aquino. Lembre-se: **Agostinho = Platão (Iluminação/Interioridade)**; **Tomás de Aquino = Aristóteles (Sentidos/Causalidade)**. ",
+        "videos": [
+          "Filosofia Medieval - Brasil Escola | https://www.youtube.com/watch?v=3hIbDDraUJE"
+        ],
+        "references": [
+          "AGOSTINHO, Santo. Confissões. São Paulo: Penguin-Companhia, 2017.",
+          "AQUINO, Tomás de. Suma Teológica (Seleção). São Paulo: Loyola, 2001.",
+          "GILSON, Étienne. A Filosofia na Idade Média. São Paulo: Martins Fontes, 2007."
+        ],
+        "ipeTopic": "Filosofia Medieval",
+        "ipeScore": 51.5,
+        "priorityTier": "MEDIA",
+        "isEmerging": false,
+        "cycle": 4,
+        "prerequisites": [
+          "Leitura conceitual de textos filosóficos",
+          "Mapa histórico dos filósofos clássicos e modernos"
+        ]
       }
     ]
   },
@@ -685,7 +1434,15 @@
           "GOHN, Maria da Glória. Teorias dos Movimentos Sociais: paradigmas clássicos e contemporâneos. São Paulo: Loyola, 2014. (A principal referência acadêmica brasileira sobre movimentos sociais tradicionais e em rede)."
         ],
         "youtubeUrl": "https://www.youtube.com/watch?v=fzsIdG6pvos",
-        "videoTitle": "O QUE É ANTROPOLOGIA"
+        "videoTitle": "O QUE É ANTROPOLOGIA",
+        "ipeTopic": "Cultura/Identidade/Povos",
+        "ipeScore": 95.7,
+        "priorityTier": "MAXIMA",
+        "isEmerging": false,
+        "cycle": 1,
+        "prerequisites": [
+          "Léxico sociológico básico (cidadania, cultura, etnocentrismo, Estado)"
+        ]
       },
       {
         "title": "Cidadania, Direitos e Desigualdades",
@@ -703,7 +1460,15 @@
           "GOHN, Maria da Glória. Teorias dos Movimentos Sociais: paradigmas clássicos e contemporâneos. São Paulo: Loyola, 2014. (A principal referência acadêmica brasileira sobre movimentos sociais tradicionais e em rede)."
         ],
         "youtubeUrl": "https://www.youtube.com/watch?v=0V1m1UXR0-4",
-        "videoTitle": "CIDADANIA E DIREITOS: RESUMO DE SOCIOLOGIA | Curso do Encceja e Curso do Enem. Prof Alan Ghedini"
+        "videoTitle": "CIDADANIA E DIREITOS: RESUMO DE SOCIOLOGIA | Curso do Encceja e Curso do Enem. Prof Alan Ghedini",
+        "ipeTopic": "Cidadania/Estado/Mov. Sociais",
+        "ipeScore": 97,
+        "priorityTier": "MAXIMA",
+        "isEmerging": false,
+        "cycle": 1,
+        "prerequisites": [
+          "Léxico sociológico básico (cidadania, cultura, etnocentrismo, Estado)"
+        ]
       },
       {
         "title": "Política, Poder, Estado e Dominação",
@@ -721,7 +1486,15 @@
           "GOHN, Maria da Glória. Teorias dos Movimentos Sociais: paradigmas clássicos e contemporâneos. São Paulo: Loyola, 2014. (A principal referência acadêmica brasileira sobre movimentos sociais tradicionais e em rede)."
         ],
         "youtubeUrl": "https://www.youtube.com/watch?v=UI67v44GQ6A",
-        "videoTitle": "POLÍTICA, PODER E ESTADO | Resumo de Sociologia para o Enem. Profe Heloísa Domingues"
+        "videoTitle": "POLÍTICA, PODER E ESTADO | Resumo de Sociologia para o Enem. Profe Heloísa Domingues",
+        "ipeTopic": "Cidadania/Estado/Mov. Sociais",
+        "ipeScore": 97,
+        "priorityTier": "MAXIMA",
+        "isEmerging": false,
+        "cycle": 1,
+        "prerequisites": [
+          "Léxico sociológico básico (cidadania, cultura, etnocentrismo, Estado)"
+        ]
       },
       {
         "title": "Movimentos Sociais e Ação Coletiva",
@@ -739,7 +1512,80 @@
           "GOHN, Maria da Glória. Teorias dos Movimentos Sociais: paradigmas clássicos e contemporâneos. São Paulo: Loyola, 2014. (A principal referência acadêmica brasileira sobre movimentos sociais tradicionais e em rede)."
         ],
         "youtubeUrl": "https://www.youtube.com/watch?v=N6FSOCflYMc",
-        "videoTitle": "MOVIMENTOS SOCIAIS | Resumo de Sociologia para o Enem"
+        "videoTitle": "MOVIMENTOS SOCIAIS | Resumo de Sociologia para o Enem",
+        "ipeTopic": "Cidadania/Estado/Mov. Sociais",
+        "ipeScore": 97,
+        "priorityTier": "MAXIMA",
+        "isEmerging": false,
+        "cycle": 1,
+        "prerequisites": [
+          "Léxico sociológico básico (cidadania, cultura, etnocentrismo, Estado)"
+        ]
+      },
+      {
+        "title": "Trabalho, Capitalismo, Precarização e Produção Social da Natureza",
+        "content": "## Sociologia do Trabalho e Crítica do Capitalismo (C4 — H16 a H20 | IPE 86,0 — Ciclo 2)\n\n### 1. O Trabalho nos Clássicos da Sociologia\n- **Karl Marx:** trabalho como atividade fundante do ser social; no capitalismo, ocorre a **alienação/estranhamento** do trabalhador em relação ao produto e ao processo produtivo, e a extração da **mais-valia** (absoluta, pelo aumento da jornada; e relativa, pela intensificação tecnológica).\n- **Émile Durkheim:** a **Divisão Social do Trabalho** tem função moral de produzir **solidariedade orgânica** (interdependência funcional nas sociedades complexas), diferenciando-se da solidariedade mecânica das sociedades tradicionais.\n- **Max Weber (*A Ética Protestante e o Espírito do Capitalismo*):** afinidade eletiva entre a ética ascética calvinista (trabalho metódico como vocação) e a racionalização econômica moderna.\n\n### 2. Modelos Produtivos e Precarização Contemporânea\n- **Taylorismo e Fordismo:** separação entre concepção e execução, cronometragem de movimentos, linha de montagem rígida, produção em massa para consumo em massa.\n- **Toyotismo (Acumulação Flexível):** produção enxuta sob demanda (*just-in-time*), trabalhador polivalente, terceirização e flexibilização de direitos trabalhistas.\n- **Uberização e Plataformização Digital:** subordinação algorítmica sem vínculo empregatício formal, transferência dos custos e riscos operacionais ao trabalhador sob o discurso de \"empreendedorismo autônomo\".\n\n### 3. Produção da Natureza no Capitalismo [+ Observado 2026]\n- **Neil Smith (*Desenvolvimento Desigual*) [+ Observado 2026]:** no capitalismo avançado, a natureza deixa de ser um substrato externo intocado e passa a ser **socialmente produzida e mercantilizada** (créditos de carbono, biotecnologia, apropriação privada de paisagens e recursos), gerando desigualdades socioespaciais.",
+        "videos": [
+          "Trabalho Precário - Brasil Escola | https://www.youtube.com/watch?v=wANY2kXQhR8",
+          "Capital, Trabalho e Alienação segundo Karl Marx - Brasil Escola | https://www.youtube.com/watch?v=As8zX6PnM5w"
+        ],
+        "references": [
+          "INEP. Matriz de Referência de Ciências Humanas e suas Tecnologias — Competência 4 (H16 a H20). Brasília: MEC/INEP, 2009.",
+          "ANTUNES, Ricardo. O Privilégio da Servidão: o novo proletariado de serviços na era digital. São Paulo: Boitempo, 2018.",
+          "SMITH, Neil. Desenvolvimento Desigual: natureza, capital e a produção de espaço. Rio de Janeiro: Bertrand Brasil, 1988.",
+          "HARVEY, David. Condição Pós-Moderna. São Paulo: Loyola, 2008."
+        ],
+        "ipeTopic": "Trabalho/Capitalismo",
+        "ipeScore": 86,
+        "priorityTier": "MAXIMA",
+        "isEmerging": false,
+        "cycle": 2,
+        "prerequisites": [
+          "Léxico sociológico básico (cidadania, cultura, etnocentrismo, Estado)"
+        ]
+      },
+      {
+        "title": "Sociologia Brasileira: Patrimonialismo, Raça e Formação do Estado",
+        "content": "## Intérpretes do Brasil e Formação Sociopolítica (C1, C3 e C5 | IPE 79,4 — Ciclo 3)\n\n### 1. Clássicos da Sociologia Brasileira\n- **Raymundo Faoro (*Os Donos do Poder*) [+ Observado 2026]:** conceito weberiano de **patrimonialismo estamental** — persistência histórica, desde a colonização portuguesa, da apropriação privada da máquina pública e indistinção entre o patrimônio do soberano/dirigente e o erário público.\n- **Sérgio Buarque de Holanda (*Raízes do Brasil*):** o *\"homem cordial\"* (predomínio das relações afetivas, pessoais e familiares sobre a impessoalidade da lei e das instituições republicanas).\n- **Gilberto Freyre (*Casa-Grande & Senzala*):** análise da sociedade patriarcal açucareira e da plasticidade cultural, posteriormente criticada por suavizar a violência escravista sob o mito da \"democracia racial\".\n- **Florestan Fernandes (*A Integração do Negro na Sociedade de Classes*):** a Abolição (1888) lançou a população negra na ordem competitiva capitalista sem reforma agrária, indenização ou acesso à escola, perpetuando a desigualdade racial estrutural.\n- **Lélia Gonzalez e Darcy Ribeiro:** crítica ao racismo epistêmico, conceito de *Amefricanidade*, intersecção entre raça, gênero e classe, e matrizes formadoras do povo brasileiro.\n\n### 2. Políticas Afirmativas e Permanência Universitária [+ Observado 2026]\n- **Democratização do Ensino Superior [+ Observado 2026]:** Lei de Cotas e **vestibulares indígenas específicos** (cobrado no ENEM 2026), demonstrando que a inclusão efetiva exige combinar políticas de acesso com **assistência estudantil e permanência material e simbólica** (diálogo entre ciência acadêmica e saberes tradicionais).",
+        "videos": [
+          "Raízes do Brasil - Sérgio Buarque de Holanda - Brasil Escola | https://www.youtube.com/watch?v=Yd-z5f5Tg5M",
+          "Casa-Grande & Senzala - Gilberto Freyre - Brasil Escola | https://www.youtube.com/watch?v=sXLwD92cjpI"
+        ],
+        "references": [
+          "FAORO, Raymundo. Os Donos do Poder: formação do patronato político brasileiro. 5. ed. São Paulo: Globo, 2012.",
+          "HOLANDA, Sérgio Buarque de. Raízes do Brasil. São Paulo: Companhia das Letras, 2015.",
+          "FERNANDES, Florestan. A Integração do Negro na Sociedade de Classes. São Paulo: Globo, 2008.",
+          "GONZALEZ, Lélia. Por um Feminismo Afro-Latino-Americano. Rio de Janeiro: Zahar, 2020."
+        ],
+        "ipeTopic": "Sociologia Brasileira e Patrimonialismo",
+        "ipeScore": 79.4,
+        "priorityTier": "ALTA",
+        "isEmerging": false,
+        "cycle": 3,
+        "prerequisites": [
+          "Léxico sociológico básico (cidadania, cultura, etnocentrismo, Estado)"
+        ]
+      },
+      {
+        "title": "Tecnologias Sociais, Saberes Tradicionais e Democracia Digital",
+        "content": "## Tecnologias Sociais, Cidadania Digital e Inovação Inclusiva (C3, C4 e C5 | IPE 74,3 — Emergente 2027+)\n\nCom **IPE 74,3 (Prioridade Alta e Emergente 2027+)**, este eixo foi diretamente cobrado no ENEM 2026 ao articular **ciência cidadã**, **saberes locais de comunidades tradicionais** e **participação política mediada por tecnologias digitais**.\n\n### 1. Tecnologia Social vs. Tecnologia Convencional [+ Observado 2026]\n- **Tecnologia Convencional:** intensiva em capital, protegida por patentes privadas, padronizada de cima para baixo e orientada à maximização do lucro empresarial.\n- **Tecnologia Social [+ Observado 2026]:** produtos, técnicas ou metodologias **reaplicáveis, de baixo custo e baixo impacto ambiental**, desenvolvidos na **interação direta entre conhecimento técnico-científico e saberes populares/tradicionais**, promovendo autonomia local e inclusão social.\n  - **Exemplos Clássicos do ENEM:** cisternas de placas para convivência com o Semiárido (Programa Um Milhão de Cisternas — ASA), bancos comunitários de sementes crioulas, biodigestores rurais, fossas sépticas biodigestoras da Embrapa, manejo comunitário do pirarucu na Amazônia e moedas sociais.\n\n### 2. Democracia Digital, E-Cidadania e Governança Algorítmica\n- **Potencialidades Democráticas:** portais de transparência pública (Lei de Acesso à Informação — Lei nº 12.527/2011), orçamentos participativos digitais, consultas públicas legislativas e ciberativismo de movimentos sociais.\n- **Limites e Riscos à Democracia:** exclusão digital socioeconômica (desigualdade de acesso à banda larga), desinformação coordenada, *bots*, câmaras de eco algorítmicas e vigilância de dados pessoais (LGPD — Lei nº 13.709/2018).",
+        "videos": [
+          "Internet e Redes Sociais - Brasil Escola | https://www.youtube.com/watch?v=KT9L83OtYLs",
+          "Cidadania - Brasil Escola | https://www.youtube.com/watch?v=c3mjvCfwRxc"
+        ],
+        "references": [
+          "INEP. Matriz de Referência de Ciências Humanas e suas Tecnologias — Competências 3, 4 e 5. Brasília: MEC/INEP, 2009.",
+          "DAGNINO, Renato (Org.). Tecnologia Social: ferramenta para construir outra sociedade. Campinas: Komedi, 2010.",
+          "CASTELLS, Manuel. Redes de Indignação e Esperança: movimentos sociais na era da internet. Rio de Janeiro: Zahar, 2013."
+        ],
+        "ipeTopic": "Tecnologias Sociais e Democracia Digital",
+        "ipeScore": 74.3,
+        "priorityTier": "ALTA",
+        "isEmerging": true,
+        "cycle": 3,
+        "prerequisites": [
+          "Léxico sociológico básico (cidadania, cultura, etnocentrismo, Estado)"
+        ]
       }
     ]
   },
@@ -763,7 +1609,15 @@
           "ODUM, Eugene P.; BARRETT, Gary W. Fundamentos de Ecologia. São Paulo: Cengage Learning, 2011. (Texto canônico sobre dinâmica de ecossistemas e fluxo de matéria e energia)."
         ],
         "youtubeUrl": "https://www.youtube.com/watch?v=yaiEgmOboq0",
-        "videoTitle": "Membrana Plasmática | Célula | Prof. Paulo Jubilut"
+        "videoTitle": "Membrana Plasmática | Célula | Prof. Paulo Jubilut",
+        "ipeTopic": "Citologia/Bioquímica/Bioenergética",
+        "ipeScore": 82.1,
+        "priorityTier": "MAXIMA",
+        "isEmerging": false,
+        "cycle": 1,
+        "prerequisites": [
+          "Citologia básica e bioquímica elementar (DNA/RNA, proteínas, membranas)"
+        ]
       },
       {
         "title": "Genética e Biologia Molecular",
@@ -780,7 +1634,15 @@
           "ODUM, Eugene P.; BARRETT, Gary W. Fundamentos de Ecologia. São Paulo: Cengage Learning, 2011. (Texto canônico sobre dinâmica de ecossistemas e fluxo de matéria e energia)."
         ],
         "youtubeUrl": "https://www.youtube.com/watch?v=2rqEmRrtkYc",
-        "videoTitle": "INTRODUÇÃO À GENÉTICA | Prof. Paulo Jubilut"
+        "videoTitle": "INTRODUÇÃO À GENÉTICA | Prof. Paulo Jubilut",
+        "ipeTopic": "Genética e Biologia Molecular",
+        "ipeScore": 81.6,
+        "priorityTier": "ALTA",
+        "isEmerging": false,
+        "cycle": 3,
+        "prerequisites": [
+          "Citologia básica e bioquímica elementar (DNA/RNA, proteínas, membranas)"
+        ]
       },
       {
         "title": "Fisiologia Humana",
@@ -797,7 +1659,15 @@
           "ODUM, Eugene P.; BARRETT, Gary W. Fundamentos de Ecologia. São Paulo: Cengage Learning, 2011. (Texto canônico sobre dinâmica de ecossistemas e fluxo de matéria e energia)."
         ],
         "youtubeUrl": "https://www.youtube.com/watch?v=d3yKgcDZPSg",
-        "videoTitle": "Aulão ENEM | Biologia | Prof. Paulo Jubilut"
+        "videoTitle": "Aulão ENEM | Biologia | Prof. Paulo Jubilut",
+        "ipeTopic": "Fisiologia/Imunologia/Saúde",
+        "ipeScore": 86.2,
+        "priorityTier": "MAXIMA",
+        "isEmerging": false,
+        "cycle": 2,
+        "prerequisites": [
+          "Citologia básica e bioquímica elementar (DNA/RNA, proteínas, membranas)"
+        ]
       },
       {
         "title": "Ecologia e Meio Ambiente",
@@ -814,7 +1684,15 @@
           "ODUM, Eugene P.; BARRETT, Gary W. Fundamentos de Ecologia. São Paulo: Cengage Learning, 2011. (Texto canônico sobre dinâmica de ecossistemas e fluxo de matéria e energia)."
         ],
         "youtubeUrl": "https://www.youtube.com/watch?v=XvdePktAui8",
-        "videoTitle": "Conceitos Básicos da ECOLOGIA | Prof. Paulo Jubilut"
+        "videoTitle": "Conceitos Básicos da ECOLOGIA | Prof. Paulo Jubilut",
+        "ipeTopic": "Ecologia e Impactos",
+        "ipeScore": 98.7,
+        "priorityTier": "MAXIMA",
+        "isEmerging": false,
+        "cycle": 1,
+        "prerequisites": [
+          "Citologia básica e bioquímica elementar (DNA/RNA, proteínas, membranas)"
+        ]
       },
       {
         "title": "Ecologia: Relações Ecológicas e Ciclos Biogeoquímicos",
@@ -827,6 +1705,14 @@
         "videos": [
           "Como ECOLOGIA é cobrada no ENEM | Prof. Paulo Jubilut | https://www.youtube.com/watch?v=KKELP-3_Dlk",
           "Tudo sobre ECOLOGIA para o ENEM | Prof. Paulo Jubilut | https://www.youtube.com/watch?v=Rr-zQYqRCzo"
+        ],
+        "ipeTopic": "Ecologia e Impactos",
+        "ipeScore": 98.7,
+        "priorityTier": "MAXIMA",
+        "isEmerging": false,
+        "cycle": 1,
+        "prerequisites": [
+          "Citologia básica e bioquímica elementar (DNA/RNA, proteínas, membranas)"
         ]
       },
       {
@@ -840,6 +1726,111 @@
         "videos": [
           "Seleção Natural | Evolução no ENEM | Prof. Paulo Jubilut | https://www.youtube.com/watch?v=Uodc0C4jFQs",
           "EVOLUÇÃO - DARWIN E LAMARCK - TEORIAS EVOLUTIVAS | Biologia com Samuel Cunha | https://www.youtube.com/watch?v=piRSx5SvYv8"
+        ],
+        "ipeTopic": "Evolução e Adaptação",
+        "ipeScore": 76.8,
+        "priorityTier": "ALTA",
+        "isEmerging": false,
+        "cycle": 3,
+        "prerequisites": [
+          "Citologia básica e bioquímica elementar (DNA/RNA, proteínas, membranas)"
+        ]
+      },
+      {
+        "title": "Biotecnologia: Transgenia, Clonagem, Terapia Gênica, Vacinas e Biopolímeros",
+        "content": "## Engenharia Genética e Biotecnologia Aplicada no ENEM (C4 e C8 | IPE 80,4 — Emergente 2027+)\n\nCom **IPE 80,4 (Prioridade Alta e Emergente)**, a Biotecnologia aparece todos os anos na prova de Ciências da Natureza. O ENEM exige que o estudante diferencie **técnicas moleculares** e identifique sua **aplicação prática na agricultura, saúde ou indústria**.\n\n### 1. Distinção Obrigatória entre as Técnicas Biotecnológicas\n- **Organismos Geneticamente Modificados (OGM) vs. Transgênicos:**\n  - **OGM:** qualquer organismo cujo material genético (DNA/RNA) foi alterado por engenharia genética (inclui silenciamento ou edição de genes da própria espécie via CRISPR).\n  - **Transgênico (DNA Recombinante):** organismo que recebeu e expressa um gene exógeno pertencente a **outra espécie** (ex.: **Milho Bt**, que recebe o gene da bactéria *Bacillus thuringiensis* produtor da proteína Cry tóxica para lagartas; bactérias *E. coli* produtoras de insulina humana). *Todo transgênico é um OGM, mas nem todo OGM é transgênico.*\n- **Clonagem Reprodutiva por Transferência Nuclear [+ Observado 2026]:**\n  - Retira-se o núcleo haploide ($n$) de um óvulo (enucleação) e insere-se o **núcleo diploide ($2n$) de uma célula somática** do indivíduo doador.\n  - O clone resultante possui **DNA nuclear 100% idêntico ao doador do núcleo somático**, mas **DNA mitocondrial idêntico à fêmea doadora do óvulo enucleado**.\n- **Clonagem Terapêutica e Células-Tronco:** obtenção de células-tronco embrionárias pluripotentes a partir do blastocisto para regeneração de tecidos, evitando rejeição imunológica.\n- **Terapia Gênica:** introdução de cópias funcionais de um gene saudável em células de um paciente (frequentemente usando vetores virais atenuados) para corrigir doenças genéticas monogênicas.\n\n### 2. Aplicações Industriais e Ambientais Recentes [+ Observado 2026]\n- **Celulose Bacteriana e Biomateriais [+ Observado 2026]:** síntese de biopolímeros de alta pureza por bactérias (ex.: *Komagataeibacter*) para curativos de queimaduras, embalagens biodegradáveis e substituição de polímeros petroquímicos.\n- **Biorremediação:** uso de microrganismos ou plantas (fitorremediação) para degradar hidrocarbonetos de derramamentos de petróleo ou remover metais pesados.",
+        "videos": [
+          "Biotecnologia no Enem - Brasil Escola | https://www.youtube.com/watch?v=7pDRH3kDJ8I"
+        ],
+        "references": [
+          "INEP. Matriz de Referência de Ciências da Natureza e suas Tecnologias — Competências 4 e 8 (H13–H16 e H28–H30). Brasília: MEC/INEP, 2009.",
+          "REECE, Jane B. et al. Biologia de Campbell. 12. ed. Porto Alegre: Artmed, 2022.",
+          "ALBERTS, Bruce et al. Biologia Molecular da Célula. 6. ed. Porto Alegre: Artmed, 2017."
+        ],
+        "ipeTopic": "Biotecnologia — Transgenia, Clonagem, Vacinas",
+        "ipeScore": 80.4,
+        "priorityTier": "ALTA",
+        "isEmerging": true,
+        "cycle": 3,
+        "prerequisites": [
+          "Citologia básica e bioquímica elementar (DNA/RNA, proteínas, membranas)"
+        ]
+      },
+      {
+        "title": "Saúde Pública, Imunologia, Microbiologia, Parasitologia e Arboviroses",
+        "content": "## Imunologia Aplicada, Vacinação e Doenças Negligenciadas no Brasil (C4 e C8 | IPE 77,0)\n\n### 1. Imunização Ativa vs. Passiva e Resposta Imune Secundária [+ Observado 2026]\n- **Vacina (Imunização Ativa Artificial):** contém **antígenos** (patógenos atenuados, inativados, subunidades proteicas ou RNAm que codifica o antígeno). Estimula o próprio sistema imune a produzir anticorpos e **células de memória (linfócitos B e T)**.\n  - **Gráfico de Resposta Imune Primária vs. Secundária [+ Observado 2026]:** no primeiro contato (ou 1ª dose), a produção de anticorpos IgM/IgG é lenta e de menor título; no segundo contato com o mesmo antígeno (**resposta secundária**), graças às células de memória, a produção de IgG é **muito mais rápida, intensa e duradoura** — função preventiva.\n- **Soro Terapêutico (Imunização Passiva Artificial):** contém **anticorpos prontos** (imunoglobulinas purificadas). Age imediatamente para neutralizar toxinas (peçonha de serpentes/aranhas, toxina tetânica ou botulínica), mas **não gera memória imunológica** — função curativa/emergencial.\n\n### 2. Quadro Estratégico das Principais Endemias e Epidemias no ENEM\n- **Arboviroses (Dengue, Zika, Chikungunya e Febre Amarela):** vírus transmitidos pela fêmea hematófaga do mosquito *Aedes aegypti* (ou *Haemagogus* na febre amarela silvestre). Profilaxia: eliminação de criadouros de água parada, telas, vacinação e controle biológico (mosquitos com bactéria *Wolbachia* ou machos estéreis).\n- **Protozooses:**\n  - **Doença de Chagas (*Trypanosoma cruzi*):** vetor barbeiro (triatomíneo — transmissão pelas fezes após a picada) ou transmissão oral (açaí/caldo de cana contaminados).\n  - **Malária (*Plasmodium*):** vetor mosquito *Anopheles* (febre cíclica por lise de hemácias).\n  - **Leishmaniose (*Leishmania*):** vetor mosquito-palha (flebotomíneo).\n- **Verminoses:**\n  - **Esquistossomose (*Schistosoma mansoni*):** hospedeiro intermediário caramujo *Biomphalaria*; penetração ativa de cercárias na pele em lagoas sem saneamento.\n  - **Teníase vs. Cisticercose (*Taenia solium*):** ingerir carne suína crua/malpassada com cisticercos causa **teníase**; ingerir água ou verduras contaminadas com **ovos** da *Taenia solium* faz o humano atuar como hospedeiro intermediário, desenvolvendo **cisticercose (inclusive neurocisticercose)**.",
+        "videos": [
+          "Vacina e Soro no Enem - Brasil Escola | https://www.youtube.com/watch?v=DhYJu96eO14"
+        ],
+        "references": [
+          "INEP. Matriz de Referência de Ciências da Natureza e suas Tecnologias — Competências 4 e 8. Brasília: MEC/INEP, 2009.",
+          "BRASIL. Ministério da Saúde. Guia de Vigilância em Saúde. 6. ed. Brasília: Ministério da Saúde, 2024.",
+          "ABBAS, Abul K.; LICHTMAN, Andrew H.; PILLAI, Shiv. Imunologia Celular e Molecular. 10. ed. Rio de Janeiro: Elsevier, 2023."
+        ],
+        "ipeTopic": "Microbiologia/Parasitologia/Viroses",
+        "ipeScore": 77,
+        "priorityTier": "ALTA",
+        "isEmerging": false,
+        "cycle": 3,
+        "prerequisites": [
+          "Citologia básica e bioquímica elementar (DNA/RNA, proteínas, membranas)"
+        ]
+      },
+      {
+        "title": "Botânica e Fisiologia Vegetal: Fitormônios, Condução de Seivas e Fotoperíodo",
+        "content": "## Fisiologia Vegetal e Evolução das Plantas no ENEM (IPE 67,8 — Ciclo 4)\n\nEm Botânica, o ENEM prioriza **Fisiologia Vegetal** (hormônios, transpiração, condução de seivas) e as **aquisições evolutivas** dos quatro grupos vegetais em relação à conquista definitiva do ambiente terrestre.\n\n### 1. Hormônios Vegetais (Fitormônios) e Dominância Apical [+ Observado 2026]\n- **Auxina (AIA — Ácido Indolacético) [+ Observado 2026]:**\n  - Produzida no meristema apical do caule; promove o **alongamento celular**, o **fototropismo positivo do caule** (a auxina migra para o lado menos iluminado do caule, estimulando seu alongamento e curvando a planta em direção à luz) e a **dominância apical** (alta concentração de auxina vinda do ápice inibe o desenvolvimento das gemas laterais; por isso, a **poda do ápice** estimula a brotação de ramos laterais, tornando a planta mais copada).\n  - Raiz vs. Caule: a raiz é muito mais sensível à auxina; concentrações que estimulam o caule inibem o alongamento da raiz.\n- **Etileno:** único fitormônio gasoso; promove o **amadurecimento de frutos** (climatéricos, como banana, mamão e tomate) e a abscisão foliar. Embrulhar frutos em jornal ou colocá-los junto a uma fruta madura retém o etileno e acelera o amadurecimento.\n- **Giberelinas:** germinação de sementes, alongamento do caule e desenvolvimento de frutos partenocárpicos (sem sementes).\n- **Citocininas:** estimulam divisões celulares (mitoses) e retardam o envelhecimento (senescência) foliar.\n- **Ácido Abscísico (ABA):** hormônio do estresse hídrico; induz o **fechamento estomático** durante a seca e mantém a dormência de sementes.\n\n### 2. Transporte de Seivas e Transpiração Estomática\n- **Xilema (Lenhoso):** células mortas lignificadas que conduzem **seiva bruta** (água e sais minerais) das raízes às folhas pela **Teoria da Coesão-Tensão-Transpiração de Dixon** (a transpiração foliar puxa a coluna contínua de água).\n- **Floema (Liberiano):** células vivas (elementos de tubo crivado) que conduzem **seiva elaborada** (sacarose e aminoácidos) das folhas para os órgãos de reserva (hipótese do fluxo por pressão de Münch).\n- **Anel de Malpighi:** a remoção de um anel da casca no tronco principal interrompe o floema, provocando acúmulo de açúcares acima do corte e morte da raiz por inanição.",
+        "videos": [
+          "Xilema e Floema - Histologia Vegetal - Brasil Escola | https://www.youtube.com/watch?v=tuhzQNeSz1s"
+        ],
+        "references": [
+          "TAIZ, Lincoln et al. Fisiologia e Desenvolvimento Vegetal. 6. ed. Porto Alegre: Artmed, 2017.",
+          "RAVEN, Peter H.; EVERT, Ray F.; EICHHORN, Susan E. Biologia Vegetal. 8. ed. Rio de Janeiro: Guanabara Koogan, 2014."
+        ],
+        "ipeTopic": "Botânica/Fisiologia Vegetal",
+        "ipeScore": 67.8,
+        "priorityTier": "MEDIA",
+        "isEmerging": false,
+        "cycle": 4,
+        "prerequisites": [
+          "Citologia básica e bioquímica elementar (DNA/RNA, proteínas, membranas)"
+        ]
+      },
+      {
+        "title": "Zoologia Comparada e Adaptações Evolutivas dos Filos ao Ambiente Terrestre",
+        "content": "## Fisiologia Comparada dos Animais e Adaptações Evolutivas (IPE 65,4 — Ciclo 4)\n\nO ENEM raramente cobra taxonomia memorizada de zoologia; os itens exigem relacionar **estruturas anatômicas e fisiológicas** (excreção nitrogenada, circulação, respiração e termorregulação) ao **habitat e modo de vida do animal**.\n\n### 1. Excreção Nitrogenada e Economia de Água\n- **Amoniotélicos (Amônia — $\\text{NH}_3$):** altamente tóxica e solúvel; exige grande volume de água para diluição (peixes ósseos e larvas aquáticas de anfíbios).\n- **Ureotélicos (Ureia):** toxicidade e solubilidade intermediárias (mamíferos, anfíbios adultos e peixes cartilaginosos).\n- **Uricotélicos (Ácido Úrico):** baixíssima toxicidade e insolúvel (eliminado como pasta semissólida com perda mínima de água) — **adaptação crucial à vida terrestre árida e ao desenvolvimento dentro do ovo com casca** (insetos, répteis e aves).\n\n### 2. Conquista Definitiva do Ambiente Terrestre pelos Vertebrados\n- **Anfíbios:** dependem da água para a reprodução (fecundação externa e ovo sem casca) e possuem pele fina permeável (respiração cutânea).\n- **Répteis e Aves:** conquista definitiva da terra seca graças a: (1) **ovo amniótico com casca calcária/coriácea** e anexos embrionários (âmnio, cório, alantoide e saco vitelínico); (2) **fecundação interna**; (3) **pele queratinizada impermeável**; (4) **pulmões parenquimatosos** e excreção de ácido úrico.\n\n### 3. Termorregulação e Circulação\n- **Ectotérmicos (Pecilotérmicos — Peixes, Anfíbios e Répteis):** dependem de fontes externas de calor solar para regular a temperatura corporal; possuem menor taxa metabólica basal e menor necessidade calórica diária.\n- **Endotérmicos (Homeotérmicos — Aves e Mamíferos):** mantêm temperatura corporal constante por calor metabólico interno, sustentado por **circulação dupla e completa** (4 cavidades cardíacas sem mistura de sangue arterial e venoso) e alta eficiência respiratória (alvéolos pulmonares ou sacos aéreos).",
+        "videos": [
+          "Répteis - Brasil Escola | https://www.youtube.com/watch?v=vxlid0SsGLY"
+        ],
+        "references": [
+          "POUGH, F. Harvey; JANIS, Christine M.; HEISER, John B. A Vida dos Vertebrados. 4. ed. São Paulo: Atheneu, 2008.",
+          "HICKMAN, Cleveland P. et al. Princípios Integrados de Zoologia. 16. ed. Rio de Janeiro: Guanabara Koogan, 2016."
+        ],
+        "ipeTopic": "Zoologia — Adaptações e Filos",
+        "ipeScore": 65.4,
+        "priorityTier": "MEDIA",
+        "isEmerging": false,
+        "cycle": 4,
+        "prerequisites": [
+          "Citologia básica e bioquímica elementar (DNA/RNA, proteínas, membranas)"
+        ]
+      },
+      {
+        "title": "Embriologia Humana (Gemelaridade e FIV) e Histologia dos Tecidos",
+        "content": "## Desenvolvimento Embrionário, Gemelaridade e Tecidos Humanos (IPE 41,8 — Ciclo 4)\n\n### 1. Fecundação, Clivagem, Gemelaridade e Fertilização *In Vitro* [+ Observado 2026]\n- **Fases Iniciais:** Zigoto ($2n$) $\\rightarrow$ Segmentação/Clivagem $\\rightarrow$ Mórula $\\rightarrow$ **Blastocisto (Blástula)** (fase em que ocorre a **nidação** no endométrio uterino e de cuja massa celular interna são obtidas as células-tronco embrionárias pluripotentes) $\\rightarrow$ Gástrula (formação dos 3 folhetos germinativos: ectoderma, mesoderma e endoderma) $\\rightarrow$ Nêurula.\n- **Gêmeos Monozigóticos (Idênticos / Univitelinos) vs. Dizigóticos (Fraternos / Bivitelinos) [+ Observado 2026]:**\n  - **Monozigóticos:** originam-se de **um único óvulo fecundado por um único espermatozoide**, cujo embrião se divide em dois na fase inicial. Possuem **patrimônio genético nuclear 100% idêntico** e obrigatoriamente o mesmo sexo biológico.\n  - **Dizigóticos (comuns na Fertilização *In Vitro* por transferência de múltiplos embriões ou poliovulação):** originam-se de **dois óvulos distintos fecundados por dois espermatozoides distintos**. Compartilham em média 50% dos genes (como irmãos comuns) e sempre possuem duas placentas e bolsas amnióticas independentes (dicoriônicos e diamnióticos).\n\n### 2. Histologia Humana Aplicada\n- **Tecido Epitelial:** células justapostas sem substância intercelular e **avascular** (nutrido por difusão a partir do tecido conjuntivo subjacente); funções de revestimento/barreira e secreção glandular.\n- **Tecido Conjuntivo:** abundante matriz extracelular (colágeno e elastina); inclui tecido adiposo (isolamento térmico e reserva energética), cartilaginoso (avascular, lenta regeneração), ósseo (osteoblastos sintetizam matriz; **osteoclastos** reabsorvem matriz para remodelação e regulação de $\\text{Ca}^{2+}$ no sangue) e sanguíneo.\n- **Tecido Muscular:** estriado esquelético (contração voluntária rápida; fibras Tipo I aeróbicas resistentes vs. Tipo II anaeróbicas explosivas), estriado cardíaco (involuntário, discos intercalares) e liso (involuntário lento — peristaltismo e vasos).\n- **Tecido Nervoso:** neurônios (impulso saltatório mais rápido em axônios revestidos pela **bainha de mielina**, cuja degeneração ocorre na esclerose múltipla) e células da glia.",
+        "videos": [
+          "Tecidos - Brasil Escola | https://www.youtube.com/watch?v=hDY8214rWXI"
+        ],
+        "references": [
+          "JUNQUEIRA, Luiz Carlos Uchoa; CARNEIRO, José. Histologia Básica: texto e atlas. 13. ed. Rio de Janeiro: Guanabara Koogan, 2017.",
+          "MOORE, Keith L.; PERSAUD, T. V. N.; TORCHIA, Mark G. Embriologia Clínica. 11. ed. Rio de Janeiro: Elsevier, 2020."
+        ],
+        "ipeTopic": "Embriologia e Histologia",
+        "ipeScore": 41.8,
+        "priorityTier": "COMPLEMENTAR",
+        "isEmerging": false,
+        "cycle": 4,
+        "prerequisites": [
+          "Citologia básica e bioquímica elementar (DNA/RNA, proteínas, membranas)"
         ]
       }
     ]
@@ -864,7 +1855,16 @@
           "BAIRD, Colin; CANN, Michael. Química Ambiental. Porto Alegre: Bookman, 2011. (O manual definitivo para o estudo técnico do smog fotoquímico, chuva ácida, efeito estufa e tratamento de efluentes)."
         ],
         "youtubeUrl": "https://www.youtube.com/watch?v=Nn4R6XnH1vI",
-        "videoTitle": "Funções Inorgânicas no Enem - Brasil Escola"
+        "videoTitle": "Funções Inorgânicas no Enem - Brasil Escola",
+        "ipeTopic": "Funções Inorgânicas/Ácido-Base",
+        "ipeScore": 77.5,
+        "priorityTier": "ALTA",
+        "isEmerging": false,
+        "cycle": 3,
+        "prerequisites": [
+          "Estrutura atômica e tabela periódica",
+          "Ligações químicas e proporções/potências de 10"
+        ]
       },
       {
         "title": "Físico-Química",
@@ -881,7 +1881,16 @@
           "BAIRD, Colin; CANN, Michael. Química Ambiental. Porto Alegre: Bookman, 2011. (O manual definitivo para o estudo técnico do smog fotoquímico, chuva ácida, efeito estufa e tratamento de efluentes)."
         ],
         "youtubeUrl": "https://www.youtube.com/watch?v=dAFTFesEjKQ",
-        "videoTitle": "🧪 MODELOS ATÔMICOS: DALTON, THOMSON, RUTHERFORD E BOHR"
+        "videoTitle": "🧪 MODELOS ATÔMICOS: DALTON, THOMSON, RUTHERFORD E BOHR",
+        "ipeTopic": "Termoquímica",
+        "ipeScore": 77,
+        "priorityTier": "ALTA",
+        "isEmerging": false,
+        "cycle": 3,
+        "prerequisites": [
+          "Estrutura atômica e tabela periódica",
+          "Ligações químicas e proporções/potências de 10"
+        ]
       },
       {
         "title": "Química Orgânica",
@@ -898,7 +1907,16 @@
           "BAIRD, Colin; CANN, Michael. Química Ambiental. Porto Alegre: Bookman, 2011. (O manual definitivo para o estudo técnico do smog fotoquímico, chuva ácida, efeito estufa e tratamento de efluentes)."
         ],
         "youtubeUrl": "https://www.youtube.com/watch?v=o1zyNaogsRo",
-        "videoTitle": "INTRODUÇÃO A QUÍMICA ORGÂNICA"
+        "videoTitle": "INTRODUÇÃO A QUÍMICA ORGÂNICA",
+        "ipeTopic": "Química Orgânica",
+        "ipeScore": 92.8,
+        "priorityTier": "MAXIMA",
+        "isEmerging": false,
+        "cycle": 2,
+        "prerequisites": [
+          "Estrutura atômica e tabela periódica",
+          "Ligações químicas e proporções/potências de 10"
+        ]
       },
       {
         "title": "Química Ambiental e Poluição",
@@ -914,7 +1932,16 @@
           "BAIRD, Colin; CANN, Michael. Química Ambiental. Porto Alegre: Bookman, 2011. (O manual definitivo para o estudo técnico do smog fotoquímico, chuva ácida, efeito estufa e tratamento de efluentes)."
         ],
         "youtubeUrl": "https://www.youtube.com/watch?v=6QYWcHYDOAc",
-        "videoTitle": "Gabarito Enem 2026 - Química"
+        "videoTitle": "Gabarito Enem 2026 - Química",
+        "ipeTopic": "Química Ambiental/Biocombustíveis",
+        "ipeScore": 88.8,
+        "priorityTier": "MAXIMA",
+        "isEmerging": true,
+        "cycle": 3,
+        "prerequisites": [
+          "Estrutura atômica e tabela periódica",
+          "Ligações químicas e proporções/potências de 10"
+        ]
       },
       {
         "title": "Estequiometria e Cálculos Químicos",
@@ -927,6 +1954,15 @@
         "videos": [
           "🧪 ESTEQUIOMETRIA: RÁPIDO E FÁCIL | https://www.youtube.com/watch?v=9PH2whlpg4o",
           "ESTEQUIOMETRIA SIMPLES | https://www.youtube.com/watch?v=Xn-h4BkPp-U"
+        ],
+        "ipeTopic": "Estequiometria",
+        "ipeScore": 87,
+        "priorityTier": "MAXIMA",
+        "isEmerging": false,
+        "cycle": 2,
+        "prerequisites": [
+          "Estrutura atômica e tabela periódica",
+          "Ligações químicas e proporções/potências de 10"
         ]
       },
       {
@@ -940,6 +1976,145 @@
         "videos": [
           "NOMENCLATURA QUÍMICA ORGÂNICA | https://www.youtube.com/watch?v=sEBzyUxEHOA",
           "Funções Orgânicas: identifique rápido | https://www.youtube.com/watch?v=VbFMZhEViAM"
+        ],
+        "ipeTopic": "Química Orgânica",
+        "ipeScore": 92.8,
+        "priorityTier": "MAXIMA",
+        "isEmerging": false,
+        "cycle": 2,
+        "prerequisites": [
+          "Estrutura atômica e tabela periódica",
+          "Ligações químicas e proporções/potências de 10"
+        ]
+      },
+      {
+        "title": "Ligações Químicas, Polaridade, Forças Intermoleculares e Nanotecnologia",
+        "content": "## Polaridade Molecular, Interações Intermoleculares e Solubilidade (C7 — IPE 92,3 — Ciclo 1)\n\nCom **IPE 92,3 (Prioridade Máxima — Ciclo 1 / Zona Verde TRI)**, este é o alicerce da Química no ENEM: explica pontos de ebulição, ação de sabões/detergentes, vitaminas lipo vs. hidrossolúveis, cromatografia e encapsulamento nanotecnológico.\n\n### 1. Ligações Intramoleculares vs. Interações Intermoleculares\n- **Ligações Intramoleculares (entre átomos):** Iônica (metal + ametal, transferência de elétrons, conduz corrente apenas fundida ou em solução aquosa), Covalente (compartilhamento de pares eletrônicos) e Metálica (mar de elétrons livres, condução no estado sólido).\n- **Forças Intermoleculares (entre moléculas covalentes — ordem crescente de intensidade):**\n  1. **Dipolo Induzido – Dipolo Induzido (Forças de London / Van der Waals):** entre moléculas **apolares** (ex.: hidrocarbonetos $\\text{C}_n\\text{H}_{2n+2}$, $\\text{O}_2$, $\\text{CO}_2$, óleos e gorduras).\n  2. **Dipolo Permanente – Dipolo Permanente:** entre moléculas **polares** sem $\\text{H}$ ligado a $\\text{F, O, N}$ (ex.: acetona, ésteres, $\\text{HCl}$, $\\text{SO}_2$).\n  3. **Ligação de Hidrogênio (Ponte de Hidrogênio):** interação forte quando o hidrogênio está covalentemente ligado a átomos muito pequenos e eletronegativos (**$\\text{F, O ou N}$**) — ex.: água ($\\text{H}_2\\text{O}$), álcoois ($-\\text{OH}$), ácidos carboxílicos ($-\\text{COOH}$), aminas/amidas e pareamento de bases do DNA.\n\n### 2. Regra de Ouro do ENEM: Solubilidade, Tensoativos e Volatilidade\n- **\"Semelhante dissolve semelhante\":**\n  - **Hidrofílico (Polar):** moléculas com alta proporção de grupos $-\\text{OH}$, $-\\text{COOH}$, $-\\text{NH}_2$ (ex.: glicose, etanol, Vitamina C) formam ligações de hidrogênio com a água.\n  - **Lipofílico / Hidrofóbico (Apolar):** longas cadeias carbônicas hidrocarbônicas (ex.: gasolina, Vitamina A/D/E/K, pesticidas organoclorados que sofrem **bioacumulação no tecido adiposo**).\n- **Moléculas Anfifílicas (Tensoativos, Sabões, Detergentes e Lipossomas/Nanopartículas [+ Observado 2026]):** possuem uma **cabeça polar (hidrofílica)** e uma **cauda carbônica longa apolar (lipofílica)**, formando **micelas** que emulsificam gorduras em água ou encapsulam fármacos em nanotecnologia.\n- **Temperatura de Ebulição (TE) e Pressão de Vapor (Volatilidade):** para massas molares próximas, **quanto mais intensas as forças intermoleculares (Ligação de H > Dipolo-Dipolo > Dipolo Induzido) e menos ramificada a cadeia, MAIOR a temperatura de ebulição e MENOR a volatilidade**.",
+        "videos": [
+          "Ligações Químicas - Brasil Escola | https://www.youtube.com/watch?v=S6PcueZI_h4",
+          "Ligações de Hidrogênio - Forças Intermoleculares - Brasil Escola | https://www.youtube.com/watch?v=zL1gbc4iXE0"
+        ],
+        "references": [
+          "INEP. Matriz de Referência de Ciências da Natureza e suas Tecnologias — Competência 7 (H24 a H27). Brasília: MEC/INEP, 2009.",
+          "BROWN, Theodore L. et al. Química: a ciência central. 13. ed. São Paulo: Pearson, 2016.",
+          "ATKINS, Peter; JONES, Loretta. Princípios de Química: questionando a vida moderna e o meio ambiente. 7. ed. Porto Alegre: Bookman, 2018."
+        ],
+        "ipeTopic": "Ligações/Polaridade/Interações",
+        "ipeScore": 92.3,
+        "priorityTier": "MAXIMA",
+        "isEmerging": false,
+        "cycle": 1,
+        "prerequisites": [
+          "Estrutura atômica e tabela periódica",
+          "Ligações químicas e proporções/potências de 10"
+        ]
+      },
+      {
+        "title": "Separação de Misturas, Densidade de Combustíveis e Diagramas de Fases",
+        "content": "## Processos de Separação de Misturas no Cotidiano e na Indústria (IPE 84,5 — Ciclo 1)\n\nConteúdo clássico da **Zona Verde da TRI (Ciclo 1)**: toda prova do ENEM traz situações de tratamento de água/esgoto, refino de petróleo, reciclagem de plásticos, extração de óleos essenciais ou controle de qualidade de combustíveis.\n\n### 1. Misturas Heterogêneas (Mais de uma fase visível)\n- **Decantação (Sedimentação):** separação por **diferença de densidade** sob ação da gravidade (ex.: caixa de gordura, câmara de poeira, funil de bromo para líquidos imiscíveis como água + óleo, ou etapa após a floculação na ETA).\n- **Centrifugação:** aceleração da decantação por força centrífuga (ex.: separação dos elementos figurados do plasma sanguíneo).\n- **Flotação / Levigação:** separação de sólidos com densidades diferentes usando um líquido de densidade intermediária (ex.: separar plásticos PEAD e PET na reciclagem) ou corrente de água (ouro e areia no garimpo) ou microbolhas de ar.\n- **Filtração (Simples ou a Vácuo):** retenção mecânica de sólido insolúvel em meio poroso (filtro de café, filtro de ar, filtro de areia/carvão ativado na ETA).\n- **Dissolução Fracionada:** adição de um líquido que dissolve apenas um dos componentes sólidos (ex.: água adicionada a sal + areia).\n\n### 2. Misturas Homogêneas (Soluções — Uma única fase)\n- **Destilação Simples (Sólido + Líquido):** aquecimento até ebulição do líquido e condensação do vapor (ex.: dessalinização da água do mar).\n- **Destilação Fracionada (Líquido + Líquido miscíveis):** separação baseada na **diferença dos pontos de ebulição** em coluna de fracionamento (ex.: **refino do petróleo** em GLP, gasolina, querosene, diesel e asfalto; separação dos componentes do ar liquefeito $\\text{N}_2$ e $\\text{O}_2$).\n- **Extração por Solvente (Teste do Teor de Etanol na Gasolina [+ Observado 2026]):** ao misturar gasolina (que contém etanol anidro) com solução aquosa de $\\text{NaCl}$, o etanol migra da fase orgânica (apolar) para a fase aquosa (polar) devido às **ligações de hidrogênio**, permitindo medir eventual adulteração pelo aumento do volume da fase aquosa e pela densidade com densímetro.",
+        "videos": [
+          "Métodos de Separação de Misturas - Brasil Escola | https://www.youtube.com/watch?v=nbDYlHfW5ak",
+          "Separação de Misturas por Decantação - Brasil Escola | https://www.youtube.com/watch?v=k9RkvH_v0F8"
+        ],
+        "references": [
+          "INEP. Matriz de Referência de Ciências da Natureza e suas Tecnologias — Competência 7. Brasília: MEC/INEP, 2009.",
+          "USBERCO, João; SALVADOR, Edgard. Química Geral. São Paulo: Saraiva, 2014.",
+          "ATKINS, Peter; JONES, Loretta. Princípios de Química. 7. ed. Porto Alegre: Bookman, 2018."
+        ],
+        "ipeTopic": "Separação de Misturas",
+        "ipeScore": 84.5,
+        "priorityTier": "MAXIMA",
+        "isEmerging": false,
+        "cycle": 1,
+        "prerequisites": [
+          "Estrutura atômica e tabela periódica",
+          "Ligações químicas e proporções/potências de 10"
+        ]
+      },
+      {
+        "title": "Eletroquímica: Pilhas, Eletrólise, Corrosão e Células a Combustível de Hidrogênio",
+        "content": "## Oxirredução, Pilhas Galvânicas, Eletrólise e Células a Combustível (IPE 84,5 — Emergente 2027+)\n\nCom **IPE 84,5 (Prioridade Máxima e Emergente)**, a Eletroquímica articula transição energética (baterias de íons de lítio, células a combustível de hidrogênio verde), proteção contra corrosão (metal de sacrifício) e cálculo de variação de NOX.\n\n### 1. Conceitos Fundamentais de Oxirredução e Pilhas ($\\Delta E^\\circ > 0$)\n- **Oxidação (Perda de elétrons $\\rightarrow$ NOX aumenta):** ocorre sempre no **ÂNODO** (na pilha, polo negativo; contém a espécie com **MENOR potencial de redução $E^\\circ_{\\text{red}}$**, que atua como agente redutor).\n- **Redução (Ganho de elétrons $\\rightarrow$ NOX diminui):** ocorre sempre no **CÁTODO** (na pilha, polo positivo; contém a espécie com **MAIOR potencial de redução $E^\\circ_{\\text{red}}$**, que atua como agente oxidante).\n- **Força Eletromotriz (ddp da pilha):**\n  $$\\Delta E^\\circ = E^\\circ_{\\text{red (maior)}} - E^\\circ_{\\text{red (menor)}}$$\n  Para uma reação espontânea (pilha ou proteção galvânica), obrigatoriamente **$\\Delta E^\\circ > 0$**.\n- **Metal de Sacrifício (Proteção Catódica):** para proteger o ferro ($E^\\circ_{\\text{red}} = -0{,}44\\text{ V}$) de cascos de navios ou tubulações subterrâneas, conecta-se um metal com **potencial de redução MENOR que o do ferro** (maior potencial de oxidação, como Zinco $-0{,}76\\text{ V}$ ou Magnésio $-2{,}37\\text{ V}$), que se oxida no lugar do ferro.\n\n### 2. Células a Combustível de Hidrogênio [+ Observado 2026] e Eletrólise\n- **Célula a Combustível ($\\text{H}_2 / \\text{O}_2$) [+ Observado 2026]:** dispositivo galvânico de conversão contínua de energia química em elétrica com emissão zero de carbono (o único produto final é **água pura**: $2\\text{H}_2 + \\text{O}_2 \\rightarrow 2\\text{H}_2\\text{O}$). No ânodo, o $\\text{H}_2$ sofre oxidação; no cátodo, o $\\text{O}_2$ sofre redução.\n- **Eletrólise (Processo Não Espontâneo, $\\Delta E^\\circ < 0$):** corrente elétrica externa força a reação redox (produção de $\\text{Al}$ metálico, $\\text{Cl}_2$, $\\text{NaOH}$, galvanoplastia e produção de **hidrogênio verde** pela eletrólise da água usando energia solar/eólica).\n- **Lei de Faraday da Eletrólise:** $Q = i \\cdot t$, onde $1\\text{ mol de elétrons} = 1\\text{ F} = 96.500\\text{ C}$.",
+        "videos": [
+          "Pilhas - Brasil Escola | https://www.youtube.com/watch?v=fp1V0uPVBRs",
+          "Pré-Enem: Pilhas - Brasil Escola | https://www.youtube.com/watch?v=sPl8_zkpv64"
+        ],
+        "references": [
+          "INEP. Matriz de Referência de Ciências da Natureza e suas Tecnologias — Competências 2 e 7. Brasília: MEC/INEP, 2009.",
+          "BROWN, Theodore L. et al. Química: a ciência central. 13. ed. São Paulo: Pearson, 2016.",
+          "ATKINS, Peter; JONES, Loretta. Princípios de Química. 7. ed. Porto Alegre: Bookman, 2018."
+        ],
+        "ipeTopic": "Eletroquímica/Células Combustível",
+        "ipeScore": 84.5,
+        "priorityTier": "MAXIMA",
+        "isEmerging": true,
+        "cycle": 3,
+        "prerequisites": [
+          "Estrutura atômica e tabela periódica",
+          "Ligações químicas e proporções/potências de 10"
+        ]
+      },
+      {
+        "title": "Soluções, Unidades de Concentração (Molaridade, ppm), Diluição e Titulação",
+        "content": "## Cálculos de Concentração, Diluição e Análise Volumétrica (IPE 77,4 — Ciclo 3)\n\nAs questões de Soluções no ENEM cobram a leitura de rótulos de água mineral, medicamentos, limites de potabilidade (CONAMA/OMS em $\\text{mg/L}$ ou $\\text{ppm}$), preparo de defensivos agrícolas e neutralização ácido-base.\n\n### 1. Fórmulas Nucleares de Concentração\n- **Concentração Comum ($C$):**\n  $$C = \\frac{m_1}{V} \\quad (\\text{g/L ou mg/L})$$\n- **Concentração em Quantidade de Matéria / Molaridade ($\\mathcal{M}$):**\n  $$\\mathcal{M} = \\frac{n_1}{V} = \\frac{m_1}{M_1 \\cdot V} \\quad (\\text{mol/L})$$\n  Relação direta: $C = \\mathcal{M} \\cdot M_1$ (onde $M_1$ é a massa molar em $\\text{g/mol}$).\n- **Título ou Porcentagem em Massa ($\\tau$) e Partes por Milhão ($\\text{ppm}$):**\n  - Para soluções aquosas diluídas ($d \\approx 1\\text{ kg/L} = 1000\\text{ g/L}$):\n    $$1\\text{ ppm} = 1\\text{ mg de soluto por kg (ou por L) de solução}$$\n  - **1% em massa ($\\text{m/v}$)** equivale a $1\\text{ g}$ em $100\\text{ mL}$, ou seja, **$10\\text{ g/L}$**.\n\n### 2. Diluição e Mistura com Reação (Titulação)\n- **Diluição (Adição de solvente puro — a massa e o nº de mols de soluto permanecem constantes):**\n  $$C_i \\cdot V_i = C_f \\cdot V_f \\quad \\text{e} \\quad \\mathcal{M}_i \\cdot V_i = \\mathcal{M}_f \\cdot V_f$$\n- **Titulação Ácido-Base (Ponto de Equivalência Estequiométrica):**\n  Para um ácido $\\text{H}_x\\text{A}$ reagindo com uma base $\\text{B(OH)}_y$:\n  $$x \\cdot \\mathcal{M}_{\\text{ácido}} \\cdot V_{\\text{ácido}} = y \\cdot \\mathcal{M}_{\\text{base}} \\cdot V_{\\text{base}}$$\n\n### 3. Como Desarmar os Distratores (Relatório 4)\n- **Armadilha de Unidade (Arquétipo 5):** converter sempre $\\text{mL} \\rightarrow \\text{L}$ ($\\div 1000$) e $\\text{mg} \\rightarrow \\text{g}$ ($\\div 1000$) antes de substituir na fórmula de molaridade. Quase sempre há um distrator com o valor multiplicado ou dividido por $10^3$.",
+        "videos": [
+          "CONCENTRAÇÃO: Comum (g/L), Molaridade (mol/L), Diluição e Mistura de Soluções [Marcelão da Química] | https://www.youtube.com/watch?v=wjKmmmuVXO0",
+          "REVISÃO DE TITULAÇÃO - ENTENDA TUDO [Café com Química - Prof. Michel] | https://www.youtube.com/watch?v=jcqcJgD4OO4"
+        ],
+        "references": [
+          "INEP. Matriz de Referência de Ciências da Natureza e suas Tecnologias — Competência 7 (H24 a H27). Brasília: MEC/INEP, 2009.",
+          "HARRIS, Daniel C. Análise Química Quantitativa. 9. ed. Rio de Janeiro: LTC, 2017."
+        ],
+        "ipeTopic": "Soluções",
+        "ipeScore": 77.4,
+        "priorityTier": "ALTA",
+        "isEmerging": false,
+        "cycle": 3,
+        "prerequisites": [
+          "Estrutura atômica e tabela periódica",
+          "Ligações químicas e proporções/potências de 10"
+        ]
+      },
+      {
+        "title": "Termoquímica (Entalpia de Combustão e Lei de Hess), Cinética e Equilíbrio Químico (pH)",
+        "content": "## Termoquímica, Cinética e Deslocamento de Equilíbrio no ENEM (IPE 77,0 — Ciclo 3)\n\n### 1. Termoquímica e Eficiência Ambiental de Combustíveis [+ Observado 2026]\n- **Reação Exotérmica ($\\Delta H < 0$):** libera calor ($H_{\\text{produtos}} < H_{\\text{reagentes}}$; toda combustão é exotérmica).\n- **Reação Endotérmica ($\\Delta H > 0$):** absorve calor ($H_{\\text{produtos}} > H_{\\text{reagentes}}$; fotossíntese, fusão, vaporização e quebra de ligações).\n- **Lei de Hess e Energia de Ligação:** $\\Delta H = H_{\\text{formação produtos}} - H_{\\text{formação reagentes}}$, ou $\\Delta H = \\sum E_{\\text{ligações rompidas (reagentes, +)}} - \\sum E_{\\text{ligações formadas (produtos, -)}}$.\n- **Comparação de Combustíveis no ENEM [+ Observado 2026]:** atenção ao comando! A banca pede ora a **energia liberada por grama ($\\text{kJ/g}$)**, ora a **energia liberada por litro ($\\text{kJ/L}$)**, ora a **energia liberada por mol de $\\text{CO}_2$ emitido ($\\text{kJ/mol de C}$)** (cobrado no ENEM 2026).\n\n### 2. Cinética Química e Catálise\n- **Fatores que Aceleram a Velocidade:** superfície de contato (sólido pulverizado), temperatura (aumenta a energia cinética e a fração de colisões efetivas), concentração/pressão e **Catalisador** (cria um caminho alternativo com **MENOR Energia de Ativação $E_a$**, sem alterar o $\\Delta H$ nem deslocar o equilíbrio).\n\n### 3. Equilíbrio Químico, Princípio de Le Chatelier, pH e Hidrólise Salina\n- **Princípio de Le Chatelier:**\n  - Adicionar reagente (ou remover produto) $\\rightarrow$ desloca para os **produtos (direita)**.\n  - Aumentar a pressão (reduzir volume) $\\rightarrow$ desloca para o lado de **MENOR volume gasoso (menor nº de mols de gás)**.\n  - Aumentar a temperatura $\\rightarrow$ desloca no sentido **ENDOTÉRMICO ($\\Delta H > 0$)**. *(A temperatura é o único fator que altera o valor da constante $K_c$).*\n- **Escala de $\\text{pH} = -\\log[\\text{H}^+]$:** cada unidade a menos no pH significa uma concentração de $\\text{H}^+$ **10 vezes maior** ($\\text{pH } 4$ é 100 vezes mais ácido que $\\text{pH } 6$).\n- **Correção da Acidez do Solo (Calagem) e Hidrólise Salina:** uso de calcário ($\\text{CaCO}_3$, sal de base forte e ácido fraco, caráter básico) ou cal virgem ($\\text{CaO}$) para neutralizar solos ácidos.",
+        "videos": [
+          "Termoquímica no ENEM: entalpia, energia de ligação e cálculo do ΔH [Descomplica] | https://www.youtube.com/watch?v=Y8T76Q6I2wY",
+          "TERMOQUÍMICA: LEI DE HESS - TEORIA E EXERCÍCIOS [Café com Química - Prof. Michel] | https://www.youtube.com/watch?v=cJwHbZUJiAA"
+        ],
+        "references": [
+          "INEP. Matriz de Referência de Ciências da Natureza e suas Tecnologias — Competências 5 e 7. Brasília: MEC/INEP, 2009.",
+          "ATKINS, Peter; DE PAULA, Julio. Físico-Química. 10. ed. Rio de Janeiro: LTC, 2017.",
+          "BROWN, Theodore L. et al. Química: a ciência central. 13. ed. São Paulo: Pearson, 2016."
+        ],
+        "ipeTopic": "Cinética e Equilíbrio Químico",
+        "ipeScore": 77,
+        "priorityTier": "ALTA",
+        "isEmerging": false,
+        "cycle": 3,
+        "prerequisites": [
+          "Estrutura atômica e tabela periódica",
+          "Ligações químicas e proporções/potências de 10"
+        ]
+      },
+      {
+        "title": "Radioatividade, Emissões Nucleares, Meia-Vida, Fissão e Fusão Nuclear",
+        "content": "## Fenômenos Nucleares, Datação por Meia-Vida e Aplicações Médicas (IPE 55,2 — Ciclo 4)\n\n### 1. As Três Emissões Radioativas Naturais e Leis de Soddy-Fajans\n- **Partícula Alfa ($\\alpha = {}_2^4\\text{He}^{2+}$):** núcleo de hélio (2 prótons e 2 nêutrons); **1ª Lei de Soddy:** ao emitir uma partícula $\\alpha$, o número de massa $A$ diminui em **4 unidades** e o número atômico $Z$ diminui em **2 unidades**. Possui **baixo poder de penetração** (detida por uma folha de papel ou camada superficial da pele) e alto poder ionizante.\n- **Partícula Beta ($\\beta = {}_{-1}^{0}e$):** elétron emitido pela conversão de um nêutron em um próton no núcleo; **2ª Lei (Soddy-Fajans):** o número de massa $A$ **não se altera** e o número atômico $Z$ **aumenta em 1 unidade**. Poder de penetração intermediário (detida por chapa fina de alumínio).\n- **Radiação Gama ($\\gamma = {}_0^0\\gamma$):** onda eletromagnética de altíssima frequência; não altera $A$ nem $Z$, mas possui **altíssimo poder de penetração** (exige espessas placas de chumbo ou concreto), usada na radioterapia (Cobalto-60, Césio-137) e na **esterilização de alimentos e materiais cirúrgicos** (mata microrganismos sem tornar o alimento radioativo!).\n\n### 2. Tempo de Meia-Vida ($t_{1/2}$ ou Período de Semidesintegração)\n- Tempo necessário para que a atividade radioativa ou a massa de um radioisótopo caia exatamente pela **metade** ($m_0 \\xrightarrow{1\\,t_{1/2}} \\frac{m_0}{2} \\xrightarrow{2\\,t_{1/2}} \\frac{m_0}{4} \\xrightarrow{3\\,t_{1/2}} \\frac{m_0}{8}$):\n  $$m = \\frac{m_0}{2^x} \\quad \\text{onde } x = \\frac{t_{\\text{total}}}{t_{1/2}}$$\n- **Aplicações:** datação arqueológica por Carbono-14 ($t_{1/2} \\approx 5.730\\text{ anos}$) e radiofármacos de meia-vida curta (Iodo-131, Tecnécio-99m) para diagnóstico sem permanência prolongada no organismo.\n\n### 3. Fissão Nuclear vs. Fusão Nuclear [+ Observado 2026]\n- **Fissão Nuclear:** quebra de um núcleo pesado instável ($^{235}\\text{U}$ ou $^{239}\\text{Pu}$) bombardeado por nêutrons lentos em dois núcleos menores + novos nêutrons (reação em cadeia controlada nas **usinas nucleares de Angra 1 e 2**).\n- **Fusão Nuclear [+ Observado 2026]:** união de núcleos leves de hidrogênio (Deutério $^2\\text{H}$ + Trítio $^3\\text{H}$) formando Hélio ($^4\\text{He}$) + nêutron sob altíssima temperatura (processo que ocorre no interior do Sol e em reatores experimentais *tokamak*), liberando mais energia por grama e sem gerar lixo radioativo de longa duração.",
+        "videos": [
+          "Radioatividade no Enem: como esse tema é cobrado? - Brasil Escola | https://www.youtube.com/watch?v=xmB7JjtSpUY",
+          "RADIOATIVIDADE PARA O ENEM - QUER QUE DESENHE? [Descomplica] | https://www.youtube.com/watch?v=wphktISJEIM"
+        ],
+        "references": [
+          "INEP. Matriz de Referência de Ciências da Natureza e suas Tecnologias — Competências 1, 5 e 7. Brasília: MEC/INEP, 2009.",
+          "BROWN, Theodore L. et al. Química: a ciência central. 13. ed. São Paulo: Pearson, 2016."
+        ],
+        "ipeTopic": "Radioatividade e Energia Nuclear",
+        "ipeScore": 55.2,
+        "priorityTier": "MEDIA",
+        "isEmerging": false,
+        "cycle": 4,
+        "prerequisites": [
+          "Estrutura atômica e tabela periódica",
+          "Ligações químicas e proporções/potências de 10"
         ]
       }
     ]
@@ -964,7 +2139,16 @@
           "TIPLER, Paul A.; MOSCA, Gene. Física para Cientistas e Engenheiros. Rio de Janeiro: LTC, 2019. (Clássico universitário com explicações visuais de eletrodinâmica e termodinâmica)."
         ],
         "youtubeUrl": "https://www.youtube.com/watch?v=W9fnE9NdFzo",
-        "videoTitle": "As 3 LEIS DE NEWTON: Resumo em 5 Minutos!"
+        "videoTitle": "As 3 LEIS DE NEWTON: Resumo em 5 Minutos!",
+        "ipeTopic": "Mecânica Geral",
+        "ipeScore": 88.8,
+        "priorityTier": "MAXIMA",
+        "isEmerging": false,
+        "cycle": 1,
+        "prerequisites": [
+          "Conversão de unidades do SI e notação científica",
+          "Manipulação algébrica e leitura de gráficos"
+        ]
       },
       {
         "title": "Eletrodinâmica e Circuitos",
@@ -981,7 +2165,16 @@
           "TIPLER, Paul A.; MOSCA, Gene. Física para Cientistas e Engenheiros. Rio de Janeiro: LTC, 2019. (Clássico universitário com explicações visuais de eletrodinâmica e termodinâmica)."
         ],
         "youtubeUrl": "https://www.youtube.com/watch?v=C5496b0TJaY",
-        "videoTitle": "Fundamentos de ELETRODINÂMICA pro ENEM (conceitos obrigatórios + didática perfeita)"
+        "videoTitle": "Fundamentos de ELETRODINÂMICA pro ENEM (conceitos obrigatórios + didática perfeita)",
+        "ipeTopic": "Eletrodinâmica/Circuitos",
+        "ipeScore": 96.9,
+        "priorityTier": "MAXIMA",
+        "isEmerging": false,
+        "cycle": 2,
+        "prerequisites": [
+          "Conversão de unidades do SI e notação científica",
+          "Manipulação algébrica e leitura de gráficos"
+        ]
       },
       {
         "title": "Ondulatória e Acústica",
@@ -998,7 +2191,16 @@
           "TIPLER, Paul A.; MOSCA, Gene. Física para Cientistas e Engenheiros. Rio de Janeiro: LTC, 2019. (Clássico universitário com explicações visuais de eletrodinâmica e termodinâmica)."
         ],
         "youtubeUrl": "https://www.youtube.com/watch?v=Rmgqv8ETn6o",
-        "videoTitle": "ONDULATÓRIA: principais características das ondas | RESUMO DE FÍSICA PARA O ENEM"
+        "videoTitle": "ONDULATÓRIA: principais características das ondas | RESUMO DE FÍSICA PARA O ENEM",
+        "ipeTopic": "Ondulatória/Acústica",
+        "ipeScore": 88.6,
+        "priorityTier": "MAXIMA",
+        "isEmerging": false,
+        "cycle": 2,
+        "prerequisites": [
+          "Conversão de unidades do SI e notação científica",
+          "Manipulação algébrica e leitura de gráficos"
+        ]
       },
       {
         "title": "Termologia e Termodinâmica",
@@ -1015,7 +2217,16 @@
           "TIPLER, Paul A.; MOSCA, Gene. Física para Cientistas e Engenheiros. Rio de Janeiro: LTC, 2019. (Clássico universitário com explicações visuais de eletrodinâmica e termodinâmica)."
         ],
         "youtubeUrl": "https://www.youtube.com/watch?v=8fo8_m-qP9M",
-        "videoTitle": "A Lei ZERO da Termodinâmica"
+        "videoTitle": "A Lei ZERO da Termodinâmica",
+        "ipeTopic": "Termologia/Calorimetria/Termodinâmica",
+        "ipeScore": 91,
+        "priorityTier": "MAXIMA",
+        "isEmerging": false,
+        "cycle": 1,
+        "prerequisites": [
+          "Conversão de unidades do SI e notação científica",
+          "Manipulação algébrica e leitura de gráficos"
+        ]
       },
       {
         "title": "Óptica Geométrica",
@@ -1032,7 +2243,16 @@
           "TIPLER, Paul A.; MOSCA, Gene. Física para Cientistas e Engenheiros. Rio de Janeiro: LTC, 2019. (Clássico universitário com explicações visuais de eletrodinâmica e termodinâmica)."
         ],
         "youtubeUrl": "https://www.youtube.com/watch?v=ObDG87IPzFE",
-        "videoTitle": "Introdução à óptica | Fenômenos ópticos"
+        "videoTitle": "Introdução à óptica | Fenômenos ópticos",
+        "ipeTopic": "Óptica Geométrica e Luminosa",
+        "ipeScore": 74.2,
+        "priorityTier": "ALTA",
+        "isEmerging": false,
+        "cycle": 3,
+        "prerequisites": [
+          "Conversão de unidades do SI e notação científica",
+          "Manipulação algébrica e leitura de gráficos"
+        ]
       },
       {
         "title": "Cinemática: MRU, MRUV e Gráficos do Movimento",
@@ -1045,6 +2265,15 @@
         "videos": [
           "| Live | Gráficos de MRU e MRUV no Enem | Prof. Artur Neto | https://www.youtube.com/watch?v=bxHkU3kTeLw",
           "RESUMÃO: cinemática | Proenem | https://www.youtube.com/watch?v=kbaN17Z41ZM"
+        ],
+        "ipeTopic": "Mecânica Geral",
+        "ipeScore": 88.8,
+        "priorityTier": "MAXIMA",
+        "isEmerging": false,
+        "cycle": 1,
+        "prerequisites": [
+          "Conversão de unidades do SI e notação científica",
+          "Manipulação algébrica e leitura de gráficos"
         ]
       },
       {
@@ -1058,6 +2287,15 @@
         "videos": [
           "DINÂMICA - CONCEITOS FUNDAMENTAIS -  AULA 1 - Prof. Marcelo Boaro | https://www.youtube.com/watch?v=8Odjs6gmMRA",
           "LEIS de NEWTON - DINÂMICA - (TEORIA + EXERCÍCIOS) - #ENEM2020 - AULA 29 | https://www.youtube.com/watch?v=ydswJT2Ui-w"
+        ],
+        "ipeTopic": "Mecânica Geral",
+        "ipeScore": 88.8,
+        "priorityTier": "MAXIMA",
+        "isEmerging": false,
+        "cycle": 1,
+        "prerequisites": [
+          "Conversão de unidades do SI e notação científica",
+          "Manipulação algébrica e leitura de gráficos"
         ]
       },
       {
@@ -1071,6 +2309,122 @@
         "videos": [
           "PRIMEIRA LEI DE OHM | ELETRODINÂMICA | AULA 5 - Professor Boaro | https://www.youtube.com/watch?v=LC0nL4cjxYg",
           "POTÊNCIA ELÉTRICA | ELETRODINÂMICA | AULA 3 - Professor Boaro | https://www.youtube.com/watch?v=fwMDK4h3Bbg"
+        ],
+        "ipeTopic": "Eletrodinâmica/Circuitos",
+        "ipeScore": 96.9,
+        "priorityTier": "MAXIMA",
+        "isEmerging": false,
+        "cycle": 2,
+        "prerequisites": [
+          "Conversão de unidades do SI e notação científica",
+          "Manipulação algébrica e leitura de gráficos"
+        ]
+      },
+      {
+        "title": "Fontes de Energia, Eficiência Energética, Potência e Transição nos Transportes",
+        "content": "## Conversão de Energia, Rendimento e Consumo Energético no ENEM (C1, C2 e C6 | IPE 86,9 — Emergente 2027+)\n\nCom **IPE 86,9 (Prioridade Máxima e Emergente)**, o cruzamento entre potência, rendimento e transição energética (painéis fotovoltaicos, biogás, veículos elétricos e consumo em modo *stand-by*) apareceu fortemente nas provas de 2024 a 2026.\n\n### 1. Fórmulas Nucleares de Potência, Energia e Rendimento\n- **Potência Média e Energia Consumida:**\n  $$P = \\frac{E}{\\Delta t} \\implies E = P \\cdot \\Delta t$$\n  - No SI: $P$ em **watt ($\\text{W = J/s}$)** e $\\Delta t$ em **segundos ($\\text{s}$)** $\\implies E$ em **joules ($\\text{J}$)**.\n  - Na conta de luz: $P$ em **quilowatt ($\\text{kW} = 1000\\text{ W}$)** e $\\Delta t$ em **horas ($\\text{h}$)** $\\implies E$ em **quilowatt-hora ($\\text{kWh}$)**.\n  - Conversão direta: **$1\\text{ kWh} = 3{,}6 \\times 10^6\\text{ J} = 3{,}6\\text{ MJ}$**.\n- **Rendimento ou Eficiência Energética ($\\eta$):**\n  $$\\eta = \\frac{P_{\\text{útil}}}{P_{\\text{total}}} = \\frac{E_{\\text{útil}}}{E_{\\text{total}}} \\quad \\text{com } E_{\\text{total}} = E_{\\text{útil}} + E_{\\text{dissipada}}$$\n\n### 2. Aplicações Cobradas no ENEM 2024–2026\n- **Consumo Fantasma em Modo *Stand-by* [+ Observado 2026]:** aparelhos mantidos na tomada em espera (quelados a poucos watts durante 24 h/dia por 30 dias) acumulam consumo mensal significativo em $\\text{kWh}$.\n- **Acoplamento Termologia + Eletrodinâmica (Aquecedores, Chuveiros e Painéis Solares):** igualar a energia elétrica ou solar útil ao calor absorvido pela água:\n  $$\\eta \\cdot P \\cdot \\Delta t = m \\cdot c \\cdot \\Delta T$$\n- **Eficiência Energética em Transportes [+ Observado 2026]:** comparação entre o rendimento termodinâmico de motores a combustão interna (~25%–35%) e o rendimento de motores elétricos (~85%–90%), considerando a intensidade de carbono da matriz elétrica.",
+        "videos": [
+          "MEGA REVISÃO DE FÍSICA ENEM - ELETRICIDADE [Professor Boaro] | https://www.youtube.com/watch?v=Bzt0skXYll8",
+          "ENEM - POTÊNCIA ELÉTRICA - EXERCÍCIO RESOLVIDO [Professor Boaro] | https://www.youtube.com/watch?v=HeZrg5wIfN8"
+        ],
+        "references": [
+          "INEP. Matriz de Referência de Ciências da Natureza e suas Tecnologias — Competências 1, 2 e 6 (H5–H7 e H20–H23). Brasília: MEC/INEP, 2009.",
+          "HALLIDAY, David; RESNICK, Robert; WALKER, Jearl. Fundamentos de Física — Volumes 1, 2 e 3. 10. ed. Rio de Janeiro: LTC, 2016."
+        ],
+        "ipeTopic": "Fontes e Eficiência Energética",
+        "ipeScore": 86.9,
+        "priorityTier": "MAXIMA",
+        "isEmerging": true,
+        "cycle": 3,
+        "prerequisites": [
+          "Conversão de unidades do SI e notação científica",
+          "Manipulação algébrica e leitura de gráficos"
+        ]
+      },
+      {
+        "title": "Eletrostática (Lei de Coulomb) e Eletromagnetismo (Campo Magnético e Indução de Faraday)",
+        "content": "## Força Elétrica, Campo Magnético e Indução Eletromagnética (IPE 67,2 — Ciclo 4)\n\n### 1. Eletrostática e Lei de Coulomb [+ Observado 2026]\n- **Processos de Eletrização:** Atrito (corpos de materiais diferentes adquirem cargas de **sinais opostos**), Contato (corpos condutores adquirem cargas de **mesmo sinal**; se idênticos, $Q_{\\text{final}} = (Q_A + Q_B)/2$) e Indução (aproximação de um indutor + aterramento gera carga de **sinal oposto** no induzido sem contato direto).\n- **Lei de Coulomb (aplicada ao espalhamento de partículas alfa de Rutherford no ENEM 2026):**\n  $$F_e = k \\cdot \\frac{|q_1 \\cdot q_2|}{d^2}$$\n  A força eletrostática é **inversamente proporcional ao quadrado da distância**: dobrar a distância reduz a força a **$1/4$**; reduzir a distância à metade multiplica a força por **$4$**.\n- **Blindagem Eletrostática (Gaiola de Faraday):** no equilíbrio eletrostático, o excesso de cargas distribui-se na superfície externa do condutor e o **campo elétrico no interior é nulo** ($E_{\\text{interno}} = 0$).\n\n### 2. Eletromagnetismo e Indução de Faraday-Lenz (Como Funcionam Usinas e Carregadores Sem Fio)\n- **Experimento de Oersted:** toda corrente elétrica gera um campo magnético ao seu redor (regra da mão direita: $B = \\frac{\\mu_0 \\cdot i}{2\\pi r}$ para fio retilíneo e $B = \\mu_0 \\cdot \\frac{N}{L} \\cdot i$ no interior de um solenoide/eletroímã).\n- **Lei da Indução de Faraday-Neumann e Lei de Lenz:**\n  - Só surge corrente elétrica induzida (e força eletromotriz $\\varepsilon = -\\frac{\\Delta \\Phi_B}{\\Delta t}$) em uma espira fechada quando há **VARIAÇÃO do fluxo magnético ($\\Delta \\Phi_B \\neq 0$)** através dela (movimento relativo entre ímã e bobina, variação da corrente ou rotação da bobina).\n  - **Um ímã parado dentro de uma bobina parada NÃO gera corrente elétrica!**\n  - **Aplicações:** geradores de usinas hidrelétricas/eólicas/térmicas, transformadores de tensão (funcionam **exclusivamente em corrente alternada CA**: $\\frac{U_1}{U_2} = \\frac{N_1}{N_2}$), fogões de indução, carregadores *wireless* e cartões RFID/NFC.",
+        "videos": [
+          "FORÇA ELÉTRICA (LEI DE COULOMB) - ELETROSTÁTICA [Professor Boaro] | https://www.youtube.com/watch?v=ktatkm5Wzmg",
+          "Lei de Faraday - Eletromagnetismo [Professor Boaro] | https://www.youtube.com/watch?v=SDybObWNRfg"
+        ],
+        "references": [
+          "INEP. Matriz de Referência de Ciências da Natureza e suas Tecnologias — Competências 1 e 2. Brasília: MEC/INEP, 2009.",
+          "HALLIDAY, David; RESNICK, Robert; WALKER, Jearl. Fundamentos de Física — Volume 3: Eletromagnetismo. 10. ed. Rio de Janeiro: LTC, 2016.",
+          "HEWITT, Paul G. Física Conceitual. 12. ed. Porto Alegre: Bookman, 2015."
+        ],
+        "ipeTopic": "Eletromagnetismo e Eletrostática",
+        "ipeScore": 67.2,
+        "priorityTier": "MEDIA",
+        "isEmerging": false,
+        "cycle": 4,
+        "prerequisites": [
+          "Conversão de unidades do SI e notação científica",
+          "Manipulação algébrica e leitura de gráficos"
+        ]
+      },
+      {
+        "title": "Hidrostática (Stevin, Pascal, Arquimedes e Tubo em U) e Hidrodinâmica (Vazão)",
+        "content": "## Mecânica dos Fluidos no ENEM (C6 — IPE 66,0 — Ciclo 4)\n\nCobrada com duas questões na prova de 2026 (tubo em U e equação da continuidade), a Mecânica dos Fluidos é altamente previsível quando o aluno domina suas 4 relações matemáticas.\n\n### 1. Hidrostática: Densidade, Stevin, Tubo em U, Pascal e Arquimedes\n- **Pressão ($p = F / A$) e Teorema de Stevin:**\n  $$p_{\\text{total}} = p_{\\text{atm}} + \\rho \\cdot g \\cdot h$$\n  Pontos situados na **mesma horizontal dentro de um mesmo líquido contínuo em equilíbrio** suportam exatamente a **mesma pressão** ($p_A = p_B$).\n- **Tubo em U com Líquidos Imiscíveis [+ Observado 2026]:** traçando a linha horizontal na interface entre os dois líquidos ($1$ e $2$):\n  $$\\rho_1 \\cdot h_1 = \\rho_2 \\cdot h_2$$\n  O líquido **menos denso** forma sempre a coluna **mais alta** acima da interface!\n- **Princípio de Pascal (Prensa e Freio Hidráulico):** a variação de pressão aplicada a um líquido incompressível transmite-se integralmente a todos os pontos:\n  $$\\frac{F_1}{A_1} = \\frac{F_2}{A_2}$$\n- **Princípio de Arquimedes (Empuxo $E$):** força vertical para cima igual ao peso do **fluido deslocado**:\n  $$E = \\rho_{\\text{fluido}} \\cdot V_{\\text{submerso}} \\cdot g$$\n  Se o corpo flutua em equilíbrio, $E = P_{\\text{corpo}} \\implies \\frac{V_{\\text{submerso}}}{V_{\\text{total}}} = \\frac{\\rho_{\\text{corpo}}}{\\rho_{\\text{fluido}}}$.\n\n### 2. Hidrodinâmica: Vazão e Equação da Continuidade [+ Observado 2026]\n- **Vazão Volumétrica ($Q$):**\n  $$Q = \\frac{\\Delta V}{\\Delta t} = A \\cdot v$$\n- **Equação da Continuidade (Conservação da Massa em Tubulação sem Vazamentos) [+ Observado 2026]:**\n  $$A_1 \\cdot v_1 = A_2 \\cdot v_2$$\n  Onde a área da seção transversal do cano (ou artéria/mangueira) **estreita ($A$ diminui)**, a velocidade de escoamento do fluido **aumenta proporcionalmente ($v$ aumenta)**. *(Cuidado: como $A = \\pi r^2$, reduzir o raio ou diâmetro à metade reduz a área a $1/4$ e multiplica a velocidade por $4$!)*",
+        "videos": [
+          "DENSIDADE, PRESSÃO e TEOREMA de STEVIN - HIDROSTÁTICA [Professor Boaro] | https://www.youtube.com/watch?v=d4s6SeOF2Uc",
+          "Lei de Stevin - HIDROSTÁTICA [Chama o Físico] | https://www.youtube.com/watch?v=9nj3ZdKD8WM"
+        ],
+        "references": [
+          "INEP. Matriz de Referência de Ciências da Natureza e suas Tecnologias — Competência 6 (H20 a H23). Brasília: MEC/INEP, 2009.",
+          "HALLIDAY, David; RESNICK, Robert; WALKER, Jearl. Fundamentos de Física — Volume 2: Gravitação, Ondas e Termodinâmica. 10. ed. Rio de Janeiro: LTC, 2016."
+        ],
+        "ipeTopic": "Hidrostática e Hidrodinâmica",
+        "ipeScore": 66,
+        "priorityTier": "MEDIA",
+        "isEmerging": false,
+        "cycle": 4,
+        "prerequisites": [
+          "Conversão de unidades do SI e notação científica",
+          "Manipulação algébrica e leitura de gráficos"
+        ]
+      },
+      {
+        "title": "Física Moderna, Radiação Eletromagnética e Conservação na Física Nuclear",
+        "content": "## Física Moderna, Quantização e Aplicações Tecnológicas (IPE 58,2 — Emergente 2027+)\n\n### 1. Quantização da Energia (Planck) e Efeito Fotoelétrico (Einstein)\n- **Energia do Fóton:**\n  $$E = h \\cdot f = \\frac{h \\cdot c}{\\lambda}$$\n  A energia de cada fóton depende **exclusivamente da frequência $f$ (ou comprimento de onda $\\lambda$)** da radiação eletromagnética, e não da intensidade (brilho) do feixe.\n  - **Radiação Não Ionizante (baixa frequência):** ondas de rádio, micro-ondas, infravermelho e luz visível.\n  - **Radiação Ionizante (alta frequência / alta energia por fóton):** ultravioleta de alta frequência (UV-C/UV-B), raios X e raios gama ($\\gamma$).\n- **Efeito Fotoelétrico (Células Fotovoltaicas e Sensores de Portas Automáticas):**\n  $$E_{\\text{cinética máx}} = h \\cdot f - \\Phi$$\n  Para arrancar elétrons de uma placa metálica, a frequência $f$ da luz incidente precisa superar a **frequência limiar ($f_0 = \\Phi / h$)**. Aumentar a intensidade luminosa aumenta o *número* de fótons (e a corrente elétrica se $f > f_0$), mas não arranca elétrons se $f < f_0$.\n\n### 2. Modelos Quânticos (Bohr) e Física Nuclear [+ Observado 2026]\n- **Salto Quântico de Bohr (Fluorescência, Fosforescência, LEDs e Fogos de Artifício):** o elétron absorve energia e salta para uma camada mais externa (estado excitado); ao retornar espontaneamente para uma camada mais interna, **emite um fóton de luz** com energia igual à diferença entre os níveis ($\\Delta E = h \\cdot f$).\n- **Conservação da Quantidade de Movimento em Reações Nucleares [+ Observado 2026]:** em decaimentos ou reações de fusão/fissão nuclear isoladas (cobrado no ENEM 2026), a quantidade de movimento total do sistema conserva-se ($\\vec{Q}_{\\text{antes}} = \\vec{Q}_{\\text{depois}}$). Se um núcleo em repouso se divide em duas partículas de massas $m_1$ e $m_2$, elas saem em sentidos opostos com $m_1 v_1 = m_2 v_2$, de modo que a partícula **mais leve ($m$ menor)** adquire **maior velocidade e maior energia cinética**.",
+        "videos": [
+          "REVISÃO ENEM - ELETROMAGNETISMO [Professor Boaro] | https://www.youtube.com/watch?v=1dhM-XdHyu4",
+          "ENERGIA POTENCIAL E FÍSICA MODERNA [Professor Boaro] | https://www.youtube.com/watch?v=pHVI1ntcdaM"
+        ],
+        "references": [
+          "INEP. Matriz de Referência de Ciências da Natureza e suas Tecnologias — Competências 1, 5 e 6. Brasília: MEC/INEP, 2009.",
+          "HALLIDAY, David; RESNICK, Robert; WALKER, Jearl. Fundamentos de Física — Volume 4: Óptica e Física Moderna. 10. ed. Rio de Janeiro: LTC, 2016.",
+          "TIPLER, Paul A.; LLEWELLYN, Ralph A. Física Moderna. 6. ed. Rio de Janeiro: LTC, 2014."
+        ],
+        "ipeTopic": "Física Moderna e Nuclear",
+        "ipeScore": 58.2,
+        "priorityTier": "MEDIA",
+        "isEmerging": true,
+        "cycle": 4,
+        "prerequisites": [
+          "Conversão de unidades do SI e notação científica",
+          "Manipulação algébrica e leitura de gráficos"
+        ]
+      },
+      {
+        "title": "Gravitação Universal (Leis de Kepler e Newton) e Estática dos Corpos Rígidos (Torque)",
+        "content": "## Gravitação, Satélites em Órbita e Equilíbrio de Alavancas (IPE 41,8 — Ciclo 4)\n\n### 1. As Três Leis de Kepler e a Lei da Gravitação Universal\n- **1ª Lei de Kepler (Lei das Órbitas):** os planetas descrevem órbitas elípticas ao redor do Sol, que ocupa um dos focos da elipse.\n- **2ª Lei de Kepler (Lei das Áreas):** o segmento que une o Sol ao planeta varre áreas iguais em intervalos de tempo iguais $\\implies$ o planeta move-se **mais rápido no periélio** (ponto mais próximo do Sol) e **mais devagar no afélio** (ponto mais afastado).\n- **3ª Lei de Kepler (Lei dos Períodos):** $T^2 / R^3 = \\text{constante}$ (quanto maior o raio médio da órbita, maior o período de translação).\n- **Lei da Gravitação de Newton e Velocidade Orbital de Satélites:**\n  $$F_G = \\frac{G \\cdot M \\cdot m}{r^2} \\quad \\text{e} \\quad v_{\\text{orbital}} = \\sqrt{\\frac{G \\cdot M}{r}}$$\n  A velocidade orbital de um satélite **independe da massa $m$ do satélite**! Satélites geoestacionários têm período de $24\\text{ h}$ e orbitam no plano da Linha do Equador.\n\n### 2. Estática do Corpo Extenso: Torque (Momento de uma Força) e Alavancas\n- **Torque ou Momento ($M = F \\cdot d \\cdot \\sin\\theta$):** capacidade de uma força produzir rotação em torno de um eixo/ponto de apoio (fulcro), onde $d$ é o **braço de alavanca** (distância perpendicular até o eixo).\n  - Quanto **maior o braço de alavanca $d$** (ex.: cabo longo de uma chave de roda ou maçaneta longe da dobradiça), **menor a força $F$** necessária para produzir o mesmo torque.\n- **Condições de Equilíbrio Estático:**\n  1. Equilíbrio de Translação: $\\sum \\vec{F} = \\vec{0}$ (forças para cima = forças para baixo);\n  2. Equilíbrio de Rotação: $\\sum M_{\\text{horário}} = \\sum M_{\\text{anti-horário}}$ ($F_1 \\cdot d_1 = F_2 \\cdot d_2$ em gangorras, guindastes, pontes e articulações do corpo humano).",
+        "videos": [
+          "REVISÃO DE FÍSICA PARA O ENEM - ESTÁTICA E GRAVITAÇÃO [Professor Boaro] | https://www.youtube.com/watch?v=JrcWjNQDSfo",
+          "1ª e 2ª LEIS DE KEPLER - GRAVITAÇÃO [Professor Boaro] | https://www.youtube.com/watch?v=55Q2nDhxMtY"
+        ],
+        "references": [
+          "HALLIDAY, David; RESNICK, Robert; WALKER, Jearl. Fundamentos de Física — Volume 1: Mecânica. 10. ed. Rio de Janeiro: LTC, 2016.",
+          "HEWITT, Paul G. Física Conceitual. 12. ed. Porto Alegre: Bookman, 2015."
+        ],
+        "ipeTopic": "Gravitação e Estática",
+        "ipeScore": 41.8,
+        "priorityTier": "COMPLEMENTAR",
+        "isEmerging": false,
+        "cycle": 4,
+        "prerequisites": [
+          "Conversão de unidades do SI e notação científica",
+          "Manipulação algébrica e leitura de gráficos"
         ]
       }
     ]
@@ -1098,7 +2452,16 @@
           "DANTE, Luiz Roberto. Matemática: Contexto & Aplicações (Ensino Médio). São Paulo: Ática, 2016. (Material didático contextualizado voltado à resolução de problemas de exames e interpretação da mídia)."
         ],
         "youtubeUrl": "https://www.youtube.com/watch?v=p3Qec3Rl_s4",
-        "videoTitle": "Razão e Proporção Explicadas com Exemplos Práticos! ✨"
+        "videoTitle": "Razão e Proporção Explicadas com Exemplos Práticos! ✨",
+        "ipeTopic": "Razão, Proporção, Regra de Três e Escalas",
+        "ipeScore": 98.5,
+        "priorityTier": "MAXIMA",
+        "isEmerging": false,
+        "cycle": 1,
+        "prerequisites": [
+          "Aritmética de frações e decimais",
+          "Operações com porcentagens e equações de 1º/2º grau"
+        ]
       },
       {
         "title": "Escalas (Numéricas e Gráficas)",
@@ -1118,7 +2481,16 @@
           "DANTE, Luiz Roberto. Matemática: Contexto & Aplicações (Ensino Médio). São Paulo: Ática, 2016. (Material didático contextualizado voltado à resolução de problemas de exames e interpretação da mídia)."
         ],
         "youtubeUrl": "https://www.youtube.com/watch?v=qrix-SCMvjA",
-        "videoTitle": "ESCALAS NUMÉRICAS: Teoria e Exemplos | Matemática Básica - Aula 28"
+        "videoTitle": "ESCALAS NUMÉRICAS: Teoria e Exemplos | Matemática Básica - Aula 28",
+        "ipeTopic": "Razão, Proporção, Regra de Três e Escalas",
+        "ipeScore": 98.5,
+        "priorityTier": "MAXIMA",
+        "isEmerging": false,
+        "cycle": 1,
+        "prerequisites": [
+          "Aritmética de frações e decimais",
+          "Operações com porcentagens e equações de 1º/2º grau"
+        ]
       },
       {
         "title": "Regra de Três (Simples e Composta)",
@@ -1138,7 +2510,16 @@
           "DANTE, Luiz Roberto. Matemática: Contexto & Aplicações (Ensino Médio). São Paulo: Ática, 2016. (Material didático contextualizado voltado à resolução de problemas de exames e interpretação da mídia)."
         ],
         "youtubeUrl": "https://www.youtube.com/watch?v=q846Qdi-od8",
-        "videoTitle": "REGRA DE TRÊS SIMPLES | FÁCIL e RÁPIDO "
+        "videoTitle": "REGRA DE TRÊS SIMPLES | FÁCIL e RÁPIDO ",
+        "ipeTopic": "Razão, Proporção, Regra de Três e Escalas",
+        "ipeScore": 98.5,
+        "priorityTier": "MAXIMA",
+        "isEmerging": false,
+        "cycle": 1,
+        "prerequisites": [
+          "Aritmética de frações e decimais",
+          "Operações com porcentagens e equações de 1º/2º grau"
+        ]
       },
       {
         "title": "Porcentagem e Fatores de Multiplicação",
@@ -1158,7 +2539,16 @@
           "DANTE, Luiz Roberto. Matemática: Contexto & Aplicações (Ensino Médio). São Paulo: Ática, 2016. (Material didático contextualizado voltado à resolução de problemas de exames e interpretação da mídia)."
         ],
         "youtubeUrl": "https://www.youtube.com/watch?v=azedx0uou64",
-        "videoTitle": "APRENDA PORCENTAGEM EM 8 MINUTOS | Fácil e Rápido"
+        "videoTitle": "APRENDA PORCENTAGEM EM 8 MINUTOS | Fácil e Rápido",
+        "ipeTopic": "Porcentagem e Aritmética Aplicada",
+        "ipeScore": 94.7,
+        "priorityTier": "MAXIMA",
+        "isEmerging": false,
+        "cycle": 1,
+        "prerequisites": [
+          "Aritmética de frações e decimais",
+          "Operações com porcentagens e equações de 1º/2º grau"
+        ]
       },
       {
         "title": "Leitura e Interpretação de Gráficos e Tabelas",
@@ -1178,7 +2568,16 @@
           "DANTE, Luiz Roberto. Matemática: Contexto & Aplicações (Ensino Médio). São Paulo: Ática, 2016. (Material didático contextualizado voltado à resolução de problemas de exames e interpretação da mídia)."
         ],
         "youtubeUrl": "https://www.youtube.com/watch?v=8sXnloWAU8s",
-        "videoTitle": "Questões Comentadas: Análise de Gráficos (Aula 9 de 15)"
+        "videoTitle": "Questões Comentadas: Análise de Gráficos (Aula 9 de 15)",
+        "ipeTopic": "Estatística, Gráficos e Tabelas",
+        "ipeScore": 94.9,
+        "priorityTier": "MAXIMA",
+        "isEmerging": false,
+        "cycle": 1,
+        "prerequisites": [
+          "Aritmética de frações e decimais",
+          "Operações com porcentagens e equações de 1º/2º grau"
+        ]
       },
       {
         "title": "Medidas de Tendência Central (Média, Mediana e Moda)",
@@ -1198,7 +2597,16 @@
           "DANTE, Luiz Roberto. Matemática: Contexto & Aplicações (Ensino Médio). São Paulo: Ática, 2016. (Material didático contextualizado voltado à resolução de problemas de exames e interpretação da mídia)."
         ],
         "youtubeUrl": "https://www.youtube.com/watch?v=2KjlM-5FVqA",
-        "videoTitle": "Estatística - Média, Moda e Mediana"
+        "videoTitle": "Estatística - Média, Moda e Mediana",
+        "ipeTopic": "Estatística, Gráficos e Tabelas",
+        "ipeScore": 94.9,
+        "priorityTier": "MAXIMA",
+        "isEmerging": false,
+        "cycle": 1,
+        "prerequisites": [
+          "Aritmética de frações e decimais",
+          "Operações com porcentagens e equações de 1º/2º grau"
+        ]
       },
       {
         "title": "Noções de Dispersão (Variância e Desvio Padrão)",
@@ -1218,7 +2626,16 @@
           "DANTE, Luiz Roberto. Matemática: Contexto & Aplicações (Ensino Médio). São Paulo: Ática, 2016. (Material didático contextualizado voltado à resolução de problemas de exames e interpretação da mídia)."
         ],
         "youtubeUrl": "https://www.youtube.com/watch?v=2KjlM-5FVqA",
-        "videoTitle": "Estatística - Média, Moda e Mediana"
+        "videoTitle": "Estatística - Média, Moda e Mediana",
+        "ipeTopic": "Estatística, Gráficos e Tabelas",
+        "ipeScore": 94.9,
+        "priorityTier": "MAXIMA",
+        "isEmerging": false,
+        "cycle": 1,
+        "prerequisites": [
+          "Aritmética de frações e decimais",
+          "Operações com porcentagens e equações de 1º/2º grau"
+        ]
       },
       {
         "title": "Teoria das Probabilidades",
@@ -1238,7 +2655,16 @@
           "DANTE, Luiz Roberto. Matemática: Contexto & Aplicações (Ensino Médio). São Paulo: Ática, 2016. (Material didático contextualizado voltado à resolução de problemas de exames e interpretação da mídia)."
         ],
         "youtubeUrl": "https://www.youtube.com/watch?v=HWlZtfp-TKQ",
-        "videoTitle": "Probabilidade - Como calcular? 🤓"
+        "videoTitle": "Probabilidade - Como calcular? 🤓",
+        "ipeTopic": "Probabilidade",
+        "ipeScore": 75.2,
+        "priorityTier": "ALTA",
+        "isEmerging": false,
+        "cycle": 3,
+        "prerequisites": [
+          "Aritmética de frações e decimais",
+          "Operações com porcentagens e equações de 1º/2º grau"
+        ]
       },
       {
         "title": "Funções do 1º e 2º Grau (Afim e Quadrática)",
@@ -1251,6 +2677,15 @@
         "videos": [
           "Função do Primeiro Grau (Função Afim): Conceitos Iniciais (Aula 1 de 9) | https://www.youtube.com/watch?v=hdMFlAv5GkU",
           "Função do Segundo Grau (Função Quadrática): Conceitos Iniciais (Aula 1 de 9) | https://www.youtube.com/watch?v=Z5aVW_Zgifk"
+        ],
+        "ipeTopic": "Funções Afim e Quadrática",
+        "ipeScore": 84.5,
+        "priorityTier": "MAXIMA",
+        "isEmerging": false,
+        "cycle": 2,
+        "prerequisites": [
+          "Aritmética de frações e decimais",
+          "Operações com porcentagens e equações de 1º/2º grau"
         ]
       },
       {
@@ -1264,6 +2699,15 @@
         "videos": [
           "Geometria Plana: Introdução - Ângulos (Aula 1) | https://www.youtube.com/watch?v=0CnUdzmpO8E",
           "ÁREA DAS PRINCIPAIS FIGURAS PLANAS | GEOMETRIA PLANA | https://www.youtube.com/watch?v=th5k6bzSDTA"
+        ],
+        "ipeTopic": "Geometria Plana",
+        "ipeScore": 87.4,
+        "priorityTier": "MAXIMA",
+        "isEmerging": false,
+        "cycle": 2,
+        "prerequisites": [
+          "Aritmética de frações e decimais",
+          "Operações com porcentagens e equações de 1º/2º grau"
         ]
       },
       {
@@ -1277,6 +2721,165 @@
         "videos": [
           "Cilindros | Geometria Espacial | https://www.youtube.com/watch?v=DR2WZkAQmG4",
           "Prismas | Geometria Espacial | https://www.youtube.com/watch?v=bBU9T1tziSg"
+        ],
+        "ipeTopic": "Geometria Espacial",
+        "ipeScore": 85.9,
+        "priorityTier": "MAXIMA",
+        "isEmerging": false,
+        "cycle": 2,
+        "prerequisites": [
+          "Aritmética de frações e decimais",
+          "Operações com porcentagens e equações de 1º/2º grau"
+        ]
+      },
+      {
+        "title": "Análise Combinatória: Princípio Multiplicativo, Permutações, Arranjos e Combinações",
+        "content": "## Contagem e Análise Combinatória no ENEM (C1 — H2, H3 e H4 | IPE 68,1 — Ciclo 3)\n\nNo ENEM, a Análise Combinatória aparece tanto pedindo o cálculo numérico do total de possibilidades quanto pedindo apenas a **expressão algébrica / fatorial** que resolve o problema (sem precisar efetuar a multiplicação final).\n\n### 1. Árvore de Decisão: A Ordem Importa?\n1. **Princípio Fundamental da Contagem (PFC — Princípio Multiplicativo):** se uma decisão ocorre em etapas sucessivas e independentes (\"$E_1$ **E** $E_2$ **E** $E_3$\"), multiplicam-se as opções de cada etapa ($n_1 \\times n_2 \\times n_3$). Em escolhas mutuamente exclusivas (\"Caso A **OU** Caso B\"), somam-se os casos.\n2. **Arranjo Simples ($A_{n,p}$) — A ORDEM IMPORTA** (senhas, pódios 1º/2º/3º lugar, cargos distintos como presidente/tesoureiro, placas):\n   $$A_{n,p} = \\frac{n!}{(n - p)!}$$\n3. **Combinação Simples ($C_{n,p}$) — A ORDEM NÃO IMPORTA** (comissões de cargos iguais, grupos de estudo, escolha de ingredientes de salada/pizza, apertos de mão ou jogos em turno único):\n   $$C_{n,p} = \\binom{n}{p} = \\frac{n!}{p! \\cdot (n - p)!}$$\n4. **Permutações:**\n   - **Permutação Simples:** $P_n = n!$\n   - **Permutação com Elementos Repetidos (Anagramas):** $P_n^{\\alpha, \\beta} = \\frac{n!}{\\alpha! \\cdot \\beta!}$\n   - **Permutação Circular (Mesas redondas / rodas):** $PC_n = (n - 1)!$\n\n### 2. Combinação Completa / Soluções Inteiras com Restrições [+ Observado 2026]\n- **Método \"Bolas e Traços\" (Combinação com Repetição) [+ Observado 2026]:** número de soluções inteiras não negativas de $x_1 + x_2 + \\dots + x_k = n$:\n  $$CR_{k, n} = C_{n + k - 1,\\, k - 1} = \\frac{(n + k - 1)!}{n! \\cdot (k - 1)!}$$\n  Se cada variável exige pelo menos 1 unidade ($x_i \\ge 1$), distribui-se 1 unidade prévia para cada uma e aplica-se a fórmula ao saldo restante.",
+        "videos": [
+          "Análise Combinatória - Arranjo x Combinação [Professor Ferretto] | https://www.youtube.com/watch?v=1_NDuhynkoQ",
+          "ANÁLISE COMBINATÓRIA - O QUE MAIS CAI NO ENEM [Dicasdemat Sandro Curió] | https://www.youtube.com/watch?v=22wfNaRgTk4"
+        ],
+        "references": [
+          "INEP. Matriz de Referência de Matemática e suas Tecnologias — Competência 1 (H1 a H5). Brasília: MEC/INEP, 2009.",
+          "MORGADO, Augusto César de Oliveira et al. Análise Combinatória e Probabilidade. 10. ed. Rio de Janeiro: SBM (Coleção do Professor de Matemática), 2016.",
+          "IEZZI, Gelson et al. Fundamentos de Matemática Elementar — Volume 5: Combinatória e Probabilidade. São Paulo: Atual, 2013."
+        ],
+        "ipeTopic": "Análise Combinatória",
+        "ipeScore": 68.1,
+        "priorityTier": "ALTA",
+        "isEmerging": false,
+        "cycle": 3,
+        "prerequisites": [
+          "Aritmética de frações e decimais",
+          "Operações com porcentagens e equações de 1º/2º grau"
+        ]
+      },
+      {
+        "title": "Matemática Financeira: Juros Simples, Juros Compostos, Inflação e Depreciação",
+        "content": "## Matemática Financeira e Tomada de Decisão no ENEM (C1, C4 e C5 | IPE 68,0 — Ciclo 3)\n\n### 1. Juros Simples (Crescimento Linear — PA / Função Afim)\n- A taxa $i$ incide **sempre sobre o capital inicial $C$**:\n  $$J = C \\cdot i \\cdot t \\quad \\text{e} \\quad M = C \\cdot (1 + i \\cdot t)$$\n  O montante cresce a uma parcela fixa $(C \\cdot i)$ por período, gerando um gráfico em **linha reta**.\n\n### 2. Juros Compostos (Crescimento Exponencial — PG / Função Exponencial)\n- A taxa $i$ incide sobre o **montante acumulado do período anterior** (\"juros sobre juros\"):\n  $$M = C \\cdot (1 + i)^t \\quad \\text{e} \\quad J = M - C$$\n- **Depreciação / Desvalorização Composta à taxa $i$ ao ano:**\n  $$V(t) = V_0 \\cdot (1 - i)^t$$\n- **Aumentos e Descontos Sucessivos:**\n  - Dois aumentos sucessivos de $10\\%$ equivalem a $1{,}10 \\times 1{,}10 = 1{,}21 \\implies$ **aumento único de $21\\%$** (e não $20\\%$).\n  - Um aumento de $20\\%$ seguido de um desconto de $20\\%$ equivale a $1{,}20 \\times 0{,}80 = 0{,}96 \\implies$ **desconto líquido de $4\\%$** (e não retorno ao valor original!).\n\n### 3. Como Desarmar os Distratores (Relatório 4)\n- **Cálculo Intermediário (Arquétipo 4):** verifique se o comando pede o **Montante Final ($M$)** ou apenas os **Juros ($J = M - C$)**, ou a diferença entre duas opções de parcelamento (à vista com desconto vs. parcelado com aplicação financeira do saldo).",
+        "videos": [
+          "JUROS SIMPLES: Teoria e Exemplos [Professor Ferretto] | https://www.youtube.com/watch?v=N27xZJj1m-4",
+          "Juros compostos - Matemática Comercial e Financeira [Professor Ferretto] | https://www.youtube.com/watch?v=Riz-ii6WZKE"
+        ],
+        "references": [
+          "INEP. Matriz de Referência de Matemática e suas Tecnologias — Competências 1, 4 e 5. Brasília: MEC/INEP, 2009.",
+          "LIMA, Elon Lages et al. A Matemática do Ensino Médio — Volume 1. Rio de Janeiro: SBM, 2016."
+        ],
+        "ipeTopic": "Matemática Financeira — Juros Simples e Compostos",
+        "ipeScore": 68,
+        "priorityTier": "ALTA",
+        "isEmerging": false,
+        "cycle": 3,
+        "prerequisites": [
+          "Aritmética de frações e decimais",
+          "Operações com porcentagens e equações de 1º/2º grau"
+        ]
+      },
+      {
+        "title": "Funções Exponencial e Logarítmica Aplicadas (Meia-Vida, Crescimento, pH e Decibéis)",
+        "content": "## Modelagem Exponencial e Logarítmica no ENEM (C5 — H19 a H23 | IPE 64,5 — Ciclo 4)\n\nToda prova do ENEM traz pelo menos uma questão de modelagem exponencial ou logarítmica aplicada a **crescimento populacional/bacteriano**, **decaimento de fármacos/radioisótopos**, **escala Richter de terremotos**, **nível sonoro em decibéis ($\\text{dB}$)** ou **resfriamento de Newton**.\n\n### 1. Função Exponencial: $f(x) = a \\cdot b^{k \\cdot x} + c$\n- **Valor Inicial ($x = 0$):** como $b^0 = 1$, temos sempre $f(0) = a + c$ (se $c = 0$, $a$ é o valor inicial em $t = 0$).\n- **Crescimento ($b > 1$ com $k > 0$) vs. Decaimento ($0 < b < 1$ ou $k < 0$):**\n  - Se uma população dobra a cada $T$ horas: $P(t) = P_0 \\cdot 2^{t / T}$.\n  - Se a concentração de um medicamento cai pela metade a cada $T$ horas: $C(t) = C_0 \\cdot \\left(\\frac{1}{2}\\right)^{t / T} = C_0 \\cdot 2^{-t / T}$.\n\n### 2. Logaritmos: Definição e as 4 Propriedades Operatórias\n- **Definição:** $\\log_b A = x \\iff b^x = A$ (com $A > 0$, $b > 0$ e $b \\neq 1$). Quando a base é omitida ($\\log A$), a base é **$10$**; $\\ln A = \\log_e A$.\n- **Propriedades Essenciais (para usar os dados numéricos fornecidos no enunciado, como $\\log 2 \\approx 0{,}30$ e $\\log 3 \\approx 0{,}48$):**\n  1. **Logaritmo do Produto:** $\\log_b(X \\cdot Y) = \\log_b X + \\log_b Y$\n  2. **Logaritmo do Quociente:** $\\log_b\\left(\\frac{X}{Y}\\right) = \\log_b X - \\log_b Y$ (Dica de ouro: **$\\log 5 = \\log\\left(\\frac{10}{2}\\right) = \\log 10 - \\log 2 = 1 - 0{,}30 = 0{,}70$**!)\n  3. **Logaritmo da Potência (\"Regra do Tombamento\"):** $\\log_b(X^n) = n \\cdot \\log_b X$\n  4. **Mudança de Base:** $\\log_b A = \\frac{\\log_c A}{\\log_c b}$",
+        "videos": [
+          "Função Exponencial: Introdução [Professor Ferretto] | https://www.youtube.com/watch?v=9FGtZt84w6U",
+          "Função Logarítmica e Gráfico [Professor Ferretto] | https://www.youtube.com/watch?v=MkgfW2MMnHc"
+        ],
+        "references": [
+          "INEP. Matriz de Referência de Matemática e suas Tecnologias — Competência 5 (H19 a H23). Brasília: MEC/INEP, 2009.",
+          "LIMA, Elon Lages et al. A Matemática do Ensino Médio — Volume 1. Rio de Janeiro: SBM, 2016.",
+          "IEZZI, Gelson; DOLCE, Osvaldo; MURAKAMI, Carlos. Fundamentos de Matemática Elementar — Volume 2: Logaritmos. São Paulo: Atual, 2013."
+        ],
+        "ipeTopic": "Funções Exponencial e Logarítmica",
+        "ipeScore": 64.5,
+        "priorityTier": "MEDIA",
+        "isEmerging": false,
+        "cycle": 4,
+        "prerequisites": [
+          "Aritmética de frações e decimais",
+          "Operações com porcentagens e equações de 1º/2º grau"
+        ]
+      },
+      {
+        "title": "Trigonometria no Triângulo Retângulo e Funções Trigonométricas Periódicas",
+        "content": "## Trigonometria Geométrica e Modelagem de Fenômenos Periódicos (IPE 57,8 — Ciclo 4)\n\n### 1. Trigonometria no Triângulo Retângulo e Triângulos Quaisquer\n- **Razões no Triângulo Retângulo:**\n  $$\\sin\\theta = \\frac{\\text{Cateto Oposto}}{\\text{Hipotenusa}}, \\quad \\cos\\theta = \\frac{\\text{Cateto Adjacente}}{\\text{Hipotenusa}}, \\quad \\tan\\theta = \\frac{\\text{Cateto Oposto}}{\\text{Cateto Adjacente}}$$\n- **Ângulos Notáveis ($30^\\circ, 45^\\circ, 60^\\circ$):**\n  - $\\sin 30^\\circ = \\cos 60^\\circ = \\frac{1}{2} = 0{,}5$;\n  - $\\sin 45^\\circ = \\cos 45^\\circ = \\frac{\\sqrt{2}}{2}$ e $\\tan 45^\\circ = 1$;\n  - $\\sin 60^\\circ = \\cos 30^\\circ = \\frac{\\sqrt{3}}{2}$ e $\\tan 30^\\circ = \\frac{\\sqrt{3}}{3}$, $\\tan 60^\\circ = \\sqrt{3}$.\n- **Lei dos Cossenos (2 lados e o ângulo entre eles):** $a^2 = b^2 + c^2 - 2bc\\cos\\hat{A}$.\n- **Lei dos Senos (2 ângulos e 1 lado):** $\\frac{a}{\\sin\\hat{A}} = \\frac{b}{\\sin\\hat{B}} = \\frac{c}{\\sin\\hat{C}} = 2R$.\n\n### 2. Funções Trigonométricas Periódicas: $f(t) = A + B \\cdot \\sin(c \\cdot t + d)$\nMuito cobradas no ENEM para modelar **altura de marés**, **pressão arterial**, **temperatura ao longo do ano** ou **altura de cabines em roda-gigante**:\n- **Como encontrar o Valor Máximo e o Valor Mínimo instantaneamente (sem resolver trigonometria complexa!):**\n  Como o seno e o cosseno variam sempre no intervalo fechado **$[-1, +1]$**:\n  - Para $B > 0$:\n    $$f_{\\text{máx}} = A + B \\quad (\\text{quando } \\sin(\\dots) = +1)$$\n    $$f_{\\text{mín}} = A - B \\quad (\\text{quando } \\sin(\\dots) = -1)$$\n  - Logo: **$A = \\frac{f_{\\text{máx}} + f_{\\text{mín}}}{2}$** (eixo central / média) e **$|B| = \\frac{f_{\\text{máx}} - f_{\\text{mín}}}{2}$** (amplitude).\n- **Período ($T$):**\n  $$T = \\frac{2\\pi}{|c|} \\implies |c| = \\frac{2\\pi}{T}$$",
+        "videos": [
+          "Relações trigonométricas no Triângulo Retângulo [Dicasdemat Sandro Curió] | https://www.youtube.com/watch?v=4CY5C6cr7oE",
+          "Matemática para o ENEM - Trigonometria: funções trigonométricas [ProEnem] | https://www.youtube.com/watch?v=6aBJHRUYCnk"
+        ],
+        "references": [
+          "INEP. Matriz de Referência de Matemática e suas Tecnologias — Competências 2 e 5. Brasília: MEC/INEP, 2009.",
+          "IEZZI, Gelson. Fundamentos de Matemática Elementar — Volume 3: Trigonometria. São Paulo: Atual, 2013."
+        ],
+        "ipeTopic": "Trigonometria",
+        "ipeScore": 57.8,
+        "priorityTier": "MEDIA",
+        "isEmerging": false,
+        "cycle": 4,
+        "prerequisites": [
+          "Aritmética de frações e decimais",
+          "Operações com porcentagens e equações de 1º/2º grau"
+        ]
+      },
+      {
+        "title": "Progressões Aritmética (PA) e Geométrica (PG) e Padrões Sequenciais",
+        "content": "## Sequências Numéricas, Padrões Figurados, PA e PG (IPE 49,7 — Ciclo 4)\n\n### 1. Progressão Aritmética (PA — Soma Constante da Razão $r = a_{n} - a_{n-1}$)\n- **Termo Geral da PA:**\n  $$a_n = a_1 + (n - 1) \\cdot r$$\n- **Soma dos $n$ Primeiros Termos da PA:**\n  $$S_n = \\frac{(a_1 + a_n) \\cdot n}{2}$$\n- **Propriedade Central:** em toda PA, qualquer termo a partir do segundo é a **média aritmética** de seus vizinhos equidistantes ($a_2 = \\frac{a_1 + a_3}{2}$).\n\n### 2. Progressão Geométrica (PG — Multiplicação Constante pela Razão $q = a_n / a_{n-1}$)\n- **Termo Geral da PG:**\n  $$a_n = a_1 \\cdot q^{n - 1}$$\n- **Soma dos $n$ Primeiros Termos da PG Finita ($q \\neq 1$):**\n  $$S_n = \\frac{a_1 \\cdot (q^n - 1)}{q - 1}$$\n- **Soma da PG Infinita Convergente ($-1 < q < 1$):**\n  $$S_\\infty = \\frac{a_1}{1 - q}$$\n\n### 3. Ciclos com Resto da Divisão (Aritmética Modular em Padrões Repetitivos)\n- Quando uma sequência de figuras, cores ou letras se repete em blocos periódicos de tamanho $k$ e o ENEM pede o elemento da posição $N$ (ex.: $2026^\\text{a}$ figura):\n  - Divida $N$ por $k$: o **resto $R$ da divisão** indica exatamente a posição dentro do bloco ($R = 1 \\rightarrow 1^\\text{o}$ elemento; $R = 2 \\rightarrow 2^\\text{o}$ elemento; **$R = 0 \\rightarrow$ último elemento do bloco**).",
+        "videos": [
+          "APRENDA PROGRESSÃO ARITMÉTICA EM 8 MINUTOS [Dicasdemat Sandro Curió] | https://www.youtube.com/watch?v=poyvpdAC4xI",
+          "Progressão Geométrica PG: Exercícios de PA e PG Simultaneamente [Professor Ferretto] | https://www.youtube.com/watch?v=ANwGhVVhs-s"
+        ],
+        "references": [
+          "INEP. Matriz de Referência de Matemática e suas Tecnologias — Competências 1 e 5. Brasília: MEC/INEP, 2009.",
+          "LIMA, Elon Lages et al. A Matemática do Ensino Médio — Volume 1. Rio de Janeiro: SBM, 2016."
+        ],
+        "ipeTopic": "Progressões e Sequências PA/PG",
+        "ipeScore": 49.7,
+        "priorityTier": "COMPLEMENTAR",
+        "isEmerging": false,
+        "cycle": 4,
+        "prerequisites": [
+          "Aritmética de frações e decimais",
+          "Operações com porcentagens e equações de 1º/2º grau"
+        ]
+      },
+      {
+        "title": "Geometria Analítica: Plano Cartesiano, Distância, Reta e Equação da Circunferência",
+        "content": "## Geometria Analítica e Equação da Circunferência no ENEM (C2 e C5 | IPE 48,8 — Ciclo 4)\n\n### 1. Coordenadas, Distância entre Dois Pontos e Ponto Médio\n- **Distância entre Dois Pontos $A(x_A, y_A)$ e $B(x_B, y_B)$ (Teorema de Pitágoras no Plano Cartesiano):**\n  $$d_{AB} = \\sqrt{(x_B - x_A)^2 + (y_B - y_A)^2}$$\n- **Ponto Médio do Segmento $AB$:**\n  $$M = \\left(\\frac{x_A + x_B}{2},\\, \\frac{y_A + y_B}{2}\\right)$$\n- **Equação da Reta ($y = mx + n$):** onde $m = \\frac{\\Delta y}{\\Delta x} = \\tan\\theta$ é o coeficiente angular (taxa de variação) e $n$ é o coeficiente linear (corte no eixo $y$). Retas paralelas têm $m_1 = m_2$; retas perpendiculares têm $m_1 \\cdot m_2 = -1$.\n\n### 2. Equação Reduzida e Geral da Circunferência [+ Observado 2026]\n- **Equação Reduzida de Centro $C(x_0, y_0)$ e Raio $R$ [+ Observado 2026]:**\n  $$(x - x_0)^2 + (y - y_0)^2 = R^2$$\n  *(Atenção à inversão de sinal: se o centro é $C(3, -2)$ e o raio é $R = 5$, a equação é $(x - 3)^2 + (y + 2)^2 = 25$).*\n- **Posição Relativa de um Ponto $P(x_P, y_P)$ (Alcance de Antenas Wi-Fi, Radares, Pivôs de Irrigação e Epicentros):**\n  - $(x_P - x_0)^2 + (y_P - y_0)^2 < R^2 \\implies$ ponto **interno** (dentro da área de cobertura);\n  - $(x_P - x_0)^2 + (y_P - y_0)^2 = R^2 \\implies$ ponto **sobre a circunferência** (no limite exato do alcance);\n  - $(x_P - x_0)^2 + (y_P - y_0)^2 > R^2 \\implies$ ponto **externo** (fora de alcance).",
+        "videos": [
+          "GEOMETRIA ANALÍTICA - RÁPIDO E FÁCIL [Dicasdemat Sandro Curió] | https://www.youtube.com/watch?v=lHqTFWNBtmQ",
+          "Problemas de Tangência - Geometria Analítica [Professor Ferretto] | https://www.youtube.com/watch?v=S6ZF39xlUmY"
+        ],
+        "references": [
+          "INEP. Matriz de Referência de Matemática e suas Tecnologias — Competências 2 e 5. Brasília: MEC/INEP, 2009.",
+          "IEZZI, Gelson. Fundamentos de Matemática Elementar — Volume 7: Geometria Analítica. São Paulo: Atual, 2013."
+        ],
+        "ipeTopic": "Geometria Analítica",
+        "ipeScore": 48.8,
+        "priorityTier": "COMPLEMENTAR",
+        "isEmerging": false,
+        "cycle": 4,
+        "prerequisites": [
+          "Aritmética de frações e decimais",
+          "Operações com porcentagens e equações de 1º/2º grau"
+        ]
+      },
+      {
+        "title": "Matrizes Operacionais, Sistemas Lineares e Modelagem Algébrica",
+        "content": "## Matrizes como Tabelas de Dados e Sistemas de Equações Lineares (C5 e C6 | IPE 38,5 — Ciclo 4)\n\nConforme documentado no Relatório 5, o ENEM **não cobra cálculo abstrato de determinantes de ordem superior, números complexos nem divisão de polinômios abstratos**; o exame cobra **Matrizes como tabelas operacionais de dupla entrada** e **Sistemas Lineares em situações de orçamento, logística e misturas**.\n\n### 1. Leitura e Operações com Matrizes $A = [a_{ij}]_{m \\times n}$\n- **Notação de Índices:** em todo elemento $a_{ij}$, o primeiro índice **$i$ indica a LINHA** e o segundo índice **$j$ indica a COLUNA**.\n- **Diagonal Principal (em matrizes quadradas $n \\times n$):** elementos com $i = j$ ($a_{11}, a_{22}, \\dots, a_{nn}$). A soma dos elementos da diagonal principal é o *traço* da matriz.\n- **Matriz Transposta ($A^T$):** troca linhas por colunas ($a^T_{ij} = a_{ji}$).\n- **Soma e Multiplicação de Matrizes em Contexto Comercial:**\n  - Para somar vendas de 3 meses representadas por três matrizes $M_1, M_2, M_3$, somam-se os elementos de mesma posição ($a_{ij} + b_{ij} + c_{ij}$).\n  - Na multiplicação $C = A_{m \\times p} \\cdot B_{p \\times n}$ (ex.: matriz de quantidades vendidas $\\times$ matriz-coluna de preços unitários), cada linha de $A$ multiplica escalarmente a coluna correspondente de $B$:\n    $$c_{ij} = \\sum_{k=1}^{p} a_{ik} \\cdot b_{kj}$$\n\n### 2. Sistemas de Equações Lineares ($2 \\times 2$ e $3 \\times 3$)\n- **Modelagem:** traduza cada frase do problema em uma equação linear.\n- **Atalho Estratégico para o ENEM:** antes de isolar todas as incógnitas, olhe para o comando! Se a questão fornece $2x + 3y + z = 50$ e $x + 2y + 2z = 40$ e pede apenas o valor de $(x + y + z)$, basta **somar as duas equações** ($3x + 5y + 3z$ ou combinação linear direta) para chegar ao resultado em 15 segundos.",
+        "videos": [
+          "MACETE - Multiplicação de matrizes [Professor Ferretto] | https://www.youtube.com/watch?v=8FwQM4H04kY",
+          "Resumo de Sistemas Lineares - ENEM e Vestibulares [Me Salva!] | https://www.youtube.com/watch?v=BWOaT9fjouo"
+        ],
+        "references": [
+          "INEP. Matriz de Referência de Matemática e suas Tecnologias — Competências 5 e 6 (H19–H26). Brasília: MEC/INEP, 2009.",
+          "LIMA, Elon Lages et al. A Matemática do Ensino Médio — Volumes 2 e 3. Rio de Janeiro: SBM, 2016.",
+          "IEZZI, Gelson; HAZZAN, Samuel. Fundamentos de Matemática Elementar — Volume 4: Sequências, Matrizes, Determinantes e Sistemas. São Paulo: Atual, 2013."
+        ],
+        "ipeTopic": "Matrizes, Sistemas Lineares e Polinômios",
+        "ipeScore": 38.5,
+        "priorityTier": "COMPLEMENTAR",
+        "isEmerging": false,
+        "cycle": 4,
+        "prerequisites": [
+          "Aritmética de frações e decimais",
+          "Operações com porcentagens e equações de 1º/2º grau"
         ]
       }
     ]

@@ -1,4 +1,5 @@
 import PDFDocument from "pdfkit";
+import { Role } from "@prisma/client";
 import { z } from "zod";
 import { prisma } from "../lib/prisma";
 import { AppError } from "../errors/AppError";
@@ -335,7 +336,63 @@ export class InstitutionalExamService {
     });
   }
 
-  async getExamDetail(examId: string) {
+  private async assertExamTenantAccess(
+    exam: { schoolId: string; classroomIds: string[] },
+    actor: { userId: string; role: string; schoolId?: string | null }
+  ) {
+    if (actor.role === Role.ADMIN) {
+      if (actor.schoolId && actor.schoolId !== exam.schoolId) {
+        throw new AppError(
+          "Você não tem permissão para acessar simulados de outra instituição.",
+          403
+        );
+      }
+      return;
+    }
+
+    if (actor.role === Role.SCHOOL || actor.role === Role.TEACHER) {
+      const actorSchoolId = await this.resolveSchoolIdForUser(
+        actor.userId,
+        actor.schoolId
+      ).catch(() => null);
+      if (!actorSchoolId || actorSchoolId !== exam.schoolId) {
+        throw new AppError(
+          "Você não tem permissão para acessar simulados de outra instituição.",
+          403
+        );
+      }
+      return;
+    }
+
+    // STUDENT: precisa pertencer à escola do simulado ou estar matriculado em uma das turmas alvo
+    const student = await prisma.user.findUnique({
+      where: { id: actor.userId },
+      select: {
+        schoolId: true,
+        enrolledClassrooms: { select: { id: true, schoolId: true } },
+      },
+    });
+    const inSchool = student?.schoolId === exam.schoolId;
+    const inTargetClassroom = Boolean(
+      student?.enrolledClassrooms.some(
+        (c) =>
+          exam.classroomIds.includes(c.id) ||
+          (c.schoolId && c.schoolId === exam.schoolId)
+      )
+    );
+
+    if (!inSchool && !inTargetClassroom) {
+      throw new AppError(
+        "Você não tem permissão para acessar simulados de outra instituição.",
+        403
+      );
+    }
+  }
+
+  async getExamDetail(
+    examId: string,
+    actor?: { userId: string; role: string; schoolId?: string | null }
+  ) {
     const exam = await prisma.institutionalExam.findUnique({
       where: { id: examId },
       include: {
@@ -344,6 +401,10 @@ export class InstitutionalExamService {
       },
     });
     if (!exam) throw new AppError("Simulado institucional não encontrado.", 404);
+
+    if (actor) {
+      await this.assertExamTenantAccess(exam, actor);
+    }
 
     const questions = await prisma.question.findMany({
       where: { id: { in: exam.questionIds } },
@@ -367,9 +428,13 @@ export class InstitutionalExamService {
   async submitExamAttempt(
     examId: string,
     studentId: string,
-    answers: Record<string, number>
+    answers: Record<string, number>,
+    actor?: { userId: string; role: string; schoolId?: string | null }
   ) {
-    const exam = await this.getExamDetail(examId);
+    const exam = await this.getExamDetail(
+      examId,
+      actor || { userId: studentId, role: Role.STUDENT }
+    );
 
     const student = await prisma.user.findUnique({
       where: { id: studentId },
@@ -443,7 +508,10 @@ export class InstitutionalExamService {
     return { attempt, xpEarned: xpBonus };
   }
 
-  async generateComparativePdf(examId: string): Promise<{
+  async generateComparativePdf(
+    examId: string,
+    actor?: { userId: string; role: string; schoolId?: string | null }
+  ): Promise<{
     fileName: string;
     buffer: Buffer;
   }> {
@@ -455,6 +523,10 @@ export class InstitutionalExamService {
       },
     });
     if (!exam) throw new AppError("Simulado institucional não encontrado.", 404);
+
+    if (actor) {
+      await this.assertExamTenantAccess(exam, actor);
+    }
 
     const classrooms = await prisma.classroom.findMany({
       where: {

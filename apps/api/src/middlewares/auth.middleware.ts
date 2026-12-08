@@ -94,6 +94,47 @@ export function auth(
 export const authenticate = auth;
 
 /**
+ * Middleware de Autenticação Opcional (`optionalAuth`):
+ * Se um Access Token válido for enviado no header `Authorization: Bearer <token>`,
+ * preenche `req.user`; caso contrário, prossegue sem bloquear a requisição.
+ */
+export function optionalAuth(
+  req: Request,
+  _res: Response,
+  next: NextFunction
+): void {
+  const authHeader = req.headers.authorization;
+  if (!authHeader) {
+    return next();
+  }
+
+  const parts = authHeader.split(" ");
+  if (parts.length !== 2 || !/^Bearer$/i.test(parts[0])) {
+    return next();
+  }
+
+  try {
+    const decoded = jwt.verify(parts[1], getJwtSecret()) as JwtPayloadData & {
+      type?: string;
+      schoolId?: string | null;
+    };
+
+    if (!decoded.type || decoded.type === "access") {
+      req.user = {
+        id: decoded.sub,
+        email: decoded.email,
+        role: decoded.role as Role,
+        schoolId: decoded.schoolId ?? null,
+      };
+    }
+  } catch {
+    // Ignora tokens expirados/inválidos em rotas públicas opcionais
+  }
+
+  return next();
+}
+
+/**
  * Middleware de Autorização flexível para verificar um ou mais papéis permitidos (RBAC).
  * Exemplos:
  * requireRole(['ADMIN'])

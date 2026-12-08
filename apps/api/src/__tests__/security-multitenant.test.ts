@@ -1,9 +1,18 @@
+import fs from "node:fs";
+import path from "node:path";
 import { describe, it, expect, vi } from "vitest";
 import jwt from "jsonwebtoken";
 import { Role } from "@prisma/client";
 import type { Request, Response, NextFunction } from "express";
-import { auth, requireRole } from "../middlewares/auth.middleware";
+import { auth, optionalAuth, requireRole } from "../middlewares/auth.middleware";
 import { assertSecurityConfiguration } from "../config/security";
+import { authController } from "../controllers/auth.controller";
+import {
+  ForgotPasswordInputSchema,
+  ResetPasswordInputSchema,
+  VerifyEmailInputSchema,
+  LogoutInputSchema,
+} from "@minuto-enem/shared";
 import { essayController } from "../controllers/essay.controller";
 import { noteController } from "../controllers/note.controller";
 import { questionController } from "../controllers/question.controller";
@@ -318,6 +327,106 @@ describe("Minuto ENEM — Segurança Multi-Tenant (RBAC), Controllers e Embeddin
         if (prevCors !== undefined) process.env.CORS_ORIGIN = prevCors;
         else delete process.env.CORS_ORIGIN;
       }
+    });
+  });
+
+  describe("5. Fluxos de Conta/Sessão e Cobertura 100% de Videoaulas em materias.json", () => {
+    it("normaliza e valida contratos Zod de recuperação de senha, verificação de e-mail e logout", () => {
+      const forgot = ForgotPasswordInputSchema.parse({
+        email: "  Aluno.Teste@Escola.COM.br ",
+      });
+      expect(forgot.email).toBe("aluno.teste@escola.com.br");
+
+      const reset = ResetPasswordInputSchema.parse({
+        email: "ALUNO@ESCOLA.COM",
+        code: "123456",
+        newPassword: "novaSenhaSegura123",
+      });
+      expect(reset.email).toBe("aluno@escola.com");
+      expect(reset.code).toBe("123456");
+
+      const verify = VerifyEmailInputSchema.parse({
+        email: "Prof@Escola.com",
+        code: "654321",
+      });
+      expect(verify.email).toBe("prof@escola.com");
+
+      const logoutPayload = LogoutInputSchema.parse({});
+      expect(logoutPayload.revokeAll).toBe(false);
+    });
+
+    it("optionalAuth popula req.user com Access Token válido, ignora Refresh Token e permite requisição anônima", () => {
+      const anonCtx = createMockExpressContext({});
+      optionalAuth(anonCtx.req, anonCtx.res, anonCtx.next);
+      expect(anonCtx.next).toHaveBeenCalledTimes(1);
+      expect(anonCtx.req.user).toBeUndefined();
+
+      const refreshCtx = createMockExpressContext({
+        headers: { authorization: `Bearer ${refreshToken}` },
+      });
+      optionalAuth(refreshCtx.req, refreshCtx.res, refreshCtx.next);
+      expect(refreshCtx.next).toHaveBeenCalledTimes(1);
+      expect(refreshCtx.req.user).toBeUndefined();
+
+      const validCtx = createMockExpressContext({
+        headers: { authorization: `Bearer ${studentToken}` },
+      });
+      optionalAuth(validCtx.req, validCtx.res, validCtx.next);
+      expect(validCtx.next).toHaveBeenCalledTimes(1);
+      expect(validCtx.req.user?.id).toBe("student-integration-01");
+    });
+
+    it("rejeita payloads inválidos em forgot-password, reset-password, verify-email e change-password sem autenticação", async () => {
+      const badForgot = createMockExpressContext({
+        body: { email: "invalido" },
+      });
+      await authController.forgotPassword(badForgot.req, badForgot.res);
+      expect(badForgot.state.statusCode).toBe(400);
+
+      const badReset = createMockExpressContext({
+        body: { email: "aluno@escola.com", code: "12", newPassword: "123" },
+      });
+      await authController.resetPassword(badReset.req, badReset.res);
+      expect(badReset.state.statusCode).toBe(400);
+
+      const unauthChange = createMockExpressContext({
+        body: { currentPassword: "123456", newPassword: "654321" },
+      });
+      await authController.changePassword(unauthChange.req, unauthChange.res);
+      expect(unauthChange.state.statusCode).toBe(401);
+
+      const idempotentLogout = createMockExpressContext({
+        body: {},
+      });
+      await authController.logout(idempotentLogout.req, idempotentLogout.res);
+      expect(idempotentLogout.state.statusCode).toBe(200);
+      expect(idempotentLogout.state.jsonBody?.success).toBe(true);
+    });
+
+    it("garante que todas as 116 aulas das 14 matérias em materias.json possuem videoaulas válidas do YouTube", () => {
+      const materiasPath = path.resolve(
+        __dirname,
+        "../../prisma/data/materias.json"
+      );
+      const materias = JSON.parse(fs.readFileSync(materiasPath, "utf8"));
+      expect(materias).toHaveLength(14);
+
+      let totalLessons = 0;
+      for (const subject of materias) {
+        expect(Array.isArray(subject.lessons)).toBe(true);
+        for (const lesson of subject.lessons) {
+          totalLessons++;
+          expect(Array.isArray(lesson.videos)).toBe(true);
+          expect(lesson.videos.length).toBeGreaterThan(0);
+          for (const entry of lesson.videos) {
+            expect(entry).toMatch(
+              /^.+\|\s*https:\/\/www\.youtube\.com\/watch\?v=[A-Za-z0-9_-]{11}/
+            );
+          }
+        }
+      }
+
+      expect(totalLessons).toBe(116);
     });
   });
 });

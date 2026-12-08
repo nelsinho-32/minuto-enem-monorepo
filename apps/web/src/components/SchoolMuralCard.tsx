@@ -33,7 +33,11 @@ export interface SchoolAnnouncementItem {
   };
 }
 
-export function SchoolMuralCard() {
+export function SchoolMuralCard({
+  onlyClassroomAnnouncements = false,
+}: {
+  onlyClassroomAnnouncements?: boolean;
+}) {
   const styles = useThemedStyles(baseStyles);
   const user = useUserStore((state) => state.user);
   const [expandedId, setExpandedId] = useState<string | null>(null);
@@ -66,12 +70,18 @@ export function SchoolMuralCard() {
     );
   }
 
+  const visibleAnnouncements = onlyClassroomAnnouncements
+    ? announcements.filter(
+        (item) => item.targetAudience === 'CLASSROOM' && Boolean(item.classroomId),
+      )
+    : announcements;
+
   // Se o aluno ou professor não tiver nenhum comunicado institucional ativo, não polui a tela
-  if (!Array.isArray(announcements) || announcements.length === 0) {
+  if (!Array.isArray(visibleAnnouncements) || visibleAnnouncements.length === 0) {
     return null;
   }
 
-  const schoolName = announcements[0]?.school?.name || 'Sua Escola';
+  const schoolName = visibleAnnouncements[0]?.school?.name || 'Sua Escola';
 
   return (
     <View style={styles.container}>
@@ -83,11 +93,13 @@ export function SchoolMuralCard() {
           </View>
           <View>
             <View style={styles.titleBadgeRow}>
-              <Text style={styles.muralTitle}>Mural da Escola</Text>
+              <Text style={styles.muralTitle}>
+                {onlyClassroomAnnouncements ? 'Avisos das Turmas' : 'Mural da Escola'}
+              </Text>
               <View style={styles.schoolPill}>
                 <Text style={styles.schoolPillText} numberOfLines={1}>
-                  {schoolName} • {announcements.length}{' '}
-                  {announcements.length === 1 ? 'aviso' : 'avisos'}
+                  {schoolName} • {visibleAnnouncements.length}{' '}
+                  {visibleAnnouncements.length === 1 ? 'aviso' : 'avisos'}
                 </Text>
               </View>
             </View>
@@ -113,7 +125,7 @@ export function SchoolMuralCard() {
         nestedScrollEnabled
         showsVerticalScrollIndicator
       >
-        {announcements.map((item) => {
+        {visibleAnnouncements.map((item) => {
           const isTeachersOnly = item.targetAudience === 'TEACHERS_ONLY';
           const isClassroom = item.targetAudience === 'CLASSROOM';
           const isExpanded = expandedId === item.id;
