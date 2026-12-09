@@ -252,6 +252,23 @@ export class StudyPlanService {
     const errorMap = this.buildUserErrorRateMap(attempts);
     const ranked = this.rankTopicsByCriticalPriority(errorMap, attempts.length);
 
+    const [overdueTasksCount, dueSm2Count, userGoal] = await Promise.all([
+      prisma.task.count({
+        where: {
+          dueDate: { lt: new Date() },
+          classroom: { students: { some: { id: userId } } },
+          submissions: { none: { studentId: userId } },
+        },
+      }),
+      prisma.spacedRepetition.count({
+        where: { userId, nextReviewDate: { lte: new Date() } },
+      }),
+      prisma.user.findUnique({
+        where: { id: userId },
+        select: { targetCourse: true, targetScore: true, dailyStudyGoalMinutes: true },
+      }),
+    ]);
+
     const completedCount = items.filter((i) => i.completed).length;
     return {
       weekStart,
@@ -261,9 +278,49 @@ export class StudyPlanService {
         items.length > 0 ? Math.round((completedCount / items.length) * 100) : 0,
       currentCycle: ranked.recommendedCycle,
       cycleMeta: ranked.cycleMeta,
+      adaptationSummary: {
+        overdueTasksCount,
+        dueSpacedRepetitionCount: dueSm2Count,
+        targetCourse: userGoal?.targetCourse || null,
+        targetScore: userGoal?.targetScore || null,
+        dailyMinutes: userGoal?.dailyStudyGoalMinutes || 60,
+      },
       topRecommendations: ranked.recommendations.slice(0, 8),
-      items,
+      items: this.enrichPlanItemsWithReasons(items, {
+        targetCourse: userGoal?.targetCourse,
+        targetScore: userGoal?.targetScore,
+      }),
     };
+  }
+
+  private enrichPlanItemsWithReasons<
+    T extends { activityType: string; subject: string; topic: string }
+  >(
+    items: T[],
+    context: { targetCourse?: string | null; targetScore?: number | null }
+  ): Array<T & { recommendationReason: string }> {
+    const goalLabel = context.targetCourse
+      ? `${context.targetCourse}${context.targetScore ? ` (meta ${context.targetScore} pts)` : ""}`
+      : "sua meta no ENEM";
+
+    return items.map((item) => {
+      let recommendationReason = `Priorizado pelo seu desempenho recente e Índice IPE em ${item.subject}.`;
+      if (item.topic.includes("[Tarefa Atrasada]")) {
+        recommendationReason =
+          "Tarefa escolar com prazo vencido — inserida para recuperação imediata.";
+      } else if (item.activityType === "SM2") {
+        recommendationReason =
+          "Revisão espaçada (1-7-21-45d) disparada por itens com prazo vencido para evitar esquecimento.";
+      } else if (item.activityType === "ESSAY") {
+        recommendationReason = `Prática semanal de Redação alinhada a ${goalLabel}.`;
+      } else if (item.activityType === "SIMULADO") {
+        recommendationReason =
+          "Nova medição simulada para recalibrar seu diagnóstico e acompanhar evolução.";
+      } else if (item.activityType === "LESSON") {
+        recommendationReason = `Revisão conceitual recomendada antes da bateria de questões em ${item.subject}.`;
+      }
+      return { ...item, recommendationReason };
+    });
   }
 
   private buildUserErrorRateMap(
@@ -335,10 +392,26 @@ export class StudyPlanService {
       cycle: rec.cycle,
     }));
 
-    // 2. Verifica revisões espaçadas pendentes (ciclo 1–7–21–45 dias / SM-2)
-    const dueSm2Count = await prisma.spacedRepetition.count({
-      where: { userId, nextReviewDate: { lte: new Date() } },
-    });
+    // 2. Verifica revisões espaçadas pendentes, tarefas atrasadas e meta do estudante
+    const [dueSm2Count, overdueTasks, userGoal] = await Promise.all([
+      prisma.spacedRepetition.count({
+        where: { userId, nextReviewDate: { lte: new Date() } },
+      }),
+      prisma.task.findMany({
+        where: {
+          dueDate: { lt: new Date() },
+          classroom: { students: { some: { id: userId } } },
+          submissions: { none: { studentId: userId } },
+        },
+        select: { id: true, title: true, topic: true },
+        orderBy: { dueDate: "asc" },
+        take: 2,
+      }),
+      prisma.user.findUnique({
+        where: { id: userId },
+        select: { targetCourse: true, targetScore: true },
+      }),
+    ]);
 
     // Monta os blocos de Segunda (1) a Domingo (7)
     const newItems: Array<{
@@ -356,16 +429,23 @@ export class StudyPlanService {
     for (let day = 1; day <= 5; day++) {
       const primary = subjectQueue[(day - 1) % subjectQueue.length];
       const secondary = subjectQueue[(day + 2) % subjectQueue.length];
+      const overdueForDay = overdueTasks[day - 1];
 
       newItems.push({
         userId,
         dayOfWeek: day,
         slotOrder: 0,
-        subject: primary.subject,
+        subject: overdueForDay ? overdueForDay.topic || primary.subject : primary.subject,
         area: primary.area,
-        topic: primary.topic,
+        topic: overdueForDay
+          ? `[Tarefa Atrasada] ${overdueForDay.title} — ${overdueForDay.topic}`
+          : primary.topic,
         durationMinutes: slotMinutes,
-        activityType: day % 2 === 1 ? "LESSON" : "QUESTIONS",
+        activityType: overdueForDay
+          ? "QUESTIONS"
+          : day % 2 === 1
+            ? "LESSON"
+            : "QUESTIONS",
         weekStart,
       });
 
@@ -445,11 +525,21 @@ export class StudyPlanService {
       progressPercent: 0,
       currentCycle: ranked.recommendedCycle,
       cycleMeta: ranked.cycleMeta,
+      adaptationSummary: {
+        overdueTasksCount: overdueTasks.length,
+        dueSpacedRepetitionCount: dueSm2Count,
+        targetCourse: userGoal?.targetCourse || input.targetCourse || null,
+        targetScore: userGoal?.targetScore || null,
+        dailyMinutes,
+      },
       prioritizedSubjects: Array.from(
         new Set(ranked.recommendations.slice(0, 4).map((w) => w.discipline))
       ).slice(0, 3),
       topRecommendations: ranked.recommendations.slice(0, 8),
-      items: saved,
+      items: this.enrichPlanItemsWithReasons(saved, {
+        targetCourse: userGoal?.targetCourse || input.targetCourse,
+        targetScore: userGoal?.targetScore,
+      }),
     };
   }
 
@@ -486,6 +576,25 @@ export class StudyPlanService {
     }
 
     return { item: updated, xpAwarded };
+  }
+
+  /**
+   * Reagenda uma atividade não concluída para outro dia da semana (1=Seg .. 7=Dom).
+   */
+  async reschedulePlanItem(itemId: string, userId: string, dayOfWeek: number) {
+    const targetDay = Math.min(7, Math.max(1, Math.round(Number(dayOfWeek) || 1)));
+    const existing = await prisma.studyPlanItem.findFirst({
+      where: { id: itemId, userId },
+    });
+    if (!existing) {
+      throw new AppError("Bloco do plano de estudos não encontrado.", 404);
+    }
+
+    const updated = await prisma.studyPlanItem.update({
+      where: { id: existing.id },
+      data: { dayOfWeek: targetDay },
+    });
+    return { item: updated };
   }
 
   /**

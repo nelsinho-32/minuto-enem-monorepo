@@ -1096,6 +1096,101 @@ export default function ProfileScreen() {
             ))}
           </View>
         )}
+
+        {/* AUTONOMIA DO ESTUDANTE: PRIVACIDADE LGPD, SEGURANÇA E METAS */}
+        <View
+          style={{
+            marginTop: 18,
+            padding: 16,
+            borderRadius: 16,
+            borderWidth: 1,
+            borderColor: '#E2E8F0',
+            backgroundColor: '#F8FAFC',
+            gap: 10,
+          }}
+        >
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+            <FontAwesome5 name="shield-alt" size={15} color="#1D4ED8" />
+            <Text style={{ fontSize: 15, fontWeight: '800', color: '#0F172A' }}>
+              Privacidade, Segurança e Preferências
+            </Text>
+          </View>
+          <Text style={{ fontSize: 12, color: '#475569', lineHeight: 17 }}>
+            Você controla seus dados, suas metas de estudo e a segurança nas interações da escola.
+          </Text>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+            <TouchableOpacity
+              onPress={() => setShowGoalModal(true)}
+              style={{
+                backgroundColor: '#EFF6FF',
+                borderColor: '#93C5FD',
+                borderWidth: 1,
+                borderRadius: 10,
+                paddingHorizontal: 10,
+                paddingVertical: 8,
+              }}
+            >
+              <Text style={{ fontSize: 12, fontWeight: '800', color: '#1D4ED8' }}>
+                Ajustar Metas
+              </Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              onPress={async () => {
+                try {
+                  const data = await api.get<Record<string, unknown>>('/privacy/export');
+                  Alert.alert(
+                    'Exportação LGPD concluída',
+                    `Seus dados foram exportados (${Object.keys(data || {}).length} seções).`
+                  );
+                } catch {
+                  Alert.alert('Aviso', 'Não foi possível exportar seus dados agora.');
+                }
+              }}
+              style={{
+                backgroundColor: '#ECFDF5',
+                borderColor: '#6EE7B7',
+                borderWidth: 1,
+                borderRadius: 10,
+                paddingHorizontal: 10,
+                paddingVertical: 8,
+              }}
+            >
+              <Text style={{ fontSize: 12, fontWeight: '800', color: '#047857' }}>
+                Exportar Dados (LGPD)
+              </Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              onPress={async () => {
+                try {
+                  const res = await api.get<{ rules?: string[] }>('/chat/safety-rules');
+                  Alert.alert(
+                    'Regras de Convivência e Segurança',
+                    (res?.rules || []).join('\n\n')
+                  );
+                } catch {
+                  Alert.alert(
+                    'Regras de Convivência',
+                    'Respeite colegas e professores, não compartilhe dados pessoais no chat e use os botões de denúncia/bloqueio sempre que precisar.'
+                  );
+                }
+              }}
+              style={{
+                backgroundColor: '#FEF3C7',
+                borderColor: '#FCD34D',
+                borderWidth: 1,
+                borderRadius: 10,
+                paddingHorizontal: 10,
+                paddingVertical: 8,
+              }}
+            >
+              <Text style={{ fontSize: 12, fontWeight: '800', color: '#B45309' }}>
+                Regras de Segurança
+              </Text>
+            </TouchableOpacity>
+          </View>
+        </View>
       </ScrollView>
 
       {/* MODAL: FOTO DO PERFIL (SALVA NO BANCO LOCAL) */}

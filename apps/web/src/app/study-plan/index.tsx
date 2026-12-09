@@ -27,6 +27,7 @@ interface StudyPlanItem {
   durationMinutes: number;
   activityType: string;
   completed: boolean;
+  recommendationReason?: string;
 }
 
 interface StudyPlanRecommendation {
@@ -56,6 +57,13 @@ interface StudyPlanResponse {
     objective: string;
   };
   prioritizedSubjects?: string[];
+  adaptationSummary?: {
+    overdueTasksCount: number;
+    dueSpacedRepetitionCount: number;
+    targetCourse: string | null;
+    targetScore: number | null;
+    dailyMinutes: number;
+  };
   topRecommendations?: StudyPlanRecommendation[];
   items: StudyPlanItem[];
 }
@@ -547,6 +555,47 @@ export default function StudyPlanScreen() {
                 <Text style={{ fontSize: 12, color: theme.textMuted, marginTop: 2 }}>
                   {plan?.completedCount || 0} de {plan?.totalItems || 0} blocos concluídos (+20 XP cada)
                 </Text>
+                {plan?.adaptationSummary && (
+                  <Text style={{ fontSize: 11, color: theme.primary, marginTop: 3, fontWeight: '700' }}>
+                    Ciclo conectado: {plan.adaptationSummary.overdueTasksCount} tarefa(s) atrasada(s) •{' '}
+                    {plan.adaptationSummary.dueSpacedRepetitionCount} revisão(ões) espaçada(s) •{' '}
+                    {plan.adaptationSummary.dailyMinutes} min/dia
+                  </Text>
+                )}
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 8, flexWrap: 'wrap' }}>
+                  <Text style={{ fontSize: 11, fontWeight: '700', color: theme.textMuted }}>
+                    Registrar tempo efetivo (separado do Pomodoro):
+                  </Text>
+                  {[15, 30, 45].map((mins) => (
+                    <TouchableOpacity
+                      key={mins}
+                      onPress={async () => {
+                        try {
+                          await api.post('/study-plan/focus-session', {
+                            durationMinutes: mins,
+                            mode: 'EFFECTIVE_STUDY',
+                            subject: plan?.items.find((i) => i.dayOfWeek === selectedDay)?.subject || 'Estudo Geral',
+                          });
+                          Alert.alert('Tempo registrado', `+${mins} min de estudo efetivo salvos no seu histórico.`);
+                        } catch {
+                          Alert.alert('Erro', 'Não foi possível registrar o tempo efetivo agora.');
+                        }
+                      }}
+                      style={{
+                        backgroundColor: '#EFF6FF',
+                        borderColor: '#93C5FD',
+                        borderWidth: 1,
+                        borderRadius: 8,
+                        paddingHorizontal: 8,
+                        paddingVertical: 4,
+                      }}
+                    >
+                      <Text style={{ fontSize: 11, fontWeight: '800', color: '#1D4ED8' }}>
+                        +{mins}m
+                      </Text>
+                    </TouchableOpacity>
+                  ))}
+                </View>
               </View>
               <Text style={[styles.progressPct, { color: theme.primary }]}>
                 {plan?.progressPercent || 0}%
@@ -734,24 +783,81 @@ export default function StudyPlanScreen() {
                       {item.topic}
                     </Text>
 
-                    <TouchableOpacity
-                      onPress={() => handleLaunchActivity(item)}
-                      style={[
-                        styles.startSlotBtn,
-                        { backgroundColor: theme.surfaceMuted },
-                      ]}
-                    >
-                      <FontAwesome5 name="play" size={10} color={theme.primary} />
+                    {!!item.recommendationReason && (
                       <Text
                         style={{
-                          fontSize: 12,
-                          fontWeight: '800',
-                          color: theme.primary,
+                          fontSize: 11.5,
+                          color: theme.textMuted,
+                          marginBottom: 8,
+                          lineHeight: 16,
                         }}
                       >
-                        Iniciar atividade agora
+                        Por que foi recomendado: {item.recommendationReason}
                       </Text>
-                    </TouchableOpacity>
+                    )}
+
+                    <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
+                      <TouchableOpacity
+                        onPress={() => handleLaunchActivity(item)}
+                        style={[
+                          styles.startSlotBtn,
+                          { backgroundColor: theme.surfaceMuted },
+                        ]}
+                      >
+                        <FontAwesome5 name="play" size={10} color={theme.primary} />
+                        <Text
+                          style={{
+                            fontSize: 12,
+                            fontWeight: '800',
+                            color: theme.primary,
+                          }}
+                        >
+                          Iniciar atividade agora
+                        </Text>
+                      </TouchableOpacity>
+
+                      {!item.completed && (
+                        <TouchableOpacity
+                          onPress={async () => {
+                            const nextDay = item.dayOfWeek >= 7 ? 1 : item.dayOfWeek + 1;
+                            try {
+                              await api.patch(`/study-plan/${item.id}/reschedule`, {
+                                dayOfWeek: nextDay,
+                              });
+                              setPlan((prev) =>
+                                prev
+                                  ? {
+                                      ...prev,
+                                      items: prev.items.map((it) =>
+                                        it.id === item.id
+                                          ? { ...it, dayOfWeek: nextDay }
+                                          : it
+                                      ),
+                                    }
+                                  : prev
+                              );
+                            } catch {
+                              Alert.alert('Erro', 'Não foi possível reagendar esta atividade.');
+                            }
+                          }}
+                          style={[
+                            styles.startSlotBtn,
+                            { backgroundColor: '#FEF3C7' },
+                          ]}
+                        >
+                          <FontAwesome5 name="calendar-alt" size={10} color="#B45309" />
+                          <Text
+                            style={{
+                              fontSize: 12,
+                              fontWeight: '800',
+                              color: '#B45309',
+                            }}
+                          >
+                            Reagendar +1 dia
+                          </Text>
+                        </TouchableOpacity>
+                      )}
+                    </View>
                   </View>
                 </View>
               );

@@ -48,6 +48,7 @@ interface UserStatsData {
   recentAttempts?: Array<{
     id: string;
     isCorrect: boolean;
+    area?: string | null;
     timeSpentMs?: number | null;
   }>;
 }
@@ -86,38 +87,53 @@ export default function StatsScreen() {
     const accuracyRate = Math.round(stats?.accuracyPercent ?? 0);
 
     const attempts = stats?.recentAttempts || [];
-    const correctAttempts = attempts.filter((a) => a.isCorrect);
+    const timedAttempts = attempts.filter(
+      (a) => typeof a.timeSpentMs === 'number' && a.timeSpentMs > 0
+    );
     const avgMs =
-      correctAttempts.length > 0
-        ? correctAttempts.reduce(
-            (acc, curr) => acc + (curr.timeSpentMs || 75000),
-            0
-          ) / correctAttempts.length
-        : attempts.length > 0
-          ? attempts.reduce(
-              (acc, curr) => acc + (curr.timeSpentMs || 90000),
-              0
-            ) / attempts.length
-          : 0;
+      timedAttempts.length > 0
+        ? timedAttempts.reduce((acc, curr) => acc + (curr.timeSpentMs || 0), 0) /
+          timedAttempts.length
+        : null;
 
     const averageTime =
-      avgMs > 0 ? formatSeconds(Math.round(avgMs / 1000)) : '0s';
+      avgMs !== null ? formatSeconds(Math.round(avgMs / 1000)) : 'Tempo não disponível';
+
+    const hasTriEstimate =
+      totalAnswered > 0 && typeof stats?.triEstimate === 'number';
 
     return {
       totalAnswered,
       correctAnswers,
       accuracyRate,
       averageTime,
-      triScore: Math.round(stats?.triEstimate ?? 500),
+      triScore: hasTriEstimate ? Math.round(stats!.triEstimate) : null,
     };
   }, [stats]);
 
   const areaStats = useMemo(() => {
     const byArea = stats?.byArea || {};
+    const attempts = stats?.recentAttempts || [];
 
     const calcAcc = (areaData?: AreaMetrics) => {
       if (!areaData || !areaData.total || areaData.total <= 0) return 0;
       return Math.round((areaData.correct / areaData.total) * 100);
+    };
+
+    const calcAreaTime = (areaCode: string): string => {
+      const timed = attempts.filter(
+        (a) =>
+          (a.area === areaCode || a.area?.toUpperCase() === areaCode) &&
+          typeof a.timeSpentMs === 'number' &&
+          a.timeSpentMs > 0
+      );
+      if (timed.length === 0) return 'Tempo não disponível';
+      const avgSec = Math.round(
+        timed.reduce((acc, cur) => acc + (cur.timeSpentMs || 0), 0) /
+          timed.length /
+          1000
+      );
+      return formatSeconds(avgSec);
     };
 
     return [
@@ -129,8 +145,11 @@ export default function StatsScreen() {
         color: '#FF4B4B',
         accuracy: calcAcc(byArea.MT),
         total: byArea.MT?.total ?? 0,
-        score: Math.round(byArea.MT?.score ?? 500),
-        time: '2m 30s',
+        score:
+          (byArea.MT?.total ?? 0) > 0 && typeof byArea.MT?.score === 'number'
+            ? Math.round(byArea.MT.score)
+            : null,
+        time: calcAreaTime('MT'),
       },
       {
         id: 2,
@@ -140,8 +159,11 @@ export default function StatsScreen() {
         color: '#58CC02',
         accuracy: calcAcc(byArea.CN),
         total: byArea.CN?.total ?? 0,
-        score: Math.round(byArea.CN?.score ?? 500),
-        time: '2m 15s',
+        score:
+          (byArea.CN?.total ?? 0) > 0 && typeof byArea.CN?.score === 'number'
+            ? Math.round(byArea.CN.score)
+            : null,
+        time: calcAreaTime('CN'),
       },
       {
         id: 3,
@@ -151,8 +173,11 @@ export default function StatsScreen() {
         color: '#F1C40F',
         accuracy: calcAcc(byArea.CH),
         total: byArea.CH?.total ?? 0,
-        score: Math.round(byArea.CH?.score ?? 500),
-        time: '1m 50s',
+        score:
+          (byArea.CH?.total ?? 0) > 0 && typeof byArea.CH?.score === 'number'
+            ? Math.round(byArea.CH.score)
+            : null,
+        time: calcAreaTime('CH'),
       },
       {
         id: 4,
@@ -162,8 +187,11 @@ export default function StatsScreen() {
         color: '#CE82FF',
         accuracy: calcAcc(byArea.LC),
         total: byArea.LC?.total ?? 0,
-        score: Math.round(byArea.LC?.score ?? 500),
-        time: '2m 00s',
+        score:
+          (byArea.LC?.total ?? 0) > 0 && typeof byArea.LC?.score === 'number'
+            ? Math.round(byArea.LC.score)
+            : null,
+        time: calcAreaTime('LC'),
       },
     ];
   }, [stats]);
@@ -235,6 +263,11 @@ export default function StatsScreen() {
 
           {/* 2. VISÃO GERAL (HERO SECTION) */}
           <Text style={styles.sectionTitle}>Visão Geral</Text>
+          <Text style={{ fontSize: 11.5, color: '#64748B', marginBottom: 10, marginTop: -4 }}>
+            {generalStats.totalAnswered > 0
+              ? `Base do cálculo: ${generalStats.totalAnswered} questão(ões) respondida(s) • Histórico acumulado`
+              : 'Dados insuficientes — responda questões para iniciar suas estatísticas reais.'}
+          </Text>
           <View style={styles.overviewContainer}>
             {/* Card de Precisão */}
             <TouchableOpacity
@@ -248,7 +281,7 @@ export default function StatsScreen() {
               <View style={styles.overviewIconHeader}>
                 <FontAwesome5 name="bullseye" size={24} color="#1CB0F6" />
                 <Text style={styles.overviewValue}>
-                  {generalStats.accuracyRate}%
+                  {generalStats.totalAnswered > 0 ? `${generalStats.accuracyRate}%` : '—'}
                 </Text>
               </View>
               <Text style={styles.overviewLabel}>Taxa de Acertos</Text>
@@ -281,7 +314,9 @@ export default function StatsScreen() {
               </View>
               <Text style={styles.overviewLabel}>Tempo Médio</Text>
               <Text style={styles.overviewSub}>
-                TRI Estimada: {generalStats.triScore} pts
+                {generalStats.triScore !== null
+                  ? `TRI Estimada: ${generalStats.triScore} pts`
+                  : 'TRI: dados insuficientes'}
               </Text>
             </View>
           </View>
@@ -314,12 +349,14 @@ export default function StatsScreen() {
                     <Text style={styles.areaName}>{area.name}</Text>
                     <Text style={styles.areaTotalText}>
                       {area.total}{' '}
-                      {area.total === 1 ? 'resolução' : 'resoluções'} • TRI ~{' '}
-                      {area.score}
+                      {area.total === 1 ? 'resolução' : 'resoluções'} •{' '}
+                      {area.score !== null
+                        ? `TRI estimada ~ ${area.score}`
+                        : 'TRI: dados insuficientes'}
                     </Text>
                   </View>
                   <Text style={[styles.areaAccuracyText, { color: area.color }]}>
-                    {area.accuracy}%
+                    {area.total > 0 ? `${area.accuracy}%` : '—'}
                   </Text>
                   <FontAwesome5
                     name="chevron-right"
@@ -344,7 +381,11 @@ export default function StatsScreen() {
                 <View style={styles.areaFooter}>
                   <View style={styles.timeBadge}>
                     <FontAwesome5 name="clock" size={12} color="#8CA0B3" />
-                    <Text style={styles.timeText}>Tempo médio: {area.time}</Text>
+                    <Text style={styles.timeText}>
+                      {area.time === 'Tempo não disponível'
+                        ? area.time
+                        : `Tempo médio: ${area.time}`}
+                    </Text>
                   </View>
 
                   {area.total === 0 ? (

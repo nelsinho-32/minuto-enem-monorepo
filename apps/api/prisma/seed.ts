@@ -1177,6 +1177,13 @@ async function main() {
   console.log("==================================================");
 }
 
+if (process.env.NODE_ENV === "production" && process.env.ALLOW_DEV_SEED !== "true") {
+  console.error(
+    "❌ [Seed Guard] Execução de seed.ts bloqueada em NODE_ENV=production. Use apenas em desenvolvimento/homologação controlada ou defina ALLOW_DEV_SEED=true explicitamente."
+  );
+  process.exit(1);
+}
+
 main()
   .catch((e) => {
     console.error("❌ [Seed Error] Erro crítico na execução do seed:\n", e);

@@ -78,24 +78,24 @@ function formatSeconds(totalSeconds: number): string {
 function getDefaultSubjectMeta(subject: string) {
   const normalized = subject.toLowerCase();
   if (normalized.includes('mat')) {
-    return { area: 'Matemática', icon: 'calculator', color: '#FF4B4B', totalAttempted: 20, errorRate: 30, averageTime: '2m 45s' };
+    return { area: 'Matemática', icon: 'calculator', color: '#FF4B4B', totalAttempted: 0, errorRate: null as number | null, averageTime: 'Tempo não disponível' };
   }
   if (normalized.includes('fís') || normalized.includes('fis')) {
-    return { area: 'Natureza', icon: 'atom', color: '#FF9600', totalAttempted: 20, errorRate: 28, averageTime: '3m 00s' };
+    return { area: 'Natureza', icon: 'atom', color: '#FF9600', totalAttempted: 0, errorRate: null as number | null, averageTime: 'Tempo não disponível' };
   }
   if (normalized.includes('quí') || normalized.includes('qui')) {
-    return { area: 'Natureza', icon: 'flask', color: '#CE82FF', totalAttempted: 20, errorRate: 20, averageTime: '2m 15s' };
+    return { area: 'Natureza', icon: 'flask', color: '#CE82FF', totalAttempted: 0, errorRate: null as number | null, averageTime: 'Tempo não disponível' };
   }
   if (normalized.includes('port') || normalized.includes('ling')) {
-    return { area: 'Linguagens', icon: 'book-open', color: '#1CB0F6', totalAttempted: 20, errorRate: 15, averageTime: '1m 55s' };
+    return { area: 'Linguagens', icon: 'book-open', color: '#1CB0F6', totalAttempted: 0, errorRate: null as number | null, averageTime: 'Tempo não disponível' };
   }
   return {
     area: 'Geral',
     icon: 'book',
     color: '#FF4B4B',
-    totalAttempted: 20,
-    errorRate: 25,
-    averageTime: '2m 30s',
+    totalAttempted: 0,
+    errorRate: null as number | null,
+    averageTime: 'Tempo não disponível',
   };
 }
 
@@ -124,6 +124,9 @@ export default function ErrorTopicsScreen() {
   const [questions, setQuestions] = useState<ErrorQuestionItem[]>([]);
   const [rootCausesByQuestionId, setRootCausesByQuestionId] = useState<
     Record<string, ErrorRootCauseCode>
+  >({});
+  const [userConfirmedRootCauseById, setUserConfirmedRootCauseById] = useState<
+    Record<string, boolean>
   >({});
   const [similarByQuestionId, setSimilarByQuestionId] = useState<
     Record<
@@ -171,6 +174,7 @@ export default function ErrorTopicsScreen() {
 
   const handleSelectRootCause = (questionId: string, code: ErrorRootCauseCode) => {
     setRootCausesByQuestionId((prev) => ({ ...prev, [questionId]: code }));
+    setUserConfirmedRootCauseById((prev) => ({ ...prev, [questionId]: true }));
     api
       .post('/spaced-repetition/review', {
         questionId,
@@ -258,13 +262,20 @@ export default function ErrorTopicsScreen() {
     );
 
     const groupsList = Object.entries(grouped).map(([topic, items]) => {
-      const avgSec =
-        items.reduce((sum, item) => sum + (item.timeSeconds || 0), 0) /
-        Math.max(items.length, 1);
+      const timed = items.filter(
+        (item) => typeof item.timeSeconds === 'number' && item.timeSeconds > 0
+      );
+      const avgTime =
+        timed.length > 0
+          ? formatSeconds(
+              timed.reduce((sum, item) => sum + (item.timeSeconds || 0), 0) /
+                timed.length
+            )
+          : 'Tempo não disponível';
       return {
         topic,
         items,
-        avgTime: formatSeconds(avgSec),
+        avgTime,
       };
     });
 
@@ -406,7 +417,9 @@ export default function ErrorTopicsScreen() {
           <View style={[styles.summaryBanner, { borderLeftColor: subjectMeta.color }]}>
             <View style={styles.summaryItem}>
               <Text style={[styles.summaryValue, { color: subjectMeta.color }]}>
-                {subjectMeta.errorRate}%
+                {typeof subjectMeta.errorRate === 'number'
+                  ? `${subjectMeta.errorRate}%`
+                  : 'Dados insuficientes'}
               </Text>
               <Text style={styles.summaryLabel}>Taxa de Erro</Text>
             </View>
@@ -680,7 +693,9 @@ export default function ErrorTopicsScreen() {
                           {/* SELETOR DAS 5 TAGS DE CAUSA RAIZ DO ERRO */}
                           <View style={{ marginBottom: 14, gap: 6 }}>
                             <Text style={{ fontSize: 11.5, fontWeight: '800', color: '#475569' }}>
-                              Classifique a Causa Raiz do Erro (5 Arquétipos ENEM):
+                              {userConfirmedRootCauseById[question.id]
+                                ? 'Causa Raiz (Classificada por você):'
+                                : 'Causa Raiz (Sugestão automática — toque para corrigir):'}
                             </Text>
                             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
                               {ENEM_ERROR_ROOT_CAUSES.map((cause) => {
@@ -717,6 +732,62 @@ export default function ErrorTopicsScreen() {
                           </View>
 
                           <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
+                            <TouchableOpacity
+                              style={[
+                                styles.saveNotesButton,
+                                { backgroundColor: '#EFF6FF', borderColor: '#93C5FD', borderWidth: 1 },
+                              ]}
+                              onPress={() =>
+                                router.push({
+                                  pathname: '/subjects',
+                                  params: { q: topic },
+                                } as never)
+                              }
+                              activeOpacity={0.8}
+                            >
+                              <FontAwesome5 name="book-open" size={12} color="#1D4ED8" />
+                              <Text style={[styles.saveNotesText, { color: '#1D4ED8' }]}>
+                                Revisar conceito
+                              </Text>
+                            </TouchableOpacity>
+
+                            <TouchableOpacity
+                              style={[
+                                styles.saveNotesButton,
+                                { backgroundColor: '#ECFDF5', borderColor: '#6EE7B7', borderWidth: 1 },
+                              ]}
+                              onPress={() =>
+                                router.push({
+                                  pathname: '/quiz',
+                                  params: {
+                                    subject: selectedSubject,
+                                    topic,
+                                    limit: 10,
+                                  },
+                                } as never)
+                              }
+                              activeOpacity={0.8}
+                            >
+                              <FontAwesome5 name="play" size={12} color="#047857" />
+                              <Text style={[styles.saveNotesText, { color: '#047857' }]}>
+                                Praticar tópico
+                              </Text>
+                            </TouchableOpacity>
+
+                            <TouchableOpacity
+                              style={[
+                                styles.saveNotesButton,
+                                { backgroundColor: '#FEF3C7', borderColor: '#FCD34D', borderWidth: 1 },
+                              ]}
+                              onPress={() => handleStartSpacedRepetition(topic)}
+                              activeOpacity={0.8}
+                            >
+                              <FontAwesome5 name="redo" size={12} color="#B45309" />
+                              <Text style={[styles.saveNotesText, { color: '#B45309' }]}>
+                                Agendar revisão
+                              </Text>
+                            </TouchableOpacity>
+
                             <TouchableOpacity
                               style={styles.saveNotesButton}
                               onPress={() => handleSaveToNotes(question, topic)}

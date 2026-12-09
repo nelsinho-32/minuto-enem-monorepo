@@ -10,6 +10,7 @@ import {
   Alert,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useRouter } from 'expo-router';
 import { FontAwesome5 } from '@expo/vector-icons';
 import { api } from '@/services/api';
@@ -125,6 +126,8 @@ function estimateTriScore(
   uneditedQuestionsCount: number;
   isOfficialInepCalibration: boolean;
   calibrationDisclaimer: string;
+  confidenceLevel: 'BAIXA' | 'MEDIA' | 'ALTA';
+  confidenceReason: string;
   accuracyPercent: number;
   coherenceLabel: string;
   coherenceAlert: TriCoherenceAlert;
@@ -153,6 +156,8 @@ function estimateTriScore(
       uneditedQuestionsCount: 0,
       isOfficialInepCalibration: false,
       calibrationDisclaimer: 'Sem questões válidas para cálculo.',
+      confidenceLevel: 'BAIXA',
+      confidenceReason: 'Nenhuma questão válida respondida.',
       accuracyPercent: 0,
       coherenceLabel: 'Sem dados',
       coherenceAlert: emptyAlert,
@@ -223,6 +228,8 @@ function estimateTriScore(
       isOfficialInepCalibration: false,
       calibrationDisclaimer:
         'Todas as questões do caderno foram marcadas como anuladas e excluídas do cálculo TRI.',
+      confidenceLevel: 'BAIXA',
+      confidenceReason: 'Nenhuma questão válida permaneceu após exclusão de anuladas.',
       accuracyPercent: 0,
       coherenceLabel: 'Questões anuladas excluídas',
       coherenceAlert: emptyAlert,
@@ -310,8 +317,17 @@ function estimateTriScore(
 
   const isOfficialInepCalibration = uneditedQuestionsCount === 0;
   const calibrationDisclaimer = isOfficialInepCalibration
-    ? 'Escala assimétrica por área calibrada sobre os Microdados Oficiais do INEP (2015–2025).'
-    : 'Estimativa Pedagógica: este simulado contém questões inéditas/autorais; a nota é uma estimativa pedagógica e não calibração TRI oficial do INEP.';
+    ? 'Estimativa na escala assimétrica calibrada sobre Microdados Oficiais do INEP (2015–2025). Não constitui nota oficial nem previsão garantida.'
+    : 'Estimativa Pedagógica: este simulado contém questões inéditas/autorais; não é calibração TRI oficial do INEP nem previsão garantida.';
+
+  const officialCount = validQuestionsCount - uneditedQuestionsCount;
+  const confidenceLevel: 'BAIXA' | 'MEDIA' | 'ALTA' =
+    validQuestionsCount >= 35 && officialCount >= Math.ceil(validQuestionsCount * 0.7)
+      ? 'ALTA'
+      : validQuestionsCount >= 15
+        ? 'MEDIA'
+        : 'BAIXA';
+  const confidenceReason = `Baseado em ${validQuestionsCount} questão(ões) válida(s), sendo ${officialCount} oficial(is) INEP e ${uneditedQuestionsCount} inédita(s)/estimada(s).`;
 
   const accuracyPercent = Math.round((correctCount / validQuestionsCount) * 100);
   return {
@@ -322,6 +338,8 @@ function estimateTriScore(
     uneditedQuestionsCount,
     isOfficialInepCalibration,
     calibrationDisclaimer,
+    confidenceLevel,
+    confidenceReason,
     accuracyPercent,
     coherenceLabel,
     coherenceAlert,
@@ -343,6 +361,17 @@ export default function SimuladoScreen() {
   const [showSisuModal, setShowSisuModal] = useState(false);
 
   const [stage, setStage] = useState<'SETUP' | 'RUNNING' | 'RESULT'>('SETUP');
+  const [interruptedDraft, setInterruptedDraft] = useState<{
+    activePreset: SimuladoPreset | null;
+    activeInstitutionalExamId: string | null;
+    questions: QuizQuestion[];
+    answers: Record<number, number>;
+    flagged: Record<number, boolean>;
+    currentIdx: number;
+    remainingSeconds: number;
+    savedAt: string;
+  } | null>(null);
+
   const [activePreset, setActivePreset] = useState<SimuladoPreset | null>(null);
   const [questions, setQuestions] = useState<QuizQuestion[]>([]);
   const [isLoading, setIsLoading] = useState(false);
@@ -352,12 +381,42 @@ export default function SimuladoScreen() {
   const [answers, setAnswers] = useState<Record<number, number>>({});
   const [flagged, setFlagged] = useState<Record<number, boolean>>({});
   const [remainingSeconds, setRemainingSeconds] = useState(0);
+  const [isPaused, setIsPaused] = useState(false);
+  const [reviewAreaFilter, setReviewAreaFilter] = useState<string>('TODAS');
+  const [reviewDifficultyFilter, setReviewDifficultyFilter] = useState<string>('TODAS');
   const [isAnswerSheetOpen, setIsAnswerSheetOpen] = useState(false);
   const [isFinishing, setIsFinishing] = useState(false);
   const [institutionalExams, setInstitutionalExams] = useState<any[]>([]);
   const [activeInstitutionalExamId, setActiveInstitutionalExamId] = useState<string | null>(null);
   const [sisuComparisonItems, setSisuComparisonItems] = useState<SisuCutoffEntry[]>([]);
   const [isLoadingSisuComparison, setIsLoadingSisuComparison] = useState(false);
+
+  useEffect(() => {
+    if (stage !== 'RUNNING' || questions.length === 0) return;
+    const draft = {
+      activePreset,
+      activeInstitutionalExamId,
+      questions,
+      answers,
+      flagged,
+      currentIdx,
+      remainingSeconds,
+      savedAt: new Date().toISOString(),
+    };
+    AsyncStorage.setItem('@minuto_enem:simulado_draft', JSON.stringify(draft)).catch(() => {});
+  }, [stage, questions, answers, flagged, currentIdx]);
+
+  useEffect(() => {
+    AsyncStorage.getItem('@minuto_enem:simulado_draft')
+      .then((raw) => {
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (parsed && Array.isArray(parsed.questions) && parsed.questions.length > 0) {
+          setInterruptedDraft(parsed);
+        }
+      })
+      .catch(() => {});
+  }, []);
   const [sisuComparisonError, setSisuComparisonError] = useState(false);
 
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
@@ -455,7 +514,7 @@ export default function SimuladoScreen() {
   };
 
   useEffect(() => {
-    if (stage !== 'RUNNING') {
+    if (stage !== 'RUNNING' || isPaused) {
       if (timerRef.current) clearInterval(timerRef.current);
       return;
     }
@@ -474,7 +533,7 @@ export default function SimuladoScreen() {
     return () => {
       if (timerRef.current) clearInterval(timerRef.current);
     };
-  }, [stage]);
+  }, [stage, isPaused]);
 
   const startSimulado = async (preset: SimuladoPreset) => {
     setIsLoading(true);
@@ -578,6 +637,8 @@ export default function SimuladoScreen() {
   const finalizeExam = async () => {
     setIsFinishing(true);
     if (timerRef.current) clearInterval(timerRef.current);
+    AsyncStorage.removeItem('@minuto_enem:simulado_draft').catch(() => {});
+    setInterruptedDraft(null);
 
     const result = estimateTriScore(questions, answers);
     const earnedXp = result.correctCount * 15 + 40;
@@ -807,6 +868,62 @@ export default function SimuladoScreen() {
             </TouchableOpacity>
           </View>
 
+          {!isLoading && interruptedDraft && (
+            <View
+              style={[
+                styles.presetCard,
+                {
+                  backgroundColor: '#FFFBEB',
+                  borderColor: '#F59E0B',
+                  marginBottom: 16,
+                  flexDirection: 'column',
+                  alignItems: 'stretch',
+                  gap: 10,
+                },
+              ]}
+            >
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+                <FontAwesome5 name="history" size={16} color="#B45309" />
+                <View style={{ flex: 1 }}>
+                  <Text style={{ fontSize: 14, fontWeight: '800', color: '#92400E' }}>
+                    Simulado Interrompido Disponível
+                  </Text>
+                  <Text style={{ fontSize: 12, color: '#B45309', marginTop: 2 }}>
+                    {interruptedDraft.activePreset?.title || 'Simulado ENEM'} •{' '}
+                    {Object.keys(interruptedDraft.answers || {}).length} de{' '}
+                    {interruptedDraft.questions.length} respondida(s)
+                  </Text>
+                </View>
+              </View>
+              <View style={{ flexDirection: 'row', gap: 10 }}>
+                <TouchableOpacity
+                  onPress={() => {
+                    setActivePreset(interruptedDraft.activePreset);
+                    setActiveInstitutionalExamId(interruptedDraft.activeInstitutionalExamId);
+                    setQuestions(interruptedDraft.questions);
+                    setAnswers(interruptedDraft.answers || {});
+                    setFlagged(interruptedDraft.flagged || {});
+                    setCurrentIdx(interruptedDraft.currentIdx || 0);
+                    setRemainingSeconds(interruptedDraft.remainingSeconds || 1800);
+                    setStage('RUNNING');
+                  }}
+                  style={[styles.primaryCta, { flex: 1, backgroundColor: '#D97706', paddingVertical: 10 }]}
+                >
+                  <Text style={styles.primaryCtaText}>Retomar agora</Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  onPress={() => {
+                    AsyncStorage.removeItem('@minuto_enem:simulado_draft').catch(() => {});
+                    setInterruptedDraft(null);
+                  }}
+                  style={[styles.primaryCta, { backgroundColor: '#E5E7EB', paddingVertical: 10, paddingHorizontal: 14 }]}
+                >
+                  <Text style={{ fontSize: 13, fontWeight: '800', color: '#374151' }}>Descartar</Text>
+                </TouchableOpacity>
+              </View>
+            </View>
+          )}
+
           {!isLoading && institutionalExams.length > 0 && (
             <View style={{ marginBottom: 18, gap: 10 }}>
               <Text style={{ fontSize: 14, fontWeight: '800', color: theme.text }}>
@@ -904,6 +1021,47 @@ export default function SimuladoScreen() {
       {/* ETAPA 2: PROVA EM ANDAMENTO */}
       {stage === 'RUNNING' && currentQuestion && (
         <>
+          <View
+            style={{
+              flexDirection: 'row',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              paddingHorizontal: 16,
+              paddingVertical: 8,
+              backgroundColor: isPaused ? '#FEF3C7' : theme.surfaceMuted,
+              borderBottomWidth: 1,
+              borderBottomColor: theme.border,
+            }}
+          >
+            <Text style={{ fontSize: 12, fontWeight: '700', color: isPaused ? '#B45309' : theme.textMuted }}>
+              {isPaused
+                ? 'Simulado pausado — progresso salvo localmente'
+                : 'Progresso salvo automaticamente'}
+            </Text>
+            <TouchableOpacity
+              onPress={() => setIsPaused((p) => !p)}
+              style={{
+                flexDirection: 'row',
+                alignItems: 'center',
+                gap: 6,
+                backgroundColor: isPaused ? '#D97706' : theme.surface,
+                borderWidth: 1,
+                borderColor: isPaused ? '#D97706' : theme.border,
+                paddingHorizontal: 10,
+                paddingVertical: 5,
+                borderRadius: 8,
+              }}
+            >
+              <FontAwesome5
+                name={isPaused ? 'play' : 'pause'}
+                size={10}
+                color={isPaused ? '#FFF' : theme.text}
+              />
+              <Text style={{ fontSize: 11.5, fontWeight: '800', color: isPaused ? '#FFF' : theme.text }}>
+                {isPaused ? 'Retomar' : 'Pausar'}
+              </Text>
+            </TouchableOpacity>
+          </View>
           <ScrollView contentContainerStyle={styles.scrollContent}>
             {usingOfflineData && (
               <View
@@ -1259,8 +1417,127 @@ export default function SimuladoScreen() {
                 })}
               </View>
               <Text style={{ fontSize: 11, color: theme.textMuted, lineHeight: 16 }}>
+                Confiança da estimativa: {resultMetrics.confidenceLevel} — {resultMetrics.confidenceReason}
+              </Text>
+              <Text style={{ fontSize: 11, color: theme.textMuted, lineHeight: 16, marginTop: 4 }}>
                 {resultMetrics.calibrationDisclaimer}
               </Text>
+            </View>
+          </View>
+
+          {/* REVISÃO ORGANIZADA POR ÁREA, TÓPICO E DIFICULDADE */}
+          <View
+            style={[
+              styles.sectionCard,
+              { backgroundColor: theme.surface, borderColor: theme.border },
+            ]}
+          >
+            <Text style={[styles.sectionTitle, { color: theme.text }]}>
+              Revisão por Área, Tópico e Dificuldade
+            </Text>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 8 }}>
+              {['TODAS', 'LC', 'CH', 'CN', 'MT'].map((areaOpt) => (
+                <TouchableOpacity
+                  key={areaOpt}
+                  onPress={() => setReviewAreaFilter(areaOpt)}
+                  style={{
+                    paddingHorizontal: 9,
+                    paddingVertical: 4,
+                    borderRadius: 999,
+                    backgroundColor: reviewAreaFilter === areaOpt ? '#1D4ED8' : theme.surfaceMuted,
+                  }}
+                >
+                  <Text
+                    style={{
+                      fontSize: 11,
+                      fontWeight: '800',
+                      color: reviewAreaFilter === areaOpt ? '#FFF' : theme.textMuted,
+                    }}
+                  >
+                    {areaOpt}
+                  </Text>
+                </TouchableOpacity>
+              ))}
+              {(['TODAS', 'EASY', 'MEDIUM', 'HARD'] as const).map((diffOpt) => (
+                <TouchableOpacity
+                  key={diffOpt}
+                  onPress={() => setReviewDifficultyFilter(diffOpt)}
+                  style={{
+                    paddingHorizontal: 9,
+                    paddingVertical: 4,
+                    borderRadius: 999,
+                    backgroundColor:
+                      reviewDifficultyFilter === diffOpt ? '#7C3AED' : theme.surfaceMuted,
+                  }}
+                >
+                  <Text
+                    style={{
+                      fontSize: 11,
+                      fontWeight: '800',
+                      color: reviewDifficultyFilter === diffOpt ? '#FFF' : theme.textMuted,
+                    }}
+                  >
+                    {diffOpt === 'TODAS'
+                      ? 'Todas dif.'
+                      : diffOpt === 'EASY'
+                        ? 'Fácil'
+                        : diffOpt === 'MEDIUM'
+                          ? 'Média'
+                          : 'Difícil'}
+                  </Text>
+                </TouchableOpacity>
+              ))}
+            </View>
+
+            <View style={{ marginTop: 10, gap: 8 }}>
+              {questions
+                .map((q, idx) => ({ q, idx }))
+                .filter(({ q }) => {
+                  const areaOk =
+                    reviewAreaFilter === 'TODAS' ||
+                    resolveTriAreaCode(q.area, q.subject) === reviewAreaFilter;
+                  const diffOk =
+                    reviewDifficultyFilter === 'TODAS' ||
+                    String(q.difficulty || 'MEDIUM').toUpperCase() === reviewDifficultyFilter;
+                  return areaOk && diffOk;
+                })
+                .slice(0, 15)
+                .map(({ q, idx }) => {
+                  const chosen = answers[idx];
+                  const isCorrect = chosen === q.correctAnswer;
+                  const isOfficial = !q.isCustom && q.applicationType !== 'INEDITO';
+                  return (
+                    <View
+                      key={q.id}
+                      style={{
+                        padding: 10,
+                        borderRadius: 10,
+                        borderWidth: 1,
+                        borderColor: isCorrect ? '#BBF7D0' : '#FECACA',
+                        backgroundColor: isCorrect ? '#F0FDF4' : '#FEF2F2',
+                      }}
+                    >
+                      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+                        <Text style={{ fontSize: 12, fontWeight: '800', color: '#1E293B' }}>
+                          Q{idx + 1} • {q.subject}
+                        </Text>
+                        <Text
+                          style={{
+                            fontSize: 10.5,
+                            fontWeight: '800',
+                            color: isOfficial ? '#1D4ED8' : '#B45309',
+                          }}
+                        >
+                          {isOfficial ? 'Oficial INEP' : 'Inédita / Estimativa'}
+                        </Text>
+                      </View>
+                      <Text style={{ fontSize: 11.5, color: '#475569', marginTop: 2 }}>
+                        {q.topic || q.area} • Dificuldade: {q.difficulty || 'MEDIUM'} •{' '}
+                        {isCorrect ? 'Acertou' : 'Errou / Em branco'}
+                      </Text>
+                    </View>
+                  );
+                })}
             </View>
           </View>
 

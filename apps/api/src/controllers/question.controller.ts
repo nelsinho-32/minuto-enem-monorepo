@@ -216,17 +216,27 @@ export class QuestionController {
           ? Number(((totalErrors / totalAttempts) * 100).toFixed(1))
           : 0;
 
+      const timedWrongAttempts = wrongAttempts.filter(
+        (curr: { timeSpentMs?: number | null }) =>
+          typeof curr.timeSpentMs === "number" && curr.timeSpentMs > 0
+      );
       const avgTimeMs =
-        wrongAttempts.length > 0
-          ? wrongAttempts.reduce(
-              (acc: number, curr: any) => acc + (curr.timeSpentMs || 12000),
+        timedWrongAttempts.length > 0
+          ? timedWrongAttempts.reduce(
+              (acc: number, curr: { timeSpentMs?: number | null }) =>
+                acc + (curr.timeSpentMs || 0),
               0
-            ) / wrongAttempts.length
-          : 0;
+            ) / timedWrongAttempts.length
+          : null;
 
-      const mins = Math.floor(avgTimeMs / 60000);
-      const secs = Math.round((avgTimeMs % 60000) / 1000);
-      const averageErrorTime = mins > 0 ? `${mins}m ${secs}s` : `${secs}s`;
+      const averageErrorTime =
+        avgTimeMs !== null
+          ? (() => {
+              const mins = Math.floor(avgTimeMs / 60000);
+              const secs = Math.round((avgTimeMs % 60000) / 1000);
+              return mins > 0 ? `${mins}m ${secs}s` : `${secs}s`;
+            })()
+          : "Tempo não disponível";
 
       const OPTION_LETTERS = ["A", "B", "C", "D", "E"];
 
@@ -241,16 +251,22 @@ export class QuestionController {
         const correctOptText =
           optionsList[q.correctAnswer] ||
           `Opção ${OPTION_LETTERS[q.correctAnswer] || q.correctAnswer}`;
-        const timeSec = Math.round((att.timeSpentMs || 12000) / 1000);
+        const hasRecordedTime =
+          typeof att.timeSpentMs === "number" && att.timeSpentMs > 0;
+        const timeSec = hasRecordedTime ? Math.round(att.timeSpentMs / 1000) : null;
 
         return {
           id: att.id,
           questionId: q.id,
           area: q.area,
           subject: q.subject,
-          topic: q.subject,
-          errorCategory: "Conceitual",
-          timeSpent: `${Math.floor(timeSec / 60)}m ${timeSec % 60}s`,
+          topic: q.topic || q.subject,
+          errorCategory: att.errorRootCause || null,
+          errorRootCause: att.errorRootCause || null,
+          timeSpent:
+            timeSec !== null
+              ? `${Math.floor(timeSec / 60)}m ${timeSec % 60}s`
+              : "Tempo não disponível",
           timeSeconds: timeSec,
           isFavorite: false,
           text: q.text,
@@ -265,7 +281,7 @@ export class QuestionController {
       const subjectMeta: Record<string, any> = {};
       const subjectCounts = new Map<
         string,
-        { total: number; errors: number; totalTimeMs: number }
+        { total: number; errors: number; totalTimeMs: number; timedErrors: number }
       >();
 
       const allUserAttempts = await prisma.questionAttempt.findMany({
@@ -276,13 +292,16 @@ export class QuestionController {
       allUserAttempts.forEach((a: any) => {
         const sub = a.question.subject;
         if (!subjectCounts.has(sub)) {
-          subjectCounts.set(sub, { total: 0, errors: 0, totalTimeMs: 0 });
+          subjectCounts.set(sub, { total: 0, errors: 0, totalTimeMs: 0, timedErrors: 0 });
         }
         const sEntry = subjectCounts.get(sub)!;
         sEntry.total++;
         if (!a.isCorrect) {
           sEntry.errors++;
-          sEntry.totalTimeMs += a.timeSpentMs || 12000;
+          if (typeof a.timeSpentMs === "number" && a.timeSpentMs > 0) {
+            sEntry.totalTimeMs += a.timeSpentMs;
+            sEntry.timedErrors++;
+          }
         }
       });
 
@@ -291,14 +310,19 @@ export class QuestionController {
           ((val.errors / Math.max(val.total, 1)) * 100).toFixed(1)
         );
         const avgS =
-          val.errors > 0 ? Math.round(val.totalTimeMs / val.errors / 1000) : 0;
+          val.timedErrors > 0
+            ? Math.round(val.totalTimeMs / val.timedErrors / 1000)
+            : null;
         subjectMeta[subKey] = {
           area: subKey,
           icon: "book",
           color: "#FF4B4B",
           totalAttempted: val.total,
           errorRate: eRate,
-          averageTime: `${Math.floor(avgS / 60)}m ${avgS % 60}s`,
+          averageTime:
+            avgS !== null
+              ? `${Math.floor(avgS / 60)}m ${avgS % 60}s`
+              : "Tempo não disponível",
         };
       });
 
@@ -360,10 +384,17 @@ export class QuestionController {
         const correctOptText =
           optionsList[q.correctAnswer] ||
           `Opção ${OPTION_LETTERS[q.correctAnswer] || q.correctAnswer}`;
-        const timeSec = Math.round((att.timeSpentMs || 65000) / 1000);
-        const mins = Math.floor(timeSec / 60);
-        const secs = timeSec % 60;
-        const timeSpent = mins > 0 ? `${mins}m ${secs}s` : `${secs}s`;
+        const hasRecordedTime =
+          typeof att.timeSpentMs === "number" && att.timeSpentMs > 0;
+        const timeSec = hasRecordedTime ? Math.round(att.timeSpentMs / 1000) : null;
+        const timeSpent =
+          timeSec !== null
+            ? (() => {
+                const mins = Math.floor(timeSec / 60);
+                const secs = timeSec % 60;
+                return mins > 0 ? `${mins}m ${secs}s` : `${secs}s`;
+              })()
+            : "Tempo não disponível";
 
         return {
           id: att.id,

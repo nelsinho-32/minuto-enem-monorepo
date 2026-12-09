@@ -59,6 +59,12 @@ export function SisuComparisonCard({
           const historicalAverage = item.baseCutoffScore ?? item.cutoffScore;
           const passed = triScore >= historicalAverage;
           const diff = triScore - historicalAverage;
+          const sampleCount = item.historySampleCount ?? 1;
+          const variationVsAvg = Math.round(item.cutoffScore - historicalAverage);
+          const yearsLabel =
+            item.historyEditionYears && item.historyEditionYears.length > 0
+              ? item.historyEditionYears.join(', ')
+              : item.referenceEdition;
           return (
             <View
               key={item.id}
@@ -82,6 +88,10 @@ export function SisuComparisonCard({
                   <Text style={{ color: theme.textMuted, fontSize: 11.5 }}>
                     {item.city}/{item.state} • {item.modality} • média {Math.round(historicalAverage)} pts
                     {' • '}último corte {item.cutoffScore} pts ({item.referenceEdition})
+                  </Text>
+                  <Text style={{ color: theme.textMuted, fontSize: 10.5, marginTop: 2 }}>
+                    Base: {sampleCount} edição(ões) ({yearsLabel}) • variação vs. média:{' '}
+                    {variationVsAvg >= 0 ? `+${variationVsAvg}` : variationVsAvg} pts • Corte passado não garante aprovação futura.
                   </Text>
                 </View>
               </View>

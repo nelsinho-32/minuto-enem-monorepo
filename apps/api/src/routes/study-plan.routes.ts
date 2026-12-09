@@ -11,6 +11,23 @@ studyPlanRoutes.use(auth);
 studyPlanRoutes.get("/", (req, res) => studyPlanController.getCurrentWeek(req, res));
 studyPlanRoutes.post("/generate", (req, res) => studyPlanController.generate(req, res));
 studyPlanRoutes.patch("/:id/toggle", (req, res) => studyPlanController.toggleItem(req, res));
+studyPlanRoutes.patch("/:id/reschedule", async (req, res) => {
+  try {
+    const dayOfWeek = Number(req.body?.dayOfWeek);
+    if (!Number.isFinite(dayOfWeek) || dayOfWeek < 1 || dayOfWeek > 7) {
+      return res.status(400).json({ error: "Informe um dia da semana válido (1 a 7)." });
+    }
+    const result = await studyPlanService.reschedulePlanItem(
+      String(req.params.id),
+      req.user!.id,
+      dayOfWeek
+    );
+    return res.json(result);
+  } catch (error) {
+    if (error instanceof AppError) return res.status(error.statusCode).json({ error: error.message });
+    return res.status(500).json({ error: "Erro ao reagendar atividade do plano." });
+  }
+});
 
 // Metas diárias/semanais personalizadas e relatório de tempo/rendimento
 studyPlanRoutes.post("/focus-session", (req, res) =>

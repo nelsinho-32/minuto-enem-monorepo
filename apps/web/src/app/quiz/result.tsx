@@ -294,19 +294,80 @@ export default function ResultScreen() {
                         fontSize={15}
                       />
 
-                      {/* Alternativas renderizadas com OptionButton */}
-                      <View style={{ marginVertical: 12 }}>
-                        {item.options.map((opt, optIdx) => (
-                          <OptionButton
-                            key={optIdx}
-                            label={OPTION_LETTERS[optIdx] || String(optIdx + 1)}
-                            text={opt}
-                            isSelected={optIdx === item.selectedAnswer}
-                            isAnswered={true}
-                            isCorrectOption={optIdx === item.correctAnswer}
-                            onPress={() => {}}
-                          />
-                        ))}
+                      {/* Alternativas estáticas de revisão (sem clique falso) */}
+                      <View style={{ marginVertical: 12, gap: 8 }}>
+                        {item.options.map((opt, optIdx) => {
+                          const isCorrectOpt = optIdx === item.correctAnswer;
+                          const isWrongSelected =
+                            optIdx === item.selectedAnswer && !isCorrectOpt;
+                          const borderColor = isCorrectOpt
+                            ? "#16A34A"
+                            : isWrongSelected
+                              ? "#DC2626"
+                              : "#E2E8F0";
+                          const backgroundColor = isCorrectOpt
+                            ? "#F0FDF4"
+                            : isWrongSelected
+                              ? "#FEF2F2"
+                              : "#F8FAFC";
+                          return (
+                            <View
+                              key={optIdx}
+                              style={{
+                                flexDirection: "row",
+                                alignItems: "center",
+                                gap: 10,
+                                paddingVertical: 10,
+                                paddingHorizontal: 12,
+                                borderRadius: 12,
+                                borderWidth: 1.5,
+                                borderColor,
+                                backgroundColor,
+                              }}
+                            >
+                              <View
+                                style={{
+                                  width: 26,
+                                  height: 26,
+                                  borderRadius: 13,
+                                  alignItems: "center",
+                                  justifyContent: "center",
+                                  backgroundColor: isCorrectOpt
+                                    ? "#16A34A"
+                                    : isWrongSelected
+                                      ? "#DC2626"
+                                      : "#CBD5E1",
+                                }}
+                              >
+                                <Text
+                                  style={{
+                                    color: "#FFF",
+                                    fontSize: 12,
+                                    fontWeight: "800",
+                                  }}
+                                >
+                                  {OPTION_LETTERS[optIdx] || String(optIdx + 1)}
+                                </Text>
+                              </View>
+                              <Text
+                                style={{
+                                  flex: 1,
+                                  fontSize: 13.5,
+                                  color: "#1E293B",
+                                  lineHeight: 19,
+                                }}
+                              >
+                                {opt}
+                              </Text>
+                              {isCorrectOpt && (
+                                <FontAwesome5 name="check-circle" size={14} color="#16A34A" />
+                              )}
+                              {isWrongSelected && (
+                                <FontAwesome5 name="times-circle" size={14} color="#DC2626" />
+                              )}
+                            </View>
+                          );
+                        })}
                       </View>
 
                       {/* Explicação Pedagógica Oficial do Servidor */}
@@ -327,6 +388,85 @@ export default function ResultScreen() {
                           </Text>
                         </View>
                       ) : null}
+
+                      {/* Ações práticas pós-erro: revisão espaçada e questões semelhantes */}
+                      {!item.isCorrect && (
+                        <View
+                          style={{
+                            flexDirection: "row",
+                            gap: 8,
+                            marginTop: 12,
+                            flexWrap: "wrap",
+                          }}
+                        >
+                          <TouchableOpacity
+                            style={{
+                              flex: 1,
+                              minWidth: 140,
+                              flexDirection: "row",
+                              alignItems: "center",
+                              justifyContent: "center",
+                              gap: 6,
+                              backgroundColor: "#FEF3C7",
+                              borderWidth: 1,
+                              borderColor: "#FCD34D",
+                              paddingVertical: 10,
+                              paddingHorizontal: 12,
+                              borderRadius: 12,
+                            }}
+                            activeOpacity={0.8}
+                            onPress={() => {
+                              api
+                                .post("/spaced-repetition/review", {
+                                  questionId: item.questionId,
+                                  isCorrect: false,
+                                })
+                                .catch(() => {});
+                              router.push({
+                                pathname: "/quiz",
+                                params: { mode: "revisao", limit: 10 },
+                              } as never);
+                            }}
+                          >
+                            <FontAwesome5 name="redo" size={12} color="#B45309" />
+                            <Text style={{ fontSize: 12, fontWeight: "800", color: "#B45309" }}>
+                              Agendar revisão
+                            </Text>
+                          </TouchableOpacity>
+
+                          <TouchableOpacity
+                            style={{
+                              flex: 1,
+                              minWidth: 140,
+                              flexDirection: "row",
+                              alignItems: "center",
+                              justifyContent: "center",
+                              gap: 6,
+                              backgroundColor: "#ECFDF5",
+                              borderWidth: 1,
+                              borderColor: "#6EE7B7",
+                              paddingVertical: 10,
+                              paddingHorizontal: 12,
+                              borderRadius: 12,
+                            }}
+                            activeOpacity={0.8}
+                            onPress={() =>
+                              router.push({
+                                pathname: "/quiz",
+                                params: {
+                                  similarTo: item.questionId,
+                                  limit: 5,
+                                },
+                              } as never)
+                            }
+                          >
+                            <FontAwesome5 name="layer-group" size={12} color="#047857" />
+                            <Text style={{ fontSize: 12, fontWeight: "800", color: "#047857" }}>
+                              Praticar semelhantes
+                            </Text>
+                          </TouchableOpacity>
+                        </View>
+                      )}
 
                       {/* Botão para abrir o Tutor Socrático nesta questão (passando questionId) */}
                       <TouchableOpacity
