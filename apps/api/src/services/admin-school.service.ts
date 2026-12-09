@@ -2,16 +2,15 @@ import bcrypt from "bcrypt";
 import {
   CreateSchoolInputSchema,
   type CreateSchoolInput,
-  searchSisuCourses,
-  SISU_INSTITUTIONS,
   SISU_COURSE_DEFINITIONS,
+  SISU_INSTITUTIONS,
   SISU_MODALITIES,
-  getSisuStates,
 } from "@minuto-enem/shared";
 import { prisma } from "../lib/prisma";
 import { AppError } from "../errors/AppError";
 import { Role } from "@prisma/client";
 import { getActiveStorageProviderName } from "./storage.service";
+import { querySisuCatalog } from "./sisu-catalog.service";
 
 const SALT_ROUNDS = 10;
 
@@ -371,16 +370,41 @@ export class AdminSchoolService {
       modality?: string;
       cutoffScore?: number;
       referenceEdition?: string;
+      sourceUrl?: string;
     }
   ) {
     const institution = String(input.institution || "").trim().toUpperCase();
     const courseSlug = String(input.courseSlug || "").trim().toLowerCase();
-    const modality = String(input.modality || "AC").trim().toUpperCase();
-    const cutoffScore = Math.min(900, Math.max(400, Math.round(Number(input.cutoffScore) || 700)));
-    const referenceEdition = String(input.referenceEdition || "SISU 2026").trim();
+    const modality = String(input.modality || "").trim().toUpperCase();
+    const cutoffScore = Number(input.cutoffScore);
+    const referenceEdition = String(input.referenceEdition || "").trim();
+    const sourceUrl = String(input.sourceUrl || "").trim();
 
-    if (!institution || !courseSlug) {
-      throw new AppError("Instituição e slug do curso são obrigatórios.", 400);
+    if (!institution || !courseSlug || !modality || !referenceEdition || !sourceUrl) {
+      throw new AppError(
+        "Instituição, curso, modalidade, nota, edição e fonte oficial são obrigatórios.",
+        400
+      );
+    }
+    if (
+      !SISU_INSTITUTIONS.some((item) => item.sigla.toUpperCase() === institution) ||
+      !SISU_COURSE_DEFINITIONS.some((item) => item.slug === courseSlug) ||
+      !SISU_MODALITIES.some((item) => item.code === modality)
+    ) {
+      throw new AppError("Instituição, curso ou modalidade não reconhecidos.", 400);
+    }
+    if (!Number.isFinite(cutoffScore) || cutoffScore < 0 || cutoffScore > 1000) {
+      throw new AppError("A nota de corte deve estar entre 0 e 1000.", 400);
+    }
+
+    let parsedSourceUrl: URL;
+    try {
+      parsedSourceUrl = new URL(sourceUrl);
+    } catch {
+      throw new AppError("Informe uma URL HTTPS válida para a fonte.", 400);
+    }
+    if (parsedSourceUrl.protocol !== "https:") {
+      throw new AppError("A fonte da nota de corte deve usar HTTPS.", 400);
     }
 
     return prisma.sisuCutoffOverride.upsert({
@@ -388,16 +412,18 @@ export class AdminSchoolService {
         institution_courseSlug_modality: { institution, courseSlug, modality },
       },
       update: {
-        cutoffScore,
+        cutoffScore: Math.round(cutoffScore),
         referenceEdition,
+        sourceUrl,
         updatedById: adminId,
       },
       create: {
         institution,
         courseSlug,
         modality,
-        cutoffScore,
+        cutoffScore: Math.round(cutoffScore),
         referenceEdition,
+        sourceUrl,
         updatedById: adminId,
       },
     });
@@ -460,45 +486,8 @@ export class AdminSchoolService {
     };
   }
 
-  /**
-   * Consulta o catálogo relacional SISU mesclando overrides dinâmicos do banco.
-   */
   async querySisuCatalog(query: Record<string, any> = {}) {
-    const overrides = await prisma.sisuCutoffOverride.findMany().catch(() => []);
-    const results = searchSisuCourses({
-      query: typeof query.q === "string" ? query.q : undefined,
-      institution: typeof query.institution === "string" ? query.institution : undefined,
-      course: typeof query.course === "string" ? query.course : undefined,
-      state: typeof query.state === "string" ? query.state : undefined,
-      areaFocus: typeof query.area === "string" ? query.area : undefined,
-      modality: typeof query.modality === "string" ? query.modality : "AC",
-      maxCutoff: query.maxCutoff ? Number(query.maxCutoff) : undefined,
-      limit: query.limit ? Number(query.limit) : 80,
-      dynamicOverrides: overrides.map((o) => ({
-        institution: o.institution,
-        courseSlug: o.courseSlug,
-        modality: o.modality,
-        cutoffScore: o.cutoffScore,
-        referenceEdition: o.referenceEdition,
-      })),
-    });
-
-    return {
-      total: results.length,
-      institutions: SISU_INSTITUTIONS.map((i) => ({
-        sigla: i.sigla,
-        name: i.name,
-        city: i.city,
-        state: i.state,
-      })),
-      courses: SISU_COURSE_DEFINITIONS.map((c) => ({
-        slug: c.slug,
-        name: c.name,
-      })),
-      modalities: SISU_MODALITIES,
-      states: getSisuStates(),
-      items: results,
-    };
+    return querySisuCatalog(query);
   }
 }
 

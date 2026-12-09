@@ -31,6 +31,96 @@ export interface ListEssaysFilter {
 }
 
 export class EssayService {
+  private async assertEssayAccess(
+    essay: {
+      id: string;
+      studentId: string;
+      task?: {
+        classroomId?: string | null;
+        classroom?: {
+          id: string;
+          teacherId: string;
+          schoolId?: string | null;
+        } | null;
+      } | null;
+    },
+    actorId: string | undefined,
+    action: "READ" | "GRADE" | "PREGRADE"
+  ) {
+    if (!actorId) {
+      throw new AppError("Usuário não autenticado.", 401);
+    }
+
+    const actorUser = await prisma.user.findUnique({
+      where: { id: actorId },
+      select: { id: true, name: true, role: true, schoolId: true, isActive: true },
+    });
+
+    if (!actorUser) {
+      throw new AppError("Usuário não encontrado.", 401);
+    }
+    if (actorUser.isActive === false) {
+      throw new AppError("Conta desativada pela direção escolar.", 403);
+    }
+
+    const classroom = essay.task?.classroom ?? null;
+
+    if (actorUser.role === Role.STUDENT) {
+      if (action !== "READ" || essay.studentId !== actorUser.id) {
+        throw new AppError(
+          "Você não tem permissão para acessar ou avaliar esta redação.",
+          403
+        );
+      }
+      return actorUser;
+    }
+
+    if (actorUser.role === Role.TEACHER) {
+      if (!classroom || classroom.teacherId !== actorUser.id) {
+        throw new AppError(
+          "Você não tem permissão para acessar redações de turmas sob responsabilidade de outro professor.",
+          403
+        );
+      }
+      return actorUser;
+    }
+
+    if (actorUser.role === Role.SCHOOL) {
+      if (
+        !actorUser.schoolId ||
+        !classroom?.schoolId ||
+        classroom.schoolId !== actorUser.schoolId
+      ) {
+        throw new AppError(
+          "Você não tem permissão para acessar redações de outra instituição de ensino.",
+          403
+        );
+      }
+      return actorUser;
+    }
+
+    if (actorUser.role === Role.ADMIN) {
+      await prisma.auditLog
+        .create({
+          data: {
+            schoolId: classroom?.schoolId ?? null,
+            actorId: actorUser.id,
+            actorName: actorUser.name,
+            action: `ADMIN_ESSAY_${action}`,
+            targetType: "EssaySubmission",
+            targetId: essay.id,
+            details: {
+              classroomId: classroom?.id ?? null,
+            },
+          },
+        })
+        .catch(() => {});
+      return actorUser;
+    }
+
+    throw new AppError("Papel sem permissão para acessar redações.", 403);
+  }
+
   /**
    * Envia uma redação feita à mão (Oficina Nota 1000) por foto.
    * Suporta upload de arquivo multipart ou imageUrl pré-existente.
@@ -48,7 +138,7 @@ export class EssayService {
     // 1. Verifica se o aluno existe
     const student = await prisma.user.findUnique({
       where: { id: studentId },
-      select: { id: true, name: true, email: true },
+      select: { id: true, name: true, role: true },
     });
     if (!student) {
       throw new AppError("Aluno não encontrado no sistema.", 404);
@@ -59,12 +149,28 @@ export class EssayService {
       where: { id: taskId },
       include: {
         classroom: {
-          select: { id: true, name: true, teacherId: true, schoolId: true },
+          select: {
+            id: true,
+            name: true,
+            teacherId: true,
+            schoolId: true,
+            students: {
+              where: { id: studentId },
+              select: { id: true },
+            },
+          },
         },
       },
     });
     if (!task) {
       throw new AppError("Tarefa/Tema de redação não encontrado.", 404);
+    }
+
+    if (task.classroom && task.classroom.students.length === 0) {
+      throw new AppError(
+        "Você não está matriculado na turma desta tarefa de redação.",
+        403
+      );
     }
 
     // 3. Processa a imagem da folha de redação
@@ -207,7 +313,7 @@ export class EssayService {
       whereClause.status = status;
     }
 
-    // Isolamento por papel (Role)
+    // Isolamento estrito por papel (Role)
     if (role === Role.TEACHER) {
       whereClause.task = {
         classroom: {
@@ -221,28 +327,47 @@ export class EssayService {
         select: { schoolId: true },
       });
 
-      if (user?.schoolId) {
-        whereClause.task = {
-          classroom: {
-            schoolId: user.schoolId,
-            ...(classroomId ? { id: classroomId } : {}),
-          },
-        };
+      if (!user?.schoolId) {
+        throw new AppError("Gestor escolar sem escola vinculada.", 403);
       }
-    } else if (role === Role.STUDENT) {
+
+      whereClause.task = {
+        classroom: {
+          schoolId: user.schoolId,
+          ...(classroomId ? { id: classroomId } : {}),
+        },
+      };
+    } else if (role === Role.ADMIN) {
+      if (classroomId) {
+        whereClause.task = { classroomId };
+      }
+      await prisma.auditLog
+        .create({
+          data: {
+            actorId: userId,
+            actorName: "ADMIN",
+            action: "ADMIN_ESSAY_LIST",
+            targetType: "EssaySubmission",
+            details: {
+              classroomId: classroomId ?? null,
+              status: status ?? null,
+            },
+          },
+        })
+        .catch(() => {});
+    } else {
+      // STUDENT ou fallback seguro: apenas as próprias redações
       whereClause.studentId = userId;
       if (classroomId) {
         whereClause.task = { classroomId };
       }
-    } else if (classroomId) {
-      whereClause.task = { classroomId };
     }
 
     const essays = await prisma.essaySubmission.findMany({
       where: whereClause,
       include: {
         student: {
-          select: { id: true, name: true, email: true },
+          select: { id: true, name: true },
         },
         task: {
           select: {
@@ -258,7 +383,7 @@ export class EssayService {
           },
         },
         correctedBy: {
-          select: { id: true, name: true, email: true },
+          select: { id: true, name: true },
         },
       },
       orderBy: {
@@ -270,9 +395,12 @@ export class EssayService {
   }
 
   /**
-   * Busca os detalhes de uma redação submetida por ID.
+   * Busca os detalhes de uma redação submetida por ID com validação estrita de escopo.
    */
-  async getEssayById(id: string, user?: { id: string; role?: string }) {
+  async getEssayById(
+    id: string,
+    user?: { id: string; role?: string; schoolId?: string | null }
+  ) {
     if (!id) {
       throw new AppError("O identificador da redação é obrigatório.", 400);
     }
@@ -281,7 +409,7 @@ export class EssayService {
       where: { id },
       include: {
         student: {
-          select: { id: true, name: true, email: true },
+          select: { id: true, name: true },
         },
         task: {
           select: {
@@ -303,7 +431,7 @@ export class EssayService {
           },
         },
         correctedBy: {
-          select: { id: true, name: true, email: true },
+          select: { id: true, name: true },
         },
       },
     });
@@ -312,10 +440,7 @@ export class EssayService {
       throw new AppError("Submissão de redação não encontrada.", 404);
     }
 
-    // Verificação de escopo caso o usuário seja aluno
-    if (user?.role === Role.STUDENT && essay.studentId !== user.id) {
-      throw new AppError("Você não tem permissão para visualizar esta redação.", 403);
-    }
+    await this.assertEssayAccess(essay, user?.id, "READ");
 
     return essay;
   }
@@ -375,18 +500,26 @@ export class EssayService {
       throw new AppError("O identificador do professor/avaliador é obrigatório.", 401);
     }
 
-    const input = GradeEssayInputSchema.parse(rawInput);
-
     const existingEssay = await prisma.essaySubmission.findUnique({
       where: { id: essayId },
       include: {
-        task: true,
+        task: {
+          include: {
+            classroom: {
+              select: { id: true, teacherId: true, schoolId: true },
+            },
+          },
+        },
       },
     });
 
     if (!existingEssay) {
       throw new AppError("Submissão de redação não encontrada.", 404);
     }
+
+    await this.assertEssayAccess(existingEssay, teacherId, "GRADE");
+
+    const input = GradeEssayInputSchema.parse(rawInput);
 
     // Cálculo automático da nota final somando as 5 competências do ENEM
     const finalScore =
@@ -414,13 +547,13 @@ export class EssayService {
       },
       include: {
         student: {
-          select: { id: true, name: true, email: true },
+          select: { id: true, name: true },
         },
         task: {
           select: { id: true, title: true, topic: true, classroomId: true },
         },
         correctedBy: {
-          select: { id: true, name: true, email: true },
+          select: { id: true, name: true },
         },
       },
     });
@@ -473,6 +606,32 @@ export class EssayService {
         : "/classes",
     });
 
+    await prisma.auditLog
+      .create({
+        data: {
+          schoolId: updatedEssay.student ? (await prisma.user.findUnique({ where: { id: existingEssay.studentId }, select: { schoolId: true } }))?.schoolId ?? null : null,
+          actorId: teacherId,
+          actorName: updatedEssay.correctedBy?.name || "Professor",
+          action: "ESSAY_GRADED",
+          targetType: "EssaySubmission",
+          targetId: updatedEssay.id,
+          details: {
+            studentId: existingEssay.studentId,
+            taskId: existingEssay.taskId,
+            finalScore,
+            competencies: [
+              input.competency1,
+              input.competency2,
+              input.competency3,
+              input.competency4,
+              input.competency5,
+            ],
+            result: "SUCCESS",
+          },
+        },
+      })
+      .catch(() => {});
+
     return updatedEssay;
   }
 
@@ -517,7 +676,7 @@ export class EssayService {
       where: { id: essayId },
       include: {
         student: {
-          select: { id: true, name: true, email: true },
+          select: { id: true, name: true },
         },
         task: {
           select: {
@@ -543,45 +702,8 @@ export class EssayService {
       throw new AppError("Submissão de redação não encontrada.", 404);
     }
 
-    // Verificação estrita de isolamento por turma e escola (Tenant Isolation)
     const classroom = existingEssay.task?.classroom;
-    if (classroom) {
-      const isClassroomTeacher = classroom.teacherId === actorUser.id;
-      const isSameSchool =
-        Boolean(actorUser.schoolId) &&
-        Boolean(classroom.schoolId) &&
-        actorUser.schoolId === classroom.schoolId;
-
-      if (actorUser.role === Role.TEACHER && !isClassroomTeacher && !isSameSchool) {
-        throw new AppError(
-          "Você não tem permissão para pré-corrigir redações desta turma ou escola.",
-          403
-        );
-      }
-
-      if (
-        actorUser.role === Role.SCHOOL &&
-        classroom.schoolId &&
-        actorUser.schoolId !== classroom.schoolId
-      ) {
-        throw new AppError(
-          "Você não tem permissão para pré-corrigir redações de outra instituição.",
-          403
-        );
-      }
-
-      if (
-        actorUser.role === Role.ADMIN &&
-        actorUser.schoolId &&
-        classroom.schoolId &&
-        actorUser.schoolId !== classroom.schoolId
-      ) {
-        throw new AppError(
-          "Você não tem permissão para pré-corrigir redações de outra instituição.",
-          403
-        );
-      }
-    }
+    await this.assertEssayAccess(existingEssay, actorId, "PREGRADE");
 
     const jobPayload: EssayPregradeJobPayload = {
       essayId: existingEssay.id,

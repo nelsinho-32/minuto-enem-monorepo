@@ -458,6 +458,7 @@ async function main() {
   );
 
   const subjectMap = new Map<string, { id: string; name: string; slug: string }>();
+  const systemSeedTopicIds = new Set<string>();
 
   let totalSubjectsUpserted = 0;
   let totalLessonsUpserted = 0;
@@ -470,10 +471,7 @@ async function main() {
         slug: subject.slug,
         icon: subject.icon || "book",
       },
-      update: {
-        name: subject.name,
-        icon: subject.icon || "book",
-      },
+      update: {},
     });
 
     subjectMap.set(subject.slug, subjectRecord);
@@ -481,81 +479,46 @@ async function main() {
     totalSubjectsUpserted++;
 
     if (Array.isArray(subject.lessons)) {
-      const validLessonIds: string[] = [];
-      const validTopicIds: string[] = [];
-
       for (const lesson of subject.lessons) {
         const { title: cleanTitle, content: cleanContent } =
           extractCleanTitleAndContent(lesson.title, lesson.content);
 
         const topicSlug = slugifyText(cleanTitle) || `${subject.slug}-topico`;
-        const topicRecord = await prisma.topic.upsert({
-          where: {
-            subjectId_slug: {
-              subjectId: subjectRecord.id,
-              slug: topicSlug,
-            },
-          },
-          create: {
-            name: cleanTitle,
-            slug: topicSlug,
-            description: cleanContent.slice(0, 180) || null,
-            ipeScore:
-              typeof lesson.ipeScore === "number" ? lesson.ipeScore : null,
-            priorityTier: lesson.priorityTier || null,
-            isEmerging: Boolean(lesson.isEmerging),
-            studyCycle:
-              typeof lesson.cycle === "number" ? lesson.cycle : null,
-            prerequisites: Array.isArray(lesson.prerequisites)
-              ? lesson.prerequisites
-              : [],
-            subjectId: subjectRecord.id,
-          },
-          update: {
-            name: cleanTitle,
-            description: cleanContent.slice(0, 180) || null,
-            ...(typeof lesson.ipeScore === "number"
-              ? { ipeScore: lesson.ipeScore }
-              : {}),
-            ...(lesson.priorityTier
-              ? { priorityTier: lesson.priorityTier }
-              : {}),
-            ...(lesson.isEmerging !== undefined
-              ? { isEmerging: Boolean(lesson.isEmerging) }
-              : {}),
-            ...(typeof lesson.cycle === "number"
-              ? { studyCycle: lesson.cycle }
-              : {}),
-            ...(Array.isArray(lesson.prerequisites)
-              ? { prerequisites: lesson.prerequisites }
-              : {}),
-          },
+        const topicSeedKey = `topic:${subjectRecord.id}:${topicSlug}`;
+        let topicRecord = await prisma.topic.findFirst({
+          where: { seedKey: topicSeedKey },
         });
-        validTopicIds.push(topicRecord.id);
-
-        const existingLesson = await prisma.lesson.findFirst({
-          where: {
-            subjectId: subjectRecord.id,
-            title: cleanTitle,
-            classroomId: null,
-          },
-        });
-
-        if (existingLesson) {
-          await prisma.lesson.update({
-            where: { id: existingLesson.id },
+        if (!topicRecord) {
+          topicRecord = await prisma.topic.create({
             data: {
-              content: cleanContent,
-              youtubeUrl: lesson.youtubeUrl || null,
-              videos: lesson.videos || [],
-              references: lesson.references || [],
-              topicId: topicRecord.id,
+              seedKey: topicSeedKey,
+              name: cleanTitle,
+              slug: topicSlug,
+              description: cleanContent.slice(0, 180) || null,
+              ipeScore:
+                typeof lesson.ipeScore === "number" ? lesson.ipeScore : null,
+              priorityTier: lesson.priorityTier || null,
+              isEmerging: Boolean(lesson.isEmerging),
+              studyCycle:
+                typeof lesson.cycle === "number" ? lesson.cycle : null,
+              prerequisites: Array.isArray(lesson.prerequisites)
+                ? lesson.prerequisites
+                : [],
+              subjectId: subjectRecord.id,
             },
           });
-          validLessonIds.push(existingLesson.id);
-        } else {
-          const createdLesson = await prisma.lesson.create({
+        }
+        systemSeedTopicIds.add(topicRecord.id);
+
+        const lessonSeedKey = `lesson:${subjectRecord.id}:${cleanTitle}`;
+        const existingLesson = await prisma.lesson.findFirst({
+          where: { seedKey: lessonSeedKey },
+        });
+
+        if (!existingLesson) {
+          await prisma.lesson.create({
             data: {
+              seedKey: lessonSeedKey,
               title: cleanTitle,
               content: cleanContent,
               youtubeUrl: lesson.youtubeUrl || null,
@@ -565,41 +528,21 @@ async function main() {
               topicId: topicRecord.id,
             },
           });
-          validLessonIds.push(createdLesson.id);
         }
         totalLessonsUpserted++;
-      }
-
-      // Remove aulas de sistema antigas/obsoletas que não pertencem mais ao materias.json atual
-      if (validLessonIds.length > 0) {
-        await prisma.lesson.deleteMany({
-          where: {
-            subjectId: subjectRecord.id,
-            classroomId: null,
-            id: { notIn: validLessonIds },
-          },
-        });
-      }
-      if (validTopicIds.length > 0) {
-        await prisma.topic.deleteMany({
-          where: {
-            subjectId: subjectRecord.id,
-            id: { notIn: validTopicIds },
-          },
-        });
       }
     }
   }
 
   console.log(
-    `✅ [Etapa 1 Concluída] ${totalSubjectsUpserted} Matérias e ${totalLessonsUpserted} Lições sincronizadas via upsert!`
+    `✅ [Etapa 1 Concluída] ${totalSubjectsUpserted} Matérias e ${totalLessonsUpserted} Lições verificadas sem sobrescrever o conteúdo existente.`
   );
 
   // =========================================================================
-  // ETAPA 1B: TAXONOMIA PADRONIZADA IPE (89 CONTEÚDOS OFICIAIS + 4 CICLOS)
+  // ETAPA 1B: TAXONOMIA EDITORIAL IPE DO MINUTO ENEM
   // =========================================================================
   console.log("\n==================================================");
-  console.log("📊 ETAPA 1B: Validando Taxonomia Padronizada IPE (89 Conteúdos) nos Tópicos...");
+  console.log("📊 ETAPA 1B: Validando Taxonomia Editorial IPE nos Tópicos...");
   console.log("==================================================");
 
   const ipeTaxonomyPath = path.join(dataDir, "ipe-taxonomy.json");
@@ -610,11 +553,12 @@ async function main() {
       fs.readFileSync(ipeTaxonomyPath, "utf-8")
     );
 
-    // Enriquece qualquer tópico que ainda esteja sem ipeScore usando a correspondência da disciplina
+    // Enrich only system topics represented in the seed file, never admin-created topics.
     const allTopics = await prisma.topic.findMany({
       include: { subject: { select: { slug: true } } },
     });
     for (const topicRow of allTopics) {
+      if (!systemSeedTopicIds.has(topicRow.id)) continue;
       if (topicRow.ipeScore !== null && topicRow.priorityTier !== null) {
         totalIpeTopicsUpserted++;
         continue;
@@ -647,15 +591,15 @@ async function main() {
     }
 
     console.log(
-      `✅ [Etapa 1B Concluída] ${totalIpeTopicsUpserted} tópicos com Aulas sincronizados com IPE, Ciclo e Pré-requisitos!`
+      `✅ [Etapa 1B Concluída] ${totalIpeTopicsUpserted} tópicos do catálogo-base verificados para IPE, ciclo e pré-requisitos.`
     );
   }
 
   // =========================================================================
-  // ETAPA 2: QUESTÕES, ENUNCIADOS, ALTERNATIVAS, TAXA DE ERRO E PARÂMETROS TRI
+  // ETAPA 2: QUESTÕES, ENUNCIADOS, ALTERNATIVAS E DADOS OBSERVADOS
   // =========================================================================
   console.log("\n==================================================");
-  console.log("📝 ETAPA 2: Importando Questões e Parâmetros TRI em Lotes...");
+  console.log("📝 ETAPA 2: Importando Questões e Dados de Desempenho em Lotes...");
   console.log("==================================================");
 
   if (!fs.existsSync(questionsPath)) {
@@ -665,23 +609,6 @@ async function main() {
   const isInvalidNoneOption = (opt: string): boolean => {
     const clean = String(opt || "").trim();
     return !clean || /^(?:[A-E]\)\s*)?(?:none|null|undefined|nan)$/i.test(clean);
-  };
-
-  const estimateQuestionErrorRate = (
-    text: string,
-    yr: number,
-    entryKey: string
-  ): number => {
-    let hash = yr * 31;
-    const sample = `${entryKey}:${text.slice(0, 80)}`;
-    for (let i = 0; i < sample.length; i++) {
-      hash = (hash * 33 + sample.charCodeAt(i)) >>> 0;
-    }
-    const bucket = hash % 100;
-    // Distribuição realista do ENEM: ~30% EASY (<45), ~45% MEDIUM (45-70), ~25% HARD (>70)
-    if (bucket < 30) return 24 + (hash % 19); // 24..42 (EASY)
-    if (bucket < 75) return 46 + (hash % 23); // 46..68 (MEDIUM)
-    return 72 + (hash % 17); // 72..88 (HARD)
   };
 
   const rawQuestions: RawQuestionData[] = JSON.parse(
@@ -781,7 +708,6 @@ async function main() {
             options: optionTexts,
             correctAnswer: correctIdx,
             explanation: `Questão oficial do ENEM ${yr} (${item.title || `Questão ${entry}`}). Gabarito oficial: alternativa ${item.correctAlternative}.`,
-            errorRate: estimateQuestionErrorRate(fullText, yr, entry),
           });
           addedFromExams++;
         } catch {
@@ -845,13 +771,16 @@ async function main() {
         const detectedSubjectName = classifyQuestionSubject(q.text, q.area);
         const resolvedArea = AREA_LABELS[q.area] || q.area || "Geral";
 
-        // Parâmetros psicométricos reais da TRI via triService
         const rawErrorRate =
-          q.errorRate !== null && q.errorRate !== undefined
-            ? Number(q.errorRate)
-            : 50.0;
+          typeof q.nationalAccuracyPct === "number" &&
+          Number.isFinite(q.nationalAccuracyPct)
+            ? 100 - q.nationalAccuracyPct
+            : null;
 
-        const triMetrics = triService.calculateQuestionWeight(rawErrorRate);
+        const triMetrics =
+          rawErrorRate === null
+            ? null
+            : triService.calculateQuestionWeight(rawErrorRate);
 
         let existingQuestion = await tx.question.findFirst({
           where: {
@@ -879,8 +808,17 @@ async function main() {
             data: {
               area: resolvedArea,
               subject: detectedSubjectName,
-              difficulty: triMetrics.difficultyTier,
-              errorRate: triMetrics.errorRate,
+              difficulty: triMetrics?.difficultyTier ?? null,
+              estimatedDifficulty: triMetrics?.difficultyTier ?? null,
+              errorRate: triMetrics?.errorRate ?? null,
+              calibrationStatus: "PEDAGOGICAL_ESTIMATE",
+              ...(q.sourceReference ? { sourceReference: q.sourceReference } : {}),
+              ...(q.questionNumber
+                ? { questionNumber: q.questionNumber }
+                : {}),
+              ...(q.nationalAccuracyPct !== undefined
+                ? { nationalAccuracyPct: q.nationalAccuracyPct }
+                : {}),
               text: q.text,
               options: q.options,
               explanation: q.explanation || "Resolução indisponível no momento.",
@@ -892,8 +830,13 @@ async function main() {
               year: q.year || 2015,
               area: resolvedArea,
               subject: detectedSubjectName,
-              difficulty: triMetrics.difficultyTier,
-              errorRate: triMetrics.errorRate,
+              difficulty: triMetrics?.difficultyTier ?? null,
+              estimatedDifficulty: triMetrics?.difficultyTier ?? null,
+              errorRate: triMetrics?.errorRate ?? null,
+              calibrationStatus: "PEDAGOGICAL_ESTIMATE",
+              sourceReference: q.sourceReference || null,
+              questionNumber: q.questionNumber || null,
+              nationalAccuracyPct: q.nationalAccuracyPct ?? null,
               text: q.text,
               options: q.options,
               correctAnswer: q.correctAnswer,
@@ -911,7 +854,7 @@ async function main() {
   }
 
   console.log(
-    `✅ [Etapa 2 Concluída] ${totalQuestionsProcessed} Questões importadas e calibradas com métricas TRI!`
+    `✅ [Etapa 2 Concluída] ${totalQuestionsProcessed} questões importadas; estimativas pedagógicas foram mantidas distintas da calibração TRI oficial.`
   );
 
   // =========================================================================
@@ -935,11 +878,13 @@ async function main() {
 
       await prisma.$transaction(async (tx) => {
         for (const item of batch) {
-          const officialLetter = String(item.officialAnswer || "A").toUpperCase();
-          const correctIdx =
-            letterToIdx[officialLetter] !== undefined
-              ? letterToIdx[officialLetter]
-              : 0;
+          const officialLetter = String(item.officialAnswer || "").toUpperCase();
+          const correctIdx = letterToIdx[officialLetter];
+          if (correctIdx === undefined) {
+            throw new Error(
+              `Gabarito inválido para ENEM ${item.year}, questão ${item.questionNumber}.`
+            );
+          }
 
           const nationalAcc =
             item.nationalAccuracyPct !== null &&
@@ -947,18 +892,29 @@ async function main() {
               ? Number(item.nationalAccuracyPct)
               : null;
 
-          // Quando há taxa oficial de acerto nacional nos Microdados INEP (2024–2025),
-          // o errorRate oficial é (100 - nationalAccuracyPct)
+          if (
+            nationalAcc !== null &&
+            (!Number.isFinite(nationalAcc) || nationalAcc < 0 || nationalAcc > 100)
+          ) {
+            throw new Error(
+              `Taxa de acerto inválida para ENEM ${item.year}, questão ${item.questionNumber}.`
+            );
+          }
+
+          // A taxa observada de acerto não substitui os parâmetros oficiais a, b e c da TRI.
           const computedErrorRate =
             nationalAcc !== null
               ? Number(Math.max(0, Math.min(100, 100 - nationalAcc)).toFixed(1))
-              : estimateQuestionErrorRate(
-                  item.topicAndContext,
-                  item.year,
-                  item.questionNumber
-                );
+              : null;
 
-          const triMetrics = triService.calculateQuestionWeight(computedErrorRate);
+          const triMetrics =
+            computedErrorRate === null
+              ? null
+              : triService.calculateQuestionWeight(
+                  computedErrorRate,
+                  undefined,
+                  nationalAcc
+                );
 
           const [parsedTopicTitle] = String(item.topicAndContext || "").split(":");
           const topicLabel = (parsedTopicTitle || item.topicAndContext || item.discipline).trim();
@@ -1001,8 +957,10 @@ async function main() {
                 area: item.areaLabel,
                 subject: item.discipline,
                 topic: topicLabel,
-                difficulty: triMetrics.difficultyTier,
-                errorRate: triMetrics.errorRate,
+                difficulty: triMetrics?.difficultyTier ?? null,
+                estimatedDifficulty: triMetrics?.difficultyTier ?? null,
+                errorRate: triMetrics?.errorRate ?? null,
+                calibrationStatus: "PEDAGOGICAL_ESTIMATE",
                 questionNumber: item.questionNumber,
                 sourceReference: item.sourceReference,
                 applicationType: item.applicationType || "REGULAR",
@@ -1023,8 +981,10 @@ async function main() {
                 area: item.areaLabel,
                 subject: item.discipline,
                 topic: topicLabel,
-                difficulty: triMetrics.difficultyTier,
-                errorRate: triMetrics.errorRate,
+                difficulty: triMetrics?.difficultyTier ?? null,
+                estimatedDifficulty: triMetrics?.difficultyTier ?? null,
+                errorRate: triMetrics?.errorRate ?? null,
+                calibrationStatus: "PEDAGOGICAL_ESTIMATE",
                 questionNumber: item.questionNumber,
                 sourceReference: item.sourceReference,
                 applicationType: item.applicationType || "REGULAR",
@@ -1045,7 +1005,7 @@ async function main() {
     }
 
     console.log(
-      `✅ [Etapa 2B Concluída] ${totalAuditedQuestionsUpserted} questões auditadas (2024–2026 Regular Azul) sincronizadas com Microdados INEP e referências oficiais!`
+      `✅ [Etapa 2B Concluída] ${totalAuditedQuestionsUpserted} registros auditados (2024–2026 Regular Azul); somente os dados de acerto presentes na fonte foram importados.`
     );
   }
 
@@ -1211,46 +1171,6 @@ async function main() {
   console.log(
     `✅ [Etapa 3 Concluída] ${totalTrailsCreated} Trilhas de Estudo criadas e associadas com sucesso!`
   );
-
-  // =========================================================================
-  // ETAPA 4: MURAL DE AVISOS (EXEMPLO TEMA DA REDAÇÃO ENEM 2026)
-  // =========================================================================
-  const muralTitle = "Tema da Redação ENEM 2026 — Prática na Oficina Nota 1000";
-  const muralContent =
-    "Atenção, estudantes e professores! Já está em destaque no nosso mural a proposta modelo sobre o tema da redação do ENEM 2026: \"Caminhos para combater a desinformação algorítmica e fortalecer a educação midiática no Brasil\".\n\n" +
-    "• Alunos: revisem os repertórios socioculturais (Byung-Chul Han, Paulo Freire e Constituição Federal de 1988) e enviem sua folha manuscrita na Oficina Nota 1000 dentro da sua turma.\n" +
-    "• Professores: acompanhem os envios pendentes para correção comentada nas 5 competências oficiais (0 a 1000 pontos).";
-
-  let schools = await prisma.school.findMany({ select: { id: true } });
-  if (schools.length === 0) {
-    const defaultSchool = await prisma.school.upsert({
-      where: { code: "MINUTO-ENEM" },
-      create: {
-        name: "Rede Minuto ENEM",
-        code: "MINUTO-ENEM",
-        slug: "rede-minuto-enem",
-        isActive: true,
-      },
-      update: {},
-      select: { id: true },
-    });
-    schools = [defaultSchool];
-  }
-  for (const s of schools) {
-    const existingAnn = await prisma.announcement.findFirst({
-      where: { schoolId: s.id, title: muralTitle },
-    });
-    if (!existingAnn) {
-      await prisma.announcement.create({
-        data: {
-          schoolId: s.id,
-          title: muralTitle,
-          content: muralContent,
-          targetAudience: "ALL",
-        },
-      });
-    }
-  }
 
   console.log("\n==================================================");
   console.log("🎉 SEED DO MINUTO ENEM FINALIZADO COM SUCESSO!");

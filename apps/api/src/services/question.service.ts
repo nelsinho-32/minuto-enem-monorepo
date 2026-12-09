@@ -132,6 +132,7 @@ export class QuestionService {
 
     const direct = await prisma.subject.findFirst({
       where: {
+        contentStatus: "PUBLISHED",
         OR: [
           { id: clean },
           { slug: { equals: clean, mode: "insensitive" } },
@@ -148,7 +149,9 @@ export class QuestionService {
     const slugTarget = slugifyText(clean);
     const aliasedSlug = SUBJECT_ALIAS_TO_SLUG[normalizedTarget];
 
-    const allSubjects = await prisma.subject.findMany();
+    const allSubjects = await prisma.subject.findMany({
+      where: { contentStatus: "PUBLISHED" },
+    });
     return (
       allSubjects.find(
         (s) =>
@@ -176,41 +179,14 @@ export class QuestionService {
       where: {
         subjectId: subject.id,
         classroomId: null,
+        contentStatus: "PUBLISHED",
+        OR: [
+          { topicId: null },
+          { topic: { is: { contentStatus: "PUBLISHED" } } },
+        ],
       },
       orderBy: { createdAt: "asc" },
     });
-
-    // Caso exista alguma lição do sistema sem subjectId mas cujo título/conteúdo pertença à matéria,
-    // ou caso a matéria ainda não tenha lições do sistema, garante ao menos um tópico base
-    if (systemLessons.length === 0) {
-      const existingTopics = await prisma.topic.findMany({
-        where: { subjectId: subject.id },
-        orderBy: { createdAt: "asc" },
-      });
-
-      if (existingTopics.length === 0) {
-        const defaultTopic = await prisma.topic.create({
-          data: {
-            name: `Fundamentos de ${subject.name}`,
-            slug: slugifyText(`${subject.slug}-fundamentos`),
-            description: `Tópico essencial de ${subject.name} para o ENEM.`,
-            subjectId: subject.id,
-          },
-        });
-
-        const defaultLesson = await prisma.lesson.create({
-          data: {
-            title: defaultTopic.name,
-            content: `Resumo teórico e conceitos fundamentais de ${subject.name} cobrados na matriz de referência do ENEM.`,
-            type: "ARTICLE",
-            subjectId: subject.id,
-            topicId: defaultTopic.id,
-            classroomId: null,
-          },
-        });
-        systemLessons = [defaultLesson];
-      }
-    }
 
     // 2. Sincroniza cada Lição do sistema com um Tópico (Topic) oficial da matéria
     for (const lesson of systemLessons) {
@@ -220,6 +196,7 @@ export class QuestionService {
       let topic = await prisma.topic.findFirst({
         where: {
           subjectId: subject.id,
+          contentStatus: "PUBLISHED",
           OR: [
             ...(lesson.topicId ? [{ id: lesson.topicId }] : []),
             { slug: topicSlug },
@@ -255,7 +232,7 @@ export class QuestionService {
     }
 
     const topics = await prisma.topic.findMany({
-      where: { subjectId: subject.id },
+      where: { subjectId: subject.id, contentStatus: "PUBLISHED" },
       orderBy: { createdAt: "asc" },
     });
 
@@ -410,6 +387,7 @@ export class QuestionService {
    */
   async ensureAllSubjectsSynchronized() {
     const subjects = await prisma.subject.findMany({
+      where: { contentStatus: "PUBLISHED" },
       orderBy: { name: "asc" },
     });
 
@@ -455,7 +433,17 @@ export class QuestionService {
       throw new AppError("O identificador da matéria é obrigatório.", 400);
     }
 
-    const subject = await this.ensureSubjectSynchronized(subjectIdOrSlug);
+    const publishedSubject = await prisma.subject.findFirst({
+      where: {
+        contentStatus: "PUBLISHED",
+        OR: [{ id: subjectIdOrSlug }, { slug: subjectIdOrSlug }],
+      },
+    });
+    if (!publishedSubject) {
+      throw new AppError("Matéria não encontrada.", 404);
+    }
+
+    const subject = await this.ensureSubjectSynchronized(publishedSubject.id);
     if (!subject) {
       throw new AppError("Matéria não encontrada.", 404);
     }
@@ -480,29 +468,35 @@ export class QuestionService {
 
     const [topics, systemLessons, teacherMaterials] = await Promise.all([
       prisma.topic.findMany({
-        where: { subjectId: subject.id },
+        where: {
+          subjectId: subject.id,
+          contentStatus: "PUBLISHED",
+        },
         include: {
           _count: {
             select: { questions: true },
           },
         },
-        orderBy: { createdAt: "asc" },
+        orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }],
       }),
       prisma.lesson.findMany({
         where: {
           subjectId: subject.id,
           classroomId: null,
+          contentStatus: "PUBLISHED",
+          topic: { is: { contentStatus: "PUBLISHED" } },
         },
         include: {
           topic: {
             select: { id: true, name: true, slug: true },
           },
         },
-        orderBy: { createdAt: "asc" },
+        orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }],
       }),
       prisma.lesson.findMany({
         where: {
           subjectId: subject.id,
+          contentStatus: "PUBLISHED",
           classroomId:
             allowedClassroomIds !== undefined
               ? { in: allowedClassroomIds }
@@ -567,6 +561,7 @@ export class QuestionService {
           prerequisites: Array.isArray(topic.prerequisites)
             ? topic.prerequisites
             : [],
+          sortOrder: topic.sortOrder,
           subjectId: topic.subjectId,
           questionsCount,
           systemLessons: topicSystemLessons.map((l) => ({
@@ -584,6 +579,7 @@ export class QuestionService {
     // Ordena os tópicos por ipeScore decrescente (priorizando os de maior incidência e Zona Verde TRI),
     // mantendo aqueles que têm aulas no topo caso haja empate
     enrichedTopics.sort((a, b) => {
+      if (a.sortOrder !== b.sortOrder) return a.sortOrder - b.sortOrder;
       const aHasLessons = a.systemLessons.length > 0 ? 1 : 0;
       const bHasLessons = b.systemLessons.length > 0 ? 1 : 0;
       if (aHasLessons !== bHasLessons) return bHasLessons - aHasLessons;

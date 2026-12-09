@@ -1,18 +1,14 @@
 import { Router } from "express";
-import { Role } from "@prisma/client";
 import { schoolController } from "../controllers/school.controller";
 import { announcementController } from "../controllers/announcement.controller";
-import {
-  auth,
-  requireRole,
-  requireTenantScope,
-} from "../middlewares/auth.middleware";
+import { auth, requireTenantScope } from "../middlewares/auth.middleware";
+import { requireCapability } from "../middlewares/authorization.middleware";
 
 const schoolRoutes = Router();
 
-// Todas as rotas do painel escolar requerem autenticação, role SCHOOL ou ADMIN, e isolamento de tenant
+// Todas as rotas do painel escolar requerem autenticação, capacidade institucional e isolamento de tenant
 schoolRoutes.use(auth);
-schoolRoutes.use(requireRole([Role.SCHOOL, Role.ADMIN]));
+schoolRoutes.use(requireCapability("school.users.manage"));
 schoolRoutes.use(requireTenantScope);
 
 // GET /schools/me/overview - Métricas consolidadas da escola
@@ -82,19 +78,27 @@ schoolRoutes.patch("/me/users/:userId/status", (req, res) =>
 );
 
 // Transferência de titularidade de turma e remanejamento em lote de alunos
-schoolRoutes.patch("/me/classrooms/:classroomId/transfer", (req, res) =>
-  schoolController.transferClassroomTeacher(req, res)
+schoolRoutes.patch(
+  "/me/classrooms/:classroomId/transfer",
+  requireCapability("classroom.transfer"),
+  (req, res) => schoolController.transferClassroomTeacher(req, res)
 );
-schoolRoutes.get("/me/classrooms/:classroomId/students", (req, res) =>
-  schoolController.listClassroomStudents(req, res)
+schoolRoutes.get(
+  "/me/classrooms/:classroomId/students",
+  requireCapability("classroom.manage"),
+  (req, res) => schoolController.listClassroomStudents(req, res)
 );
-schoolRoutes.post("/me/classrooms/transfer-students", (req, res) =>
-  schoolController.transferStudentsBatch(req, res)
+schoolRoutes.post(
+  "/me/classrooms/transfer-students",
+  requireCapability("classroom.transfer"),
+  (req, res) => schoolController.transferStudentsBatch(req, res)
 );
 
 // Histórico de Auditoria Escolar, Boletim Executivo PDF e Calendário Acadêmico Institucional
-schoolRoutes.get("/me/audit-logs", (req, res) =>
-  schoolController.listAuditLogs(req, res)
+schoolRoutes.get(
+  "/me/audit-logs",
+  requireCapability("school.audit.read"),
+  (req, res) => schoolController.listAuditLogs(req, res)
 );
 schoolRoutes.get("/me/executive-report-pdf", (req, res) =>
   schoolController.executiveReportPdf(req, res)

@@ -90,7 +90,12 @@ export class TrailService {
     const [lessons, questions] = await Promise.all([
       trail.lessonIds.length > 0
         ? prisma.lesson.findMany({
-            where: { id: { in: trail.lessonIds } },
+            where: {
+              id: { in: trail.lessonIds },
+              contentStatus: "PUBLISHED",
+              subject: { is: { contentStatus: "PUBLISHED" } },
+              topic: { is: { contentStatus: "PUBLISHED" } },
+            },
             select: {
               id: true,
               title: true,

@@ -237,10 +237,16 @@ export class SearchService {
       matchingQuestions,
     ] = await Promise.all([
       prisma.subject.findMany({
+        where: { contentStatus: "PUBLISHED" },
         select: { id: true, name: true, slug: true, icon: true },
       }),
       prisma.lesson.findMany({
-        where: { classroomId: null },
+        where: {
+          classroomId: null,
+          contentStatus: "PUBLISHED",
+          subject: { is: { contentStatus: "PUBLISHED" } },
+          topic: { is: { contentStatus: "PUBLISHED" } },
+        },
         select: {
           id: true,
           title: true,

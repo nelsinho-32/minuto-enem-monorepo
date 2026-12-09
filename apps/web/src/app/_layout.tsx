@@ -11,6 +11,7 @@ import { initDatabase } from '@/database/schema';
 import { useSyncManager } from '@/hooks/useSyncManager';
 import { useTheme } from '@/hooks/use-theme';
 import { RealtimeNotificationsBridge } from '@/components/RealtimeNotificationsBridge';
+import { OfflineSyncStatusBanner } from '@/components/OfflineSyncStatusBanner';
 
 // Inicializa o Sentry no app mobile com rastreamento de erros e performance
 initMobileSentry();
@@ -185,6 +186,7 @@ function RootLayout() {
           }}
         />
         <RealtimeNotificationsBridge />
+        <OfflineSyncStatusBanner />
       </View>
     </QueryClientProvider>
   );

@@ -12,6 +12,9 @@ import {
   ResendVerificationInputSchema,
   VerifyEmailInputSchema,
   LogoutInputSchema,
+  CreateStaffInviteInputSchema,
+  AcceptStaffInviteInputSchema,
+  BootstrapAdminInputSchema,
   type RegisterInput,
   type LoginInput,
   type RefreshTokenInput,
@@ -21,6 +24,9 @@ import {
   type ResendVerificationInput,
   type VerifyEmailInput,
   type LogoutInput,
+  type CreateStaffInviteInput,
+  type AcceptStaffInviteInput,
+  type BootstrapAdminInput,
   type JwtPayloadData,
 } from "@minuto-enem/shared";
 import { prisma } from "../lib/prisma";
@@ -39,6 +45,9 @@ export {
   ResendVerificationInputSchema,
   VerifyEmailInputSchema,
   LogoutInputSchema,
+  CreateStaffInviteInputSchema,
+  AcceptStaffInviteInputSchema,
+  BootstrapAdminInputSchema,
   type RegisterInput,
   type LoginInput,
   type RefreshTokenInput,
@@ -48,6 +57,9 @@ export {
   type ResendVerificationInput,
   type VerifyEmailInput,
   type LogoutInput,
+  type CreateStaffInviteInput,
+  type AcceptStaffInviteInput,
+  type BootstrapAdminInput,
   type JwtPayloadData,
 } from "@minuto-enem/shared";
 
@@ -119,12 +131,14 @@ export class AuthService {
     userId: string,
     email: string,
     role: Role,
-    schoolId?: string | null
+    schoolId?: string | null,
+    tokenVersion = 0
   ): AuthTokensResult {
     const payload = {
       email,
       role,
       schoolId: schoolId || undefined,
+      tokenVersion,
     };
 
     const accessToken = jwt.sign(
@@ -159,12 +173,13 @@ export class AuthService {
   }
 
   /**
-   * Registra um novo usuário com senha criptografada via bcrypt (salt 10)
-   * e diferenciação segura de papéis (STUDENT ou TEACHER).
+   * Registra um novo usuário no cadastro público com senha criptografada via bcrypt (salt 10).
+   * Segurança: força exclusivamente papel `STUDENT` e `schoolId: null`, ignorando qualquer
+   * privilégio ou vínculo de escola enviado pelo cliente.
    */
   async register(data: RegisterInput) {
     const validatedData = RegisterInputSchema.parse(data);
-    const { name, email, password, role } = validatedData;
+    const { name, email, password } = validatedData;
 
     const normalizedEmail = email.trim().toLowerCase();
 
@@ -176,13 +191,6 @@ export class AuthService {
       throw new AppError("Este e-mail já está cadastrado.", 409);
     }
 
-    const userRole: Role =
-      normalizedEmail === "admin@gmail.com"
-        ? Role.ADMIN
-        : role && Object.values(Role).includes(role as Role)
-        ? (role as Role)
-        : Role.STUDENT;
-
     const hashedPassword = await bcrypt.hash(password, SALT_ROUNDS);
 
     const user = await prisma.user.create({
@@ -190,8 +198,8 @@ export class AuthService {
         name: name.trim(),
         email: normalizedEmail,
         password: hashedPassword,
-        role: userRole,
-        schoolId: (validatedData as any).schoolId || undefined,
+        role: Role.STUDENT,
+        schoolId: null,
       },
       select: {
         id: true,
@@ -253,19 +261,16 @@ export class AuthService {
       throw new AppError("Conta desativada pela direção escolar.", 403);
     }
 
-    // Garante que a conta designada admin@gmail.com possua a role de ADMIN mestre
-    if (normalizedEmail === "admin@gmail.com" && user.role !== Role.ADMIN) {
-      await prisma.user.update({
-        where: { id: user.id },
-        data: { role: Role.ADMIN },
-      });
-      user.role = Role.ADMIN;
-    }
-
     // Verifica e atualiza dinamicamente a ofensiva do usuário no momento do login
     const streakStatus = await streakService.verifyStreakOnLogin(user.id);
 
-    const tokens = this.generateTokens(user.id, user.email, user.role, user.schoolId);
+    const tokens = this.generateTokens(
+      user.id,
+      user.email,
+      user.role,
+      user.schoolId,
+      user.tokenVersion ?? 0
+    );
 
     return {
       user: {
@@ -336,6 +341,7 @@ export class AuthService {
           email: true,
           role: true,
           isActive: true,
+          tokenVersion: true,
           emailVerified: true,
           emailVerifiedAt: true,
           xp: true,
@@ -362,6 +368,16 @@ export class AuthService {
         throw new AppError("Conta desativada pela direção escolar.", 403);
       }
 
+      const decodedWithVersion = decoded as JwtPayloadData & {
+        tokenVersion?: number;
+      };
+      if (
+        typeof decodedWithVersion.tokenVersion === "number" &&
+        decodedWithVersion.tokenVersion !== user.tokenVersion
+      ) {
+        throw new AppError("Sessão encerrada ou revogada. Faça login novamente.", 401);
+      }
+
       // Rotaciona o refresh token revogando o token anterior
       const oldTokenExpiry = decoded.exp
         ? new Date(decoded.exp * 1000)
@@ -381,7 +397,13 @@ export class AuthService {
         })
         .catch(() => {});
 
-      const tokens = this.generateTokens(user.id, user.email, user.role, user.schoolId);
+      const tokens = this.generateTokens(
+        user.id,
+        user.email,
+        user.role,
+        user.schoolId,
+        user.tokenVersion
+      );
 
       return {
         user,
@@ -904,6 +926,329 @@ export class AuthService {
       emailVerified: true,
       emailVerifiedAt: now.toISOString(),
       message: "E-mail verificado com sucesso!",
+    };
+  }
+
+  /**
+   * Provisionamento controlado do PRIMEIRO administrador da plataforma, fora do cadastro público.
+   * Exige `ADMIN_BOOTSTRAP_SECRET` (>= 16 chars) e que nenhum outro ADMIN exista no banco.
+   */
+  async bootstrapAdmin(input: BootstrapAdminInput) {
+    const validated = BootstrapAdminInputSchema.parse(input);
+    const configuredSecret = (process.env.ADMIN_BOOTSTRAP_SECRET || "").trim();
+
+    if (configuredSecret.length < 16) {
+      throw new AppError(
+        "Provisionamento inicial de administrador não está habilitado neste ambiente.",
+        403
+      );
+    }
+
+    const providedBuf = Buffer.from(validated.bootstrapSecret, "utf8");
+    const expectedBuf = Buffer.from(configuredSecret, "utf8");
+    if (
+      providedBuf.length !== expectedBuf.length ||
+      !crypto.timingSafeEqual(providedBuf, expectedBuf)
+    ) {
+      throw new AppError("Segredo de provisionamento inválido.", 403);
+    }
+
+    const existingAdminCount = await prisma.user.count({
+      where: { role: Role.ADMIN },
+    });
+    if (existingAdminCount > 0) {
+      throw new AppError(
+        "Já existe um administrador provisionado na plataforma.",
+        409
+      );
+    }
+
+    const existingEmail = await prisma.user.findUnique({
+      where: { email: validated.email },
+      select: { id: true },
+    });
+    if (existingEmail) {
+      throw new AppError("Este e-mail já está cadastrado.", 409);
+    }
+
+    const hashedPassword = await bcrypt.hash(validated.password, SALT_ROUNDS);
+    const now = new Date();
+
+    const admin = await prisma.user.create({
+      data: {
+        name: validated.name.trim(),
+        email: validated.email,
+        password: hashedPassword,
+        role: Role.ADMIN,
+        schoolId: null,
+        emailVerified: true,
+        emailVerifiedAt: now,
+      },
+      select: {
+        id: true,
+        name: true,
+        email: true,
+        role: true,
+        schoolId: true,
+        emailVerified: true,
+        createdAt: true,
+      },
+    });
+
+    await prisma.auditLog.create({
+      data: {
+        actorId: admin.id,
+        actorName: admin.name,
+        action: "ADMIN_BOOTSTRAP",
+        targetType: "User",
+        targetId: admin.id,
+        details: { email: admin.email },
+      },
+    });
+
+    const tokens = this.generateTokens(admin.id, admin.email, admin.role, null);
+
+    return {
+      user: admin,
+      accessToken: tokens.accessToken,
+      refreshToken: tokens.refreshToken,
+      token: tokens.token,
+    };
+  }
+
+  /**
+   * Emite convite de uso único e com expiração para cadastro controlado de TEACHER ou SCHOOL.
+   * - ADMIN: pode convidar SCHOOL ou TEACHER para qualquer escola válida.
+   * - SCHOOL: pode convidar apenas TEACHER para a sua própria escola.
+   */
+  async createStaffInvite(
+    actor: { id: string; role: Role; schoolId?: string | null },
+    input: CreateStaffInviteInput
+  ) {
+    if (!actor?.id) {
+      throw new AppError("Usuário não autenticado.", 401);
+    }
+    if (actor.role !== Role.ADMIN && actor.role !== Role.SCHOOL) {
+      throw new AppError(
+        "Apenas administradores ou gestores escolares podem emitir convites.",
+        403
+      );
+    }
+
+    const validated = CreateStaffInviteInputSchema.parse(input);
+    const targetRole = validated.role === "SCHOOL" ? Role.SCHOOL : Role.TEACHER;
+
+    let effectiveSchoolId = validated.schoolId?.trim() || "";
+
+    if (actor.role === Role.SCHOOL) {
+      if (targetRole !== Role.TEACHER) {
+        throw new AppError(
+          "Gestor escolar só pode convidar professores (TEACHER). Contas SCHOOL são criadas apenas pelo administrador.",
+          403
+        );
+      }
+      const manager = await prisma.user.findUnique({
+        where: { id: actor.id },
+        select: { schoolId: true },
+      });
+      const actorSchoolId = actor.schoolId || manager?.schoolId || "";
+      if (!actorSchoolId) {
+        throw new AppError("Gestor escolar sem escola vinculada.", 403);
+      }
+      if (effectiveSchoolId && effectiveSchoolId !== actorSchoolId) {
+        throw new AppError(
+          "Não é permitido emitir convite para outra instituição de ensino.",
+          403
+        );
+      }
+      effectiveSchoolId = actorSchoolId;
+    }
+
+    if (!effectiveSchoolId) {
+      throw new AppError("O identificador da escola (schoolId) é obrigatório.", 400);
+    }
+
+    const school = await prisma.school.findUnique({
+      where: { id: effectiveSchoolId },
+      select: { id: true, name: true, isActive: true },
+    });
+    if (!school || !school.isActive) {
+      throw new AppError("Escola não encontrada ou inativa.", 404);
+    }
+
+    const existingUser = await prisma.user.findUnique({
+      where: { email: validated.email },
+      select: { id: true },
+    });
+    if (existingUser) {
+      throw new AppError("Já existe uma conta cadastrada com este e-mail.", 409);
+    }
+
+    const now = new Date();
+    await prisma.staffInvite.updateMany({
+      where: {
+        email: validated.email,
+        schoolId: effectiveSchoolId,
+        usedAt: null,
+      },
+      data: { usedAt: now },
+    });
+
+    const rawToken = crypto.randomBytes(32).toString("hex");
+    const tokenHash = this.hashSecret(`staff-invite:${rawToken}`);
+    const expiresAt = new Date(
+      now.getTime() + validated.expiresInHours * 60 * 60 * 1000
+    );
+
+    const invite = await prisma.staffInvite.create({
+      data: {
+        email: validated.email,
+        role: targetRole,
+        schoolId: effectiveSchoolId,
+        tokenHash,
+        invitedById: actor.id,
+        expiresAt,
+      },
+    });
+
+    await prisma.auditLog.create({
+      data: {
+        schoolId: effectiveSchoolId,
+        actorId: actor.id,
+        actorName: actor.role,
+        action: "STAFF_INVITE_CREATED",
+        targetType: "StaffInvite",
+        targetId: invite.id,
+        details: {
+          invitedEmail: validated.email,
+          invitedRole: targetRole,
+          expiresAt: expiresAt.toISOString(),
+        },
+      },
+    });
+
+    return {
+      id: invite.id,
+      email: invite.email,
+      role: invite.role,
+      schoolId: invite.schoolId,
+      schoolName: school.name,
+      expiresAt: invite.expiresAt,
+      inviteToken: rawToken,
+    };
+  }
+
+  /**
+   * Aceita um convite de TEACHER ou SCHOOL (uso único e dentro do prazo de validade)
+   * e cria a conta vinculada à escola do convite.
+   */
+  async acceptStaffInvite(input: AcceptStaffInviteInput) {
+    const validated = AcceptStaffInviteInputSchema.parse(input);
+    const tokenHash = this.hashSecret(`staff-invite:${validated.token.trim()}`);
+    const now = new Date();
+
+    const invite = await prisma.staffInvite.findUnique({
+      where: { tokenHash },
+      include: {
+        school: { select: { id: true, name: true, isActive: true } },
+      },
+    });
+
+    if (!invite || invite.usedAt !== null || invite.expiresAt <= now) {
+      throw new AppError(
+        "Convite inválido, já utilizado ou expirado.",
+        400
+      );
+    }
+
+    if (invite.role !== Role.TEACHER && invite.role !== Role.SCHOOL) {
+      throw new AppError("Papel do convite inválido.", 400);
+    }
+
+    if (!invite.school?.isActive) {
+      throw new AppError("A escola vinculada ao convite está inativa.", 403);
+    }
+
+    const existingUser = await prisma.user.findUnique({
+      where: { email: invite.email },
+      select: { id: true },
+    });
+    if (existingUser) {
+      throw new AppError("Já existe uma conta cadastrada com este e-mail.", 409);
+    }
+
+    const hashedPassword = await bcrypt.hash(validated.password, SALT_ROUNDS);
+
+    const createdUser = await prisma.$transaction(async (tx) => {
+      // Marca o convite como usado atomicamente apenas se ainda não foi usado
+      const markUsed = await tx.staffInvite.updateMany({
+        where: { id: invite.id, usedAt: null },
+        data: { usedAt: now },
+      });
+
+      if (markUsed.count !== 1) {
+        throw new AppError("Este convite já foi utilizado.", 409);
+      }
+
+      const user = await tx.user.create({
+        data: {
+          name: validated.name.trim(),
+          email: invite.email,
+          password: hashedPassword,
+          role: invite.role,
+          schoolId: invite.schoolId,
+          emailVerified: true,
+          emailVerifiedAt: now,
+        },
+        select: {
+          id: true,
+          name: true,
+          email: true,
+          role: true,
+          schoolId: true,
+          emailVerified: true,
+          emailVerifiedAt: true,
+          xp: true,
+          currentStreak: true,
+          longestStreak: true,
+          iceFreezes: true,
+          lastStudyDate: true,
+          createdAt: true,
+          updatedAt: true,
+        },
+      });
+
+      await tx.auditLog.create({
+        data: {
+          schoolId: invite.schoolId,
+          actorId: user.id,
+          actorName: user.name,
+          action: "STAFF_INVITE_ACCEPTED",
+          targetType: "User",
+          targetId: user.id,
+          details: {
+            inviteId: invite.id,
+            role: user.role,
+          },
+        },
+      });
+
+      return user;
+    });
+
+    const tokens = this.generateTokens(
+      createdUser.id,
+      createdUser.email,
+      createdUser.role,
+      createdUser.schoolId,
+      0
+    );
+
+    return {
+      user: createdUser,
+      accessToken: tokens.accessToken,
+      refreshToken: tokens.refreshToken,
+      token: tokens.token,
     };
   }
 }

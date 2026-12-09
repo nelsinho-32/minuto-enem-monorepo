@@ -7,16 +7,16 @@ import {
   TouchableOpacity,
   ScrollView,
   StyleSheet,
+  ActivityIndicator,
 } from 'react-native';
 import { FontAwesome5 } from '@expo/vector-icons';
 import {
-  searchSisuCourses,
   SISU_INSTITUTIONS,
   SISU_COURSE_DEFINITIONS,
   SISU_MODALITIES,
   getSisuStates,
   type SisuCutoffEntry,
-  type SisuModalityCode,
+  type SisuCatalogResponse,
 } from '@minuto-enem/shared';
 import { useTheme } from '@/hooks/use-theme';
 import { api } from '@/services/api';
@@ -43,10 +43,14 @@ export function SisuCoursePickerModal({
   const [stateFilter, setStateFilter] = useState<string>('');
   const [institutionFilter, setInstitutionFilter] = useState<string>('');
   const [courseFilter, setCourseFilter] = useState<string>('');
-  const [modality, setModality] = useState<SisuModalityCode>(
-    ((initialModality || 'AC').toUpperCase() as SisuModalityCode) || 'AC'
-  );
-  const [serverItems, setServerItems] = useState<SisuCutoffEntry[] | null>(null);
+  const [modality, setModality] = useState(initialModality || 'AC');
+  const [catalog, setCatalog] = useState<SisuCatalogResponse | null>(null);
+  const [loadError, setLoadError] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
+
+  useEffect(() => {
+    if (visible) setModality(initialModality || 'AC');
+  }, [visible, initialModality]);
 
   useEffect(() => {
     if (!visible) return;
@@ -59,43 +63,52 @@ export function SisuCoursePickerModal({
     qs.set('modality', modality);
     qs.set('limit', '80');
 
-    api
-      .get<{ items: SisuCutoffEntry[] }>(`/sisu/courses?${qs.toString()}`)
-      .then((res) => {
-        if (active && Array.isArray(res?.items)) {
-          setServerItems(res.items);
-        }
-      })
-      .catch(() => {
-        if (active) setServerItems(null);
-      });
+    setCatalog(null);
+    setLoadError(false);
+    setIsLoading(true);
+    const timeout = setTimeout(() => {
+      api
+        .get<SisuCatalogResponse>(`/sisu/courses?${qs.toString()}`)
+        .then((res) => {
+          if (active && Array.isArray(res?.items)) {
+            setCatalog(res);
+          }
+        })
+        .catch(() => {
+          if (active) {
+            setCatalog(null);
+            setLoadError(true);
+          }
+        })
+        .finally(() => {
+          if (active) setIsLoading(false);
+        });
+    }, 250);
 
     return () => {
       active = false;
+      clearTimeout(timeout);
     };
   }, [visible, query, stateFilter, institutionFilter, courseFilter, modality]);
 
   const states = useMemo(() => getSisuStates(), []);
-  const topInstitutions = useMemo(() => SISU_INSTITUTIONS.slice(0, 14), []);
+  const topInstitutions = useMemo(
+    () => (catalog?.institutions?.length ? catalog.institutions.slice(0, 14) : SISU_INSTITUTIONS.slice(0, 14)),
+    [catalog]
+  );
   const popularCourses = useMemo(
-    () => SISU_COURSE_DEFINITIONS.slice(0, 12).map((c) => c.name),
-    []
+    () => (catalog?.courses?.length ? catalog.courses.slice(0, 12) : SISU_COURSE_DEFINITIONS.slice(0, 12)),
+    [catalog]
   );
-
-  const localResults = useMemo(
-    () =>
-      searchSisuCourses({
-        query,
-        state: stateFilter || undefined,
-        institution: institutionFilter || undefined,
-        course: courseFilter || undefined,
-        modality,
-        limit: 80,
-      }),
-    [query, stateFilter, institutionFilter, courseFilter, modality]
-  );
-
-  const results = serverItems ?? localResults;
+  const categories =
+    catalog?.categories?.length
+      ? catalog.categories
+      : SISU_MODALITIES.map((item) => ({
+          value: item.code,
+          label: item.label,
+          code: item.code,
+        }));
+  const results = catalog?.items ?? [];
 
   const bgModal = isDark ? '#0F172A' : '#F8FAFC';
   const cardBg = isDark ? '#1E293B' : '#FFFFFF';
@@ -126,7 +139,7 @@ export function SisuCoursePickerModal({
               Catálogo SISU: Cursos e Instituições
             </Text>
             <Text style={[styles.subtitle, { color: subCol }]}>
-              Busca relacional por curso, universidade, estado (UF) e nota de corte recente
+              Notas oficiais da chamada regular e médias de edições comparáveis
             </Text>
           </View>
           <TouchableOpacity
@@ -156,14 +169,17 @@ export function SisuCoursePickerModal({
 
         {/* Filtros relacionais horizontais */}
         <View style={styles.filtersBlock}>
-          <Text style={[styles.filterHeading, { color: subCol }]}>Modalidade / Cota SISU:</Text>
+          <Text style={[styles.filterHeading, { color: subCol }]}>Categoria de concorrência SISU:</Text>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chipsRow}>
-            {SISU_MODALITIES.map((m) => {
-              const active = modality === m.code;
+            {categories.map((m) => {
+              const active =
+                modality === m.value ||
+                (!!m.code && modality.toUpperCase() === m.code.toUpperCase());
               return (
                 <TouchableOpacity
-                  key={m.code}
-                  onPress={() => setModality(m.code)}
+                  key={`${m.code || ''}-${m.value}`}
+                  accessibilityLabel={m.label}
+                  onPress={() => setModality(m.value)}
                   style={[
                     styles.chip,
                     {
@@ -173,7 +189,7 @@ export function SisuCoursePickerModal({
                   ]}
                 >
                   <Text style={[styles.chipText, { color: active ? '#FFFFFF' : titleCol }]}>
-                    {m.shortLabel}
+                    {m.label.length > 48 ? `${m.label.slice(0, 45)}...` : m.label}
                   </Text>
                 </TouchableOpacity>
               );
@@ -194,18 +210,18 @@ export function SisuCoursePickerModal({
               </Text>
             </TouchableOpacity>
             {popularCourses.map((cName) => {
-              const active = courseFilter === cName;
+              const active = courseFilter === cName.name;
               return (
                 <TouchableOpacity
-                  key={cName}
-                  onPress={() => setCourseFilter(active ? '' : cName)}
+                  key={cName.slug}
+                  onPress={() => setCourseFilter(active ? '' : cName.name)}
                   style={[
                     styles.chip,
                     { backgroundColor: active ? '#0284C7' : chipBg, borderColor: active ? '#0284C7' : borderCol },
                   ]}
                 >
                   <Text style={[styles.chipText, { color: active ? '#FFFFFF' : titleCol }]}>
-                    {cName}
+                    {cName.name}
                   </Text>
                 </TouchableOpacity>
               );
@@ -283,13 +299,15 @@ export function SisuCoursePickerModal({
 
         <View style={styles.countBar}>
           <Text style={[styles.countText, { color: subCol }]}>
-            {results.length} {results.length === 1 ? 'opção encontrada' : 'opções encontradas'} (SISU 2025/2026)
+            {isLoading
+              ? 'Consultando relatórios oficiais...'
+              : `${results.length} ${results.length === 1 ? 'média histórica encontrada' : 'médias históricas encontradas'}`}
           </Text>
         </View>
 
         {/* Lista de Resultados */}
         <ScrollView contentContainerStyle={styles.listContent} showsVerticalScrollIndicator={false}>
-          {results.map((item) => {
+          {isLoading ? <ActivityIndicator style={{ marginTop: 24 }} color={titleCol} /> : results.map((item) => {
             const isSelected =
               selectedCourse === item.course && selectedInstitution === item.institution;
             return (
@@ -322,27 +340,34 @@ export function SisuCoursePickerModal({
                     {item.institutionName} • {item.city}/{item.state}
                   </Text>
                   <Text style={[styles.areaText, { color: subCol }]}>
-                    {item.degree} • Foco: {item.areaFocus}
+                    {[item.degree, item.shift, item.campus].filter(Boolean).join(' • ')}
+                  </Text>
+                  <Text style={[styles.areaText, { color: subCol }]}>
+                    Média de {item.historySampleCount ?? 1} edição(ões) • {item.referenceEdition}
                   </Text>
                 </View>
 
                 <View style={styles.scoreBox}>
-                  <Text style={styles.scoreLabel}>Corte</Text>
-                  <Text style={styles.scoreVal}>{item.cutoffScore}</Text>
+                  <Text style={styles.scoreLabel}>Média</Text>
+                  <Text style={styles.scoreVal}>
+                    {Math.round(item.baseCutoffScore ?? item.cutoffScore)}
+                  </Text>
                   <Text style={styles.scoreUnit}>pts</Text>
                 </View>
               </TouchableOpacity>
             );
           })}
 
-          {results.length === 0 ? (
+          {!isLoading && results.length === 0 ? (
             <View style={[styles.emptyBox, { backgroundColor: cardBg, borderColor: borderCol }]}>
               <FontAwesome5 name="search" size={26} color={subCol} />
               <Text style={[styles.emptyTitle, { color: titleCol }]}>
                 Nenhuma combinação encontrada
               </Text>
               <Text style={[styles.emptyDesc, { color: subCol }]}>
-                Tente limpar algum filtro ou buscar apenas pelo nome do curso ou sigla da universidade.
+                {loadError
+                  ? 'Não foi possível consultar o catálogo. Verifique sua conexão e tente novamente.'
+                  : 'Não há corte oficial publicado para estes filtros. As notas não são estimadas; tente outra categoria, curso ou instituição.'}
               </Text>
             </View>
           ) : null}

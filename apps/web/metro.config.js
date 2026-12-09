@@ -7,8 +7,11 @@ const monorepoRoot = path.resolve(projectRoot, '../..');
 
 const config = getDefaultConfig(projectRoot);
 
-// 1. Monitora pastas de todo o monorepo (shared, node_modules raiz, etc.)
-config.watchFolders = [monorepoRoot];
+// 1. Monitora apenas o pacote compartilhado e as dependências fora do app.
+config.watchFolders = [
+  path.resolve(monorepoRoot, 'packages/shared'),
+  path.resolve(monorepoRoot, 'node_modules'),
+];
 
 // 2. Garante que o Metro resolva dependências em apps/web e na raiz do monorepo
 config.resolver.nodeModulesPaths = [

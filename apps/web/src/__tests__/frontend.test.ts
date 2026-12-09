@@ -6,7 +6,6 @@ import {
 } from "../constants/theme";
 import {
   searchSisuCourses,
-  getCutoffForModality,
   getModalityInfo,
   getSisuStates,
   SISU_MODALITIES,
@@ -29,11 +28,25 @@ describe("Frontend Web/Mobile — Design System, Catálogo SISU e Validações",
     expect(getSubjectVisualTheme("historia", "História").area).toBe("HUMANAS");
   });
 
-  it("filtra catálogo relacional SISU por curso, instituição, UF e modalidade de cota", () => {
+  it("não inventa notas SISU sem fontes verificáveis e só retorna a modalidade cadastrada", () => {
+    expect(
+      searchSisuCourses({ query: "Medicina", institution: "USP", modality: "AC" })
+    ).toHaveLength(0);
+
     const uspMedAc = searchSisuCourses({
       query: "Medicina",
       institution: "USP",
       modality: "AC",
+      dynamicOverrides: [
+        {
+          institution: "USP",
+          courseSlug: "medicina",
+          modality: "AC",
+          cutoffScore: 836,
+          referenceEdition: "SISU 2025",
+          sourceUrl: "https://sisu.mec.gov.br/",
+        },
+      ],
     });
     expect(uspMedAc.length).toBeGreaterThanOrEqual(1);
     expect(uspMedAc[0].institution).toBe("USP");
@@ -43,9 +56,18 @@ describe("Frontend Web/Mobile — Design System, Catálogo SISU e Validações",
       query: "Medicina",
       institution: "USP",
       modality: "L1",
+      dynamicOverrides: [
+        {
+          institution: "USP",
+          courseSlug: "medicina",
+          modality: "AC",
+          cutoffScore: 836,
+          referenceEdition: "SISU 2025",
+          sourceUrl: "https://sisu.mec.gov.br/",
+        },
+      ],
     });
-    expect(uspMedL1[0].cutoffScore).toBeLessThan(uspMedAc[0].cutoffScore);
-    expect(getCutoffForModality(800, "L2")).toBe(742);
+    expect(uspMedL1).toHaveLength(0);
     expect(getModalityInfo("PCD").code).toBe("PCD");
     expect(SISU_MODALITIES.length).toBeGreaterThanOrEqual(6);
     expect(getSisuStates()).toContain("SP");
@@ -63,6 +85,7 @@ describe("Frontend Web/Mobile — Design System, Catálogo SISU e Validações",
           modality: "L5",
           cutoffScore: 733,
           referenceEdition: "SISU 2026 Oficial",
+          sourceUrl: "https://sisu.mec.gov.br/",
         },
       ],
     });

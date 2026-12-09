@@ -4,19 +4,55 @@ import { RoleSchema } from "./user.schema";
 // ============================================================================
 // DTOs DE ENTRADA (Input Schemas)
 // ============================================================================
-export const RegisterInputSchema = z.object({
-  name: z.string().trim().min(1, "Nome é obrigatório."),
+// Cadastro público cria EXCLUSIVAMENTE STUDENT sem vínculo de schoolId.
+// Qualquer `role` ou `schoolId` enviado pelo cliente é descartado pelo `.strip()`.
+export const RegisterInputSchema = z
+  .object({
+    name: z.string().trim().min(1, "Nome é obrigatório."),
+    email: z
+      .string()
+      .trim()
+      .email("Formato de e-mail inválido.")
+      .transform((val) => val.toLowerCase()),
+    password: z.string().min(6, "A senha deve ter pelo menos 6 caracteres."),
+  })
+  .strip();
+
+export type RegisterInput = z.input<typeof RegisterInputSchema>;
+
+export const CreateStaffInviteInputSchema = z.object({
   email: z
     .string()
     .trim()
     .email("Formato de e-mail inválido.")
     .transform((val) => val.toLowerCase()),
-  password: z.string().min(6, "A senha deve ter pelo menos 6 caracteres."),
-  role: RoleSchema.optional().default("STUDENT"),
-  schoolId: z.string().optional(),
+  role: z.enum(["TEACHER", "SCHOOL"]),
+  schoolId: z.string().trim().min(1, "O identificador da escola é obrigatório.").optional(),
+  expiresInHours: z.coerce.number().int().min(1).max(168).optional().default(48),
 });
 
-export type RegisterInput = z.input<typeof RegisterInputSchema>;
+export type CreateStaffInviteInput = z.input<typeof CreateStaffInviteInputSchema>;
+
+export const AcceptStaffInviteInputSchema = z.object({
+  token: z.string().trim().min(16, "Token de convite inválido."),
+  name: z.string().trim().min(2, "Informe seu nome completo."),
+  password: z.string().min(6, "A senha deve ter pelo menos 6 caracteres."),
+});
+
+export type AcceptStaffInviteInput = z.input<typeof AcceptStaffInviteInputSchema>;
+
+export const BootstrapAdminInputSchema = z.object({
+  name: z.string().trim().min(2, "Informe o nome do administrador."),
+  email: z
+    .string()
+    .trim()
+    .email("Formato de e-mail inválido.")
+    .transform((val) => val.toLowerCase()),
+  password: z.string().min(8, "A senha do administrador deve ter pelo menos 8 caracteres."),
+  bootstrapSecret: z.string().min(1, "O segredo de provisionamento é obrigatório."),
+});
+
+export type BootstrapAdminInput = z.input<typeof BootstrapAdminInputSchema>;
 
 export const LoginInputSchema = z.object({
   email: z

@@ -10,6 +10,35 @@ import { getJwtSecret } from "../config/security";
 
 export { JwtPayloadSchema, type JwtPayloadData } from "@minuto-enem/shared";
 
+interface CachedSessionState {
+  isActive: boolean;
+  tokenVersion: number;
+  expiresAt: number;
+}
+
+const SESSION_CACHE_TTL_MS = 30_000;
+const sessionStateCache = new Map<string, CachedSessionState>();
+
+/**
+ * Atualiza ou invalida o cache em memória de estado de sessão do usuário.
+ * Deve ser chamado imediatamente ao desativar conta, anonimizar/excluir ou revogar sessões.
+ */
+export function invalidateUserSessionsCache(
+  userId: string,
+  overrideState?: { isActive: boolean; tokenVersion: number }
+): void {
+  if (!userId) return;
+  if (overrideState) {
+    sessionStateCache.set(userId, {
+      isActive: overrideState.isActive,
+      tokenVersion: overrideState.tokenVersion,
+      expiresAt: Date.now() + SESSION_CACHE_TTL_MS,
+    });
+    return;
+  }
+  sessionStateCache.delete(userId);
+}
+
 // Extensão da tipagem do Express Request para incluir o usuário autenticado e escopo de tenant
 declare global {
   namespace Express {
@@ -60,6 +89,7 @@ export function auth(
     const decoded = jwt.verify(token, getJwtSecret()) as JwtPayloadData & {
       type?: string;
       schoolId?: string | null;
+      tokenVersion?: number;
     };
 
     // Impede o uso de Refresh Token para acessar endpoints protegidos de API
@@ -69,14 +99,61 @@ export function auth(
       });
     }
 
-    req.user = {
-      id: decoded.sub,
-      email: decoded.email,
-      role: decoded.role as Role,
-      schoolId: decoded.schoolId ?? null,
+    const attachAndContinue = () => {
+      req.user = {
+        id: decoded.sub,
+        email: decoded.email,
+        role: decoded.role as Role,
+        schoolId: decoded.schoolId ?? null,
+      };
+      return next();
     };
 
-    return next();
+    if (typeof decoded.tokenVersion === "number") {
+      const cached = sessionStateCache.get(decoded.sub);
+      if (cached && cached.expiresAt > Date.now()) {
+        if (!cached.isActive || cached.tokenVersion !== decoded.tokenVersion) {
+          return res.status(401).json({
+            error: "Sessão revogada ou conta desativada.",
+            code: "SESSION_REVOKED",
+          });
+        }
+        return attachAndContinue();
+      }
+
+      prisma.user
+        .findUnique({
+          where: { id: decoded.sub },
+          select: { isActive: true, tokenVersion: true },
+        })
+        .then((userState) => {
+          if (
+            !userState ||
+            !userState.isActive ||
+            userState.tokenVersion !== decoded.tokenVersion
+          ) {
+            return res.status(401).json({
+              error: "Sessão revogada ou conta desativada.",
+              code: "SESSION_REVOKED",
+            });
+          }
+
+          sessionStateCache.set(decoded.sub, {
+            isActive: userState.isActive,
+            tokenVersion: userState.tokenVersion,
+            expiresAt: Date.now() + SESSION_CACHE_TTL_MS,
+          });
+          return attachAndContinue();
+        })
+        .catch(() => {
+          return res.status(503).json({
+            error: "Não foi possível validar o estado da sessão.",
+          });
+        });
+      return;
+    }
+
+    return attachAndContinue();
   } catch (error) {
     if (error instanceof jwt.TokenExpiredError) {
       return res.status(401).json({

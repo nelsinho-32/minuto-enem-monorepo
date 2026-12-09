@@ -65,9 +65,15 @@ try {
         : mode === "all"
           ? [
               "src/__tests__/integration.e2e.test.ts",
+              "src/__tests__/sisu-catalog.e2e.test.ts",
+              "src/__tests__/p2-governance.e2e.test.ts",
               "src/__tests__/ai-agents.eval.test.ts",
             ]
-          : ["src/__tests__/integration.e2e.test.ts"];
+          : [
+              "src/__tests__/integration.e2e.test.ts",
+              "src/__tests__/sisu-catalog.e2e.test.ts",
+              "src/__tests__/p2-governance.e2e.test.ts",
+            ];
 
     const vitestRes = runNpx(["vitest", "run", ...testFiles], childEnv);
 

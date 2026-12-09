@@ -4,6 +4,8 @@ import { Role } from "@prisma/client";
 import { prisma } from "../lib/prisma";
 import { AppError } from "../errors/AppError";
 import { realtimeNotificationService } from "./realtime-notification.service";
+import { invalidateUserSessionsCache } from "../middlewares/auth.middleware";
+import { commercialService } from "./commercial.service";
 
 export interface BulkImportUserEntry {
   name: string;
@@ -151,6 +153,13 @@ export class SchoolOpsService {
 
       const role: Role = item.role === "TEACHER" ? Role.TEACHER : Role.STUDENT;
 
+      if (schoolId) {
+        await commercialService.enforceSchoolCapacityLimit(
+          schoolId,
+          role === Role.TEACHER ? "TEACHER" : "STUDENT"
+        );
+      }
+
       const created = await prisma.user.create({
         data: {
           name,
@@ -167,6 +176,21 @@ export class SchoolOpsService {
 
       createdUsers.push(created);
     }
+
+    await this.recordAuditLog({
+      schoolId,
+      actorId: params.requesterId,
+      action: "USERS_BULK_IMPORTED",
+      targetType: "SCHOOL",
+      targetId: schoolId,
+      details: {
+        totalProcessed: list.length,
+        createdCount: createdUsers.length,
+        skippedCount: skippedEmails.length,
+        errorCount: errors.length,
+        result: errors.length === 0 ? "SUCCESS" : "PARTIAL_SUCCESS",
+      },
+    });
 
     return {
       totalProcessed: list.length,
@@ -450,6 +474,7 @@ export class SchoolOpsService {
     schoolId?: string | null;
     targetUserId: string;
     isActive: boolean;
+    reason?: string;
   }) {
     if (!params.schoolId) {
       throw new AppError("Instituição escolar não identificada.", 400);
@@ -476,14 +501,23 @@ export class SchoolOpsService {
 
     const updated = await prisma.user.update({
       where: { id: target.id },
-      data: { isActive: Boolean(params.isActive) },
+      data: {
+        isActive: Boolean(params.isActive),
+        tokenVersion: { increment: 1 },
+      },
       select: {
         id: true,
         name: true,
         email: true,
         role: true,
         isActive: true,
+        tokenVersion: true,
       },
+    });
+
+    invalidateUserSessionsCache(updated.id, {
+      isActive: updated.isActive,
+      tokenVersion: updated.tokenVersion,
     });
 
     await this.recordAuditLog({
@@ -492,10 +526,23 @@ export class SchoolOpsService {
       action: params.isActive ? "USER_REACTIVATED" : "USER_DEACTIVATED",
       targetType: target.role,
       targetId: target.id,
-      details: { name: target.name, email: target.email, isActive: Boolean(params.isActive) },
+      details: {
+        name: target.name,
+        email: target.email,
+        isActive: Boolean(params.isActive),
+        reason: params.reason || null,
+        result: "SUCCESS",
+        revokedSessions: true,
+      },
     });
 
-    return updated;
+    return {
+      id: updated.id,
+      name: updated.name,
+      email: updated.email,
+      role: updated.role,
+      isActive: updated.isActive,
+    };
   }
 
   /**
@@ -506,6 +553,7 @@ export class SchoolOpsService {
     schoolId?: string | null;
     classroomId: string;
     newTeacherId: string;
+    reason?: string;
   }) {
     if (!params.schoolId) {
       throw new AppError("Instituição escolar não identificada.", 400);
@@ -577,6 +625,8 @@ export class SchoolOpsService {
         previousTeacherId,
         newTeacherId: newTeacher.id,
         newTeacherName: newTeacher.name,
+        reason: params.reason || null,
+        result: "SUCCESS",
       },
     });
 
@@ -592,6 +642,7 @@ export class SchoolOpsService {
     fromClassroomId: string;
     toClassroomId: string;
     studentIds: string[];
+    reason?: string;
   }) {
     if (!params.schoolId) {
       throw new AppError("Instituição escolar não identificada.", 400);
@@ -650,6 +701,9 @@ export class SchoolOpsService {
         toClassroomId: toRoom.id,
         toClassroomName: toRoom.name,
         movedCount: validIds.length,
+        studentIds: validIds,
+        reason: params.reason || null,
+        result: "SUCCESS",
       },
     });
 

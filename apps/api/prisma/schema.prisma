@@ -11,6 +11,7 @@ enum Role {
   SCHOOL
   TEACHER
   STUDENT
+  GUARDIAN
 }
 
 enum MaterialType {
@@ -61,14 +62,30 @@ enum AuthTokenPurpose {
 }
 
 enum QuestionReviewStatus {
+  DRAFT
   PENDING_REVIEW
   APPROVED
   REJECTED
+  RETIRED
+}
+
+enum InterventionStatus {
+  OPEN
+  IN_PROGRESS
+  CONTACTED
+  RESOLVED
+  DISMISSED
 }
 
 enum QuestionCalibrationStatus {
   OFFICIAL_INEP
   PEDAGOGICAL_ESTIMATE
+}
+
+enum ContentStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
 }
 
 model School {
@@ -84,10 +101,15 @@ model School {
   monthlyTutorCallsLimit    Int                 @default(1500)
   monthlyAnalystCallsLimit  Int                 @default(100)
   monthlyTokenBudget        Int                 @default(2000000)
+  maxStudents               Int                 @default(200)
+  maxTeachers               Int                 @default(25)
+  featureFlags              Json?               @default("{}")
+  contentReviewSettings     Json?               @default("{}")
   users                     User[]
   classrooms                Classroom[]
   announcements             Announcement[]
   institutionalExams        InstitutionalExam[]
+  staffInvites              StaffInvite[]
   createdAt                 DateTime            @default(now())
   updatedAt                 DateTime            @default(now()) @updatedAt
 
@@ -98,43 +120,49 @@ model School {
 }
 
 model User {
-  id                 String            @id @default(uuid())
-  name               String
-  email              String            @unique
-  password           String
-  role               Role              @default(STUDENT)
-  isActive           Boolean           @default(true)
-  emailVerified      Boolean           @default(false)
-  emailVerifiedAt    DateTime?
-  schoolId           String?
-  school             School?           @relation(fields: [schoolId], references: [id], onDelete: SetNull)
-  targetCourse       String?
-  targetInstitution  String?
-  targetModality     String?           @default("AC")
-  targetScore        Int?
-  triHistory         Json?             @default("[]")
-  dailyStudyGoalMinutes  Int           @default(60)
-  weeklyStudyGoalMinutes Int           @default(360)
-  xp                 Int               @default(0)
-  currentStreak      Int               @default(0)
-  longestStreak      Int               @default(0)
-  iceFreezes         Int               @default(0)
-  lastStudyDate      DateTime?
-  createdClassrooms  Classroom[]       @relation("TeacherClassrooms")
-  enrolledClassrooms Classroom[]       @relation("StudentClassrooms")
-  questionAttempts   QuestionAttempt[]
-  flashcardReviews   FlashcardReview[]
-  notes              Note[]
-  trailProgresses    TrailProgress[]
-  streakLogs         StreakLog[]
-  offlineSyncLogs    OfflineSyncLog[]
-  duelParticipations DuelPlayer[]
-  wonDuels           DuelMatch[]       @relation("DuelWinner")
-  taskSubmissions    TaskSubmission[]
-  announcements      Announcement[]
-  spacedRepetitions  SpacedRepetition[]
-  essaySubmissions   EssaySubmission[]
-  correctedEssays    EssaySubmission[] @relation("EssayCorrector")
+  id                        String                     @id @default(uuid())
+  name                      String
+  email                     String                     @unique
+  password                  String
+  role                      Role                       @default(STUDENT)
+  isActive                  Boolean                    @default(true)
+  tokenVersion              Int                        @default(0)
+  emailVerified             Boolean                    @default(false)
+  emailVerifiedAt           DateTime?
+  lgpdConsentAt             DateTime?
+  lgpdConsentPurpose        String?
+  isMinor                   Boolean                    @default(false)
+  guardianConsentAt         DateTime?
+  anonymizedAt              DateTime?
+  schoolId                  String?
+  school                    School?                    @relation(fields: [schoolId], references: [id], onDelete: SetNull)
+  targetCourse              String?
+  targetInstitution         String?
+  targetModality            String?                    @default("AC")
+  targetScore               Int?
+  triHistory                Json?                      @default("[]")
+  dailyStudyGoalMinutes     Int                        @default(60)
+  weeklyStudyGoalMinutes    Int                        @default(360)
+  xp                        Int                        @default(0)
+  currentStreak             Int                        @default(0)
+  longestStreak             Int                        @default(0)
+  iceFreezes                Int                        @default(0)
+  lastStudyDate             DateTime?
+  createdClassrooms         Classroom[]                @relation("TeacherClassrooms")
+  enrolledClassrooms        Classroom[]                @relation("StudentClassrooms")
+  questionAttempts          QuestionAttempt[]
+  flashcardReviews          FlashcardReview[]
+  notes                     Note[]
+  trailProgresses           TrailProgress[]
+  streakLogs                StreakLog[]
+  offlineSyncLogs           OfflineSyncLog[]
+  duelParticipations        DuelPlayer[]
+  wonDuels                  DuelMatch[]                @relation("DuelWinner")
+  taskSubmissions           TaskSubmission[]
+  announcements             Announcement[]
+  spacedRepetitions         SpacedRepetition[]
+  essaySubmissions          EssaySubmission[]
+  correctedEssays           EssaySubmission[]          @relation("EssayCorrector")
   chatRooms                 ChatRoom[]                 @relation("ChatRoomParticipants")
   sentChatMessages          ChatMessage[]              @relation("SentChatMessages")
   pushTokens                PushToken[]
@@ -149,7 +177,7 @@ model User {
   focusSessions             FocusSession[]
   authTokens                AuthToken[]
   createdAt                 DateTime                   @default(now())
-  updatedAt          DateTime          @default(now()) @updatedAt
+  updatedAt                 DateTime                   @default(now()) @updatedAt
 
   @@index([role])
   @@index([schoolId])
@@ -160,20 +188,20 @@ model User {
 }
 
 model Announcement {
-  id             String               @id @default(uuid())
-  schoolId       String
-  school         School               @relation(fields: [schoolId], references: [id], onDelete: Cascade)
-  title          String
-  content        String               @db.Text
-  targetAudience AnnouncementAudience @default(ALL)
+  id                 String               @id @default(uuid())
+  schoolId           String
+  school             School               @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  title              String
+  content            String               @db.Text
+  targetAudience     AnnouncementAudience @default(ALL)
   classroomId        String?
   classroom          Classroom?           @relation(fields: [classroomId], references: [id], onDelete: SetNull)
   scheduledFor       DateTime?
   notificationSentAt DateTime?
   authorId           String?
-  author         User?                @relation(fields: [authorId], references: [id], onDelete: SetNull)
-  createdAt      DateTime             @default(now())
-  updatedAt      DateTime             @default(now()) @updatedAt
+  author             User?                @relation(fields: [authorId], references: [id], onDelete: SetNull)
+  createdAt          DateTime             @default(now())
+  updatedAt          DateTime             @default(now()) @updatedAt
 
   @@index([schoolId])
   @@index([targetAudience])
@@ -183,21 +211,21 @@ model Announcement {
 }
 
 model Classroom {
-  id        String   @id @default(uuid())
-  name      String
-  code      String   @unique
-  schoolId  String?
-  school    School?  @relation(fields: [schoolId], references: [id], onDelete: SetNull)
-  teacherId String
-  teacher   User     @relation("TeacherClassrooms", fields: [teacherId], references: [id], onDelete: Cascade)
-  students  User[]   @relation("StudentClassrooms")
+  id                String             @id @default(uuid())
+  name              String
+  code              String             @unique
+  schoolId          String?
+  school            School?            @relation(fields: [schoolId], references: [id], onDelete: SetNull)
+  teacherId         String
+  teacher           User               @relation("TeacherClassrooms", fields: [teacherId], references: [id], onDelete: Cascade)
+  students          User[]             @relation("StudentClassrooms")
   tasks             Task[]
   lessons           Lesson[]
   announcements     Announcement[]
   questionFeedbacks QuestionFeedback[]
   chatRoom          ChatRoom?
-  createdAt DateTime @default(now())
-  updatedAt DateTime @default(now()) @updatedAt
+  createdAt         DateTime           @default(now())
+  updatedAt         DateTime           @default(now()) @updatedAt
 
   @@index([schoolId])
   @@index([teacherId])
@@ -215,29 +243,29 @@ model Class {
 }
 
 model Task {
-  id              String           @id @default(uuid())
-  title           String           @default("")
-  description     String?          @db.Text
-  topic           String
-  subjectId       String?
-  subject         Subject?         @relation(fields: [subjectId], references: [id], onDelete: SetNull)
-  topicId         String?
-  topicRef        Topic?           @relation(fields: [topicId], references: [id], onDelete: SetNull)
-  creationMode    String           @default("MANUAL_SELECTION") // "MANUAL_SELECTION" | "RANDOM_BY_TOPIC" | "CUSTOM_TEACHER_QUESTIONS" | "AI_GENERATED"
-  difficulty      String?          // "EASY" | "MEDIUM" | "HARD"
-  total           Int              @default(0)
-  questionIds     String[]         @default([])
-  customQuestions Json?
-  dueDate         DateTime?
-  status          String           @default("APPROVED") // "PENDING_APPROVAL" | "APPROVED" | "COMPLETED"
-  classId         String
-  classroomId     String?
-  classroom       Classroom?       @relation(fields: [classroomId], references: [id], onDelete: Cascade)
-  submissions     TaskSubmission[]
+  id               String            @id @default(uuid())
+  title            String            @default("")
+  description      String?           @db.Text
+  topic            String
+  subjectId        String?
+  subject          Subject?          @relation(fields: [subjectId], references: [id], onDelete: SetNull)
+  topicId          String?
+  topicRef         Topic?            @relation(fields: [topicId], references: [id], onDelete: SetNull)
+  creationMode     String            @default("MANUAL_SELECTION") // "MANUAL_SELECTION" | "RANDOM_BY_TOPIC" | "CUSTOM_TEACHER_QUESTIONS" | "AI_GENERATED"
+  difficulty       String? // "EASY" | "MEDIUM" | "HARD"
+  total            Int               @default(0)
+  questionIds      String[]          @default([])
+  customQuestions  Json?
+  dueDate          DateTime?
+  status           String            @default("APPROVED") // "PENDING_APPROVAL" | "APPROVED" | "COMPLETED"
+  classId          String
+  classroomId      String?
+  classroom        Classroom?        @relation(fields: [classroomId], references: [id], onDelete: Cascade)
+  submissions      TaskSubmission[]
   essaySubmissions EssaySubmission[]
-  attempts        QuestionAttempt[]
-  createdAt       DateTime         @default(now())
-  updatedAt       DateTime         @default(now()) @updatedAt
+  attempts         QuestionAttempt[]
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @default(now()) @updatedAt
 
   @@index([classroomId])
   @@index([subjectId])
@@ -278,18 +306,18 @@ model EssaySubmission {
   task            Task      @relation(fields: [taskId], references: [id], onDelete: Cascade)
   studentId       String
   student         User      @relation(fields: [studentId], references: [id], onDelete: Cascade)
-  imageUrl        String    // URL da foto da folha de redação no storage
+  imageUrl        String // URL da foto da folha de redação no storage
   status          String    @default("PENDING") // "PENDING" | "CORRECTED"
-  competency1     Int?      // 0 a 200
-  competency2     Int?      // 0 a 200
-  competency3     Int?      // 0 a 200
-  competency4     Int?      // 0 a 200
-  competency5     Int?      // 0 a 200
-  finalScore      Int?      // 0 a 1000 (soma de c1 a c5 gerada automaticamente)
+  competency1     Int? // 0 a 200
+  competency2     Int? // 0 a 200
+  competency3     Int? // 0 a 200
+  competency4     Int? // 0 a 200
+  competency5     Int? // 0 a 200
+  finalScore      Int? // 0 a 1000 (soma de c1 a c5 gerada automaticamente)
   generalFeedback String?   @db.Text
   annotations     Json?     @default("[]") // Marcações visuais sobre a foto da redação
   aiStatus        String?   @default("IDLE") // "IDLE" | "PROCESSING" | "COMPLETED" | "ERROR"
-  aiDraftFeedback Json?     // Sugestão estruturada da IA (HITL) sem sobrescrever a nota oficial do professor
+  aiDraftFeedback Json? // Sugestão estruturada da IA (HITL) sem sobrescrever a nota oficial do professor
   aiGradedAt      DateTime?
   correctedById   String?
   correctedBy     User?     @relation("EssayCorrector", fields: [correctedById], references: [id], onDelete: SetNull)
@@ -363,22 +391,22 @@ model TrailProgress {
 }
 
 model Question {
-  id               String            @id @default(uuid())
-  year             Int
-  area             String
-  subject          String
-  topic            String?
-  subjectId        String?
-  subjectRef       Subject?          @relation(fields: [subjectId], references: [id], onDelete: SetNull)
-  topicId          String?
-  topicRef         Topic?            @relation(fields: [topicId], references: [id], onDelete: SetNull)
-  lessonId         String?
-  lesson           Lesson?           @relation(fields: [lessonId], references: [id], onDelete: SetNull)
-  difficulty       String?
+  id                  String                    @id @default(uuid())
+  year                Int
+  area                String
+  subject             String
+  topic               String?
+  subjectId           String?
+  subjectRef          Subject?                  @relation(fields: [subjectId], references: [id], onDelete: SetNull)
+  topicId             String?
+  topicRef            Topic?                    @relation(fields: [topicId], references: [id], onDelete: SetNull)
+  lessonId            String?
+  lesson              Lesson?                   @relation(fields: [lessonId], references: [id], onDelete: SetNull)
+  difficulty          String?
   estimatedDifficulty String?
-  text             String            @db.Text
-  options          Json
-  correctAnswer    Int
+  text                String                    @db.Text
+  options             Json
+  correctAnswer       Int
   explanation         String?                   @db.Text
   errorRate           Float?
   paramA              Float?
@@ -387,26 +415,28 @@ model Question {
   questionNumber      String?
   sourceReference     String?
   applicationType     QuestionApplicationType   @default(REGULAR)
-  calibrationStatus   QuestionCalibrationStatus @default(OFFICIAL_INEP)
+  calibrationStatus   QuestionCalibrationStatus @default(PEDAGOGICAL_ESTIMATE)
   calibratedAt        DateTime?
   reviewStatus        QuestionReviewStatus      @default(APPROVED)
   reviewedById        String?
   reviewedAt          DateTime?
   reviewNotes         String?                   @db.Text
   isAnnulled          Boolean                   @default(false)
-  hasRealStatement    Boolean                 @default(true)
+  hasRealStatement    Boolean                   @default(true)
   nationalAccuracyPct Float?
   testletGroupId      String?
-  isCustom            Boolean                 @default(false)
+  isCustom            Boolean                   @default(false)
+  isAiGenerated       Boolean                   @default(false)
   authorId            String?
-  author              User?                   @relation("AuthoredQuestions", fields: [authorId], references: [id], onDelete: SetNull)
+  author              User?                     @relation("AuthoredQuestions", fields: [authorId], references: [id], onDelete: SetNull)
   schoolId            String?
   attempts            QuestionAttempt[]
   flashcardReviews    FlashcardReview[]
   spacedRepetitions   SpacedRepetition[]
   questionFeedbacks   QuestionFeedback[]
-  createdAt           DateTime                @default(now())
-  updatedAt           DateTime                @default(now()) @updatedAt
+  revisions           QuestionRevisionLog[]
+  createdAt           DateTime                  @default(now())
+  updatedAt           DateTime                  @default(now()) @updatedAt
 
   @@index([subject])
   @@index([subjectId])
@@ -456,20 +486,20 @@ model QuestionAttempt {
 }
 
 model OfflineSyncLog {
-  id               String            @id @default(uuid())
-  idempotencyKey   String            @unique
-  userId           String
-  status           String            @default("SYNCED") // "PENDING" | "SYNCED" | "FAILED"
-  itemsCount       Int               @default(1)
-  payload          Json?
-  errorMessage     String?
-  clientAnsweredAt DateTime?
-  clientVersion    Int               @default(1)
-  conflictResolved Boolean           @default(false)
+  id                 String            @id @default(uuid())
+  idempotencyKey     String            @unique
+  userId             String
+  status             String            @default("SYNCED") // "PENDING" | "SYNCED" | "FAILED"
+  itemsCount         Int               @default(1)
+  payload            Json?
+  errorMessage       String?
+  clientAnsweredAt   DateTime?
+  clientVersion      Int               @default(1)
+  conflictResolved   Boolean           @default(false)
   resolutionStrategy String?
-  syncedAt         DateTime          @default(now())
-  createdAt        DateTime          @default(now())
-  attempts         QuestionAttempt[]
+  syncedAt           DateTime          @default(now())
+  createdAt          DateTime          @default(now())
+  attempts           QuestionAttempt[]
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
@@ -480,20 +510,25 @@ model OfflineSyncLog {
 }
 
 model Subject {
-  id        String     @id @default(uuid())
-  name      String
-  slug      String     @unique
-  icon      String     @default("book")
-  topics    Topic[]
-  lessons   Lesson[]
-  questions Question[]
-  trails    Trail[]
-  tasks     Task[]
+  id                String             @id @default(uuid())
+  name              String
+  slug              String             @unique
+  icon              String             @default("book")
+  contentStatus     ContentStatus      @default(PUBLISHED)
+  draftData         Json?
+  sortOrder         Int                @default(0)
+  publishedAt       DateTime?
+  topics            Topic[]
+  lessons           Lesson[]
+  questions         Question[]
+  trails            Trail[]
+  tasks             Task[]
   spacedRepetitions SpacedRepetition[]
-  createdAt DateTime   @default(now())
-  updatedAt DateTime   @default(now()) @updatedAt
+  createdAt         DateTime           @default(now())
+  updatedAt         DateTime           @default(now()) @updatedAt
 
   @@index([slug])
+  @@index([contentStatus, sortOrder])
 }
 
 model Topic {
@@ -506,6 +541,11 @@ model Topic {
   isEmerging    Boolean       @default(false)
   studyCycle    Int?
   prerequisites String[]      @default([])
+  contentStatus ContentStatus @default(PUBLISHED)
+  draftData     Json?
+  sortOrder     Int           @default(0)
+  publishedAt   DateTime?
+  seedKey       String?
   subjectId     String
   subject       Subject       @relation(fields: [subjectId], references: [id], onDelete: Cascade)
   lessons       Lesson[]
@@ -520,34 +560,44 @@ model Topic {
   @@index([name])
   @@index([priorityTier])
   @@index([ipeScore])
+  @@index([subjectId, contentStatus, sortOrder])
+  @@index([seedKey])
 }
 
 model Lesson {
-  id          String       @id @default(uuid())
-  title       String
-  type        MaterialType @default(ARTICLE)
-  description String?      @db.Text
-  content     String       @db.Text
-  fileUrl     String?
-  youtubeUrl  String?
-  videos      String[]     @default([]) // Array nativo para os vídeos
-  references  String[]     @default([]) // Array nativo para os livros
-  subjectId   String?
-  subject     Subject?     @relation(fields: [subjectId], references: [id], onDelete: SetNull)
-  topicId     String?
-  topic       Topic?       @relation(fields: [topicId], references: [id], onDelete: SetNull)
-  classroomId String?
-  classroom   Classroom?   @relation(fields: [classroomId], references: [id], onDelete: Cascade)
-  questions   Question[]
-  notes       Note[]
-  createdAt   DateTime     @default(now())
-  updatedAt   DateTime     @default(now()) @updatedAt
+  id            String        @id @default(uuid())
+  title         String
+  type          MaterialType  @default(ARTICLE)
+  description   String?       @db.Text
+  content       String        @db.Text
+  fileUrl       String?
+  youtubeUrl    String?
+  videos        String[]      @default([]) // Array nativo para os vídeos
+  references    String[]      @default([]) // Array nativo para os livros
+  contentStatus ContentStatus @default(PUBLISHED)
+  draftData     Json?
+  sortOrder     Int           @default(0)
+  publishedAt   DateTime?
+  seedKey       String?
+  subjectId     String?
+  subject       Subject?      @relation(fields: [subjectId], references: [id], onDelete: SetNull)
+  topicId       String?
+  topic         Topic?        @relation(fields: [topicId], references: [id], onDelete: SetNull)
+  classroomId   String?
+  classroom     Classroom?    @relation(fields: [classroomId], references: [id], onDelete: Cascade)
+  questions     Question[]
+  notes         Note[]
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @default(now()) @updatedAt
 
   @@index([subjectId])
   @@index([topicId])
   @@index([classroomId])
   @@index([type])
   @@index([title])
+  @@index([subjectId, contentStatus, sortOrder])
+  @@index([topicId, contentStatus, sortOrder])
+  @@index([seedKey])
 }
 
 model FlashcardReview {
@@ -577,12 +627,12 @@ model SpacedRepetition {
   subjectId      String?
   errorRootCause ErrorRootCause?
   interval       Int             @default(0) // Intervalo em dias
-  repetitions    Int       @default(0) // Contagem de repetições bem-sucedidas consecutivas
-  easinessFactor Float     @default(2.5) // Fator de facilidade SM-2 (padrão 2.5)
-  nextReviewDate DateTime  @default(now()) // Próxima data de revisão calculada pelo SM-2
+  repetitions    Int             @default(0) // Contagem de repetições bem-sucedidas consecutivas
+  easinessFactor Float           @default(2.5) // Fator de facilidade SM-2 (padrão 2.5)
+  nextReviewDate DateTime        @default(now()) // Próxima data de revisão calculada pelo SM-2
   lastReviewedAt DateTime?
-  createdAt      DateTime  @default(now())
-  updatedAt      DateTime  @updatedAt
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
 
   user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   question Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
@@ -602,7 +652,7 @@ model StreakLog {
   status         String   @default("COMPLETED") // "COMPLETED" | "FROZEN" | "BROKEN"
   streakCount    Int      @default(0)
   iceFreezesLeft Int      @default(0)
-  activityType   String?  // "LESSON" | "QUESTION" | "DUEL" | "LOGIN_FREEZE"
+  activityType   String? // "LESSON" | "QUESTION" | "DUEL" | "LOGIN_FREEZE"
   createdAt      DateTime @default(now())
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
@@ -614,18 +664,18 @@ model StreakLog {
 }
 
 model DuelMatch {
-  id             String       @id @default(uuid())
-  matchId        String       @unique // ex: "duel_a8f3b9c1"
+  id             String    @id @default(uuid())
+  matchId        String    @unique // ex: "duel_a8f3b9c1"
   subject        String?
-  status         String       @default("FINISHED") // "WAITING" | "IN_PROGRESS" | "FINISHED" | "CANCELLED"
+  status         String    @default("FINISHED") // "WAITING" | "IN_PROGRESS" | "FINISHED" | "CANCELLED"
   winnerId       String?
-  isDraw         Boolean      @default(false)
-  totalQuestions Int          @default(5)
-  questionIds    String[]     @default([])
-  startedAt      DateTime     @default(now())
+  isDraw         Boolean   @default(false)
+  totalQuestions Int       @default(5)
+  questionIds    String[]  @default([])
+  startedAt      DateTime  @default(now())
   finishedAt     DateTime?
-  createdAt      DateTime     @default(now())
-  updatedAt      DateTime     @default(now()) @updatedAt
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @default(now()) @updatedAt
 
   winner  User?        @relation("DuelWinner", fields: [winnerId], references: [id], onDelete: SetNull)
   players DuelPlayer[]
@@ -637,15 +687,15 @@ model DuelMatch {
 }
 
 model DuelPlayer {
-  id           String    @id @default(uuid())
+  id           String   @id @default(uuid())
   duelMatchId  String
   userId       String
-  score        Float     @default(0)
-  correctCount Int       @default(0)
-  xpEarned     Int       @default(0)
+  score        Float    @default(0)
+  correctCount Int      @default(0)
+  xpEarned     Int      @default(0)
   triScore     Float?
-  answers      Json?     // Lista detalhada de respostas e tempos do jogador no duelo
-  createdAt    DateTime  @default(now())
+  answers      Json? // Lista detalhada de respostas e tempos do jogador no duelo
+  createdAt    DateTime @default(now())
 
   duelMatch DuelMatch @relation(fields: [duelMatchId], references: [id], onDelete: Cascade)
   user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
@@ -736,7 +786,7 @@ model StudyPlanItem {
   id              String    @id @default(uuid())
   userId          String
   user            User      @relation(fields: [userId], references: [id], onDelete: Cascade)
-  dayOfWeek       Int       // 1=Segunda .. 7=Domingo
+  dayOfWeek       Int // 1=Segunda .. 7=Domingo
   slotOrder       Int       @default(0)
   subject         String
   area            String
@@ -745,7 +795,7 @@ model StudyPlanItem {
   activityType    String    @default("QUESTIONS") // LESSON | QUESTIONS | SM2 | ESSAY | SIMULADO
   completed       Boolean   @default(false)
   completedAt     DateTime?
-  weekStart       String    // YYYY-MM-DD (segunda-feira da semana)
+  weekStart       String // YYYY-MM-DD (segunda-feira da semana)
   createdAt       DateTime  @default(now())
   updatedAt       DateTime  @updatedAt
 
@@ -876,7 +926,8 @@ model SisuCutoffOverride {
   courseSlug       String
   modality         String   @default("AC")
   cutoffScore      Int
-  referenceEdition String   @default("SISU 2026")
+  referenceEdition String
+  sourceUrl        String?
   updatedById      String?
   updatedAt        DateTime @updatedAt
   createdAt        DateTime @default(now())
@@ -884,6 +935,38 @@ model SisuCutoffOverride {
   @@unique([institution, courseSlug, modality])
   @@index([institution])
   @@index([courseSlug])
+}
+
+model SisuCutoffHistory {
+  id                 String   @id @default(uuid())
+  editionYear        Int
+  entryKey           String
+  institutionCode    String
+  institutionName    String
+  institutionAcronym String
+  campus             String
+  city               String
+  state              String
+  courseCode         String
+  courseName         String
+  degree             String
+  shift              String
+  competitionType    String
+  competitionCode    String
+  competitionName    String
+  competitionKey     String
+  bonusPercent       Float
+  registrations      Int?
+  cutoffScore        Float
+  sourceUrl          String
+  importedAt         DateTime @default(now())
+
+  @@unique([editionYear, entryKey])
+  @@index([editionYear])
+  @@index([institutionAcronym])
+  @@index([state])
+  @@index([courseName])
+  @@index([competitionKey])
 }
 
 model FocusSession {
@@ -968,5 +1051,111 @@ model AuthToken {
   createdAt DateTime         @default(now())
 
   @@index([userId, purpose])
+  @@index([expiresAt])
+}
+
+model StaffInvite {
+  id          String    @id @default(uuid())
+  email       String
+  role        Role
+  schoolId    String
+  school      School    @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  tokenHash   String    @unique
+  invitedById String?
+  expiresAt   DateTime
+  usedAt      DateTime?
+  createdAt   DateTime  @default(now())
+
+  @@index([email, schoolId])
+  @@index([expiresAt])
+}
+
+model QuestionRevisionLog {
+  id             String                @id @default(uuid())
+  questionId     String
+  question       Question              @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  actorId        String
+  previousStatus QuestionReviewStatus?
+  newStatus      QuestionReviewStatus
+  changeSummary  String                @db.Text
+  snapshot       Json?
+  createdAt      DateTime              @default(now())
+
+  @@index([questionId, createdAt])
+}
+
+model InterventionCase {
+  id               String             @id @default(uuid())
+  schoolId         String
+  classroomId      String?
+  studentId        String
+  assignedToId     String?
+  createdById      String?
+  signalType       String
+  signalSummary    String             @db.Text
+  signalSource     String             @default("AUTOMATIC_SIGNAL")
+  educatorDecision String?
+  suggestedAction  String?
+  dueDate          DateTime?
+  status           InterventionStatus @default(OPEN)
+  outcomeSummary   String?            @db.Text
+  resolvedAt       DateTime?
+  notes            InterventionNote[]
+  createdAt        DateTime           @default(now())
+  updatedAt        DateTime           @updatedAt
+
+  @@index([schoolId, status])
+  @@index([classroomId, status])
+  @@index([studentId])
+  @@index([assignedToId])
+}
+
+model InterventionNote {
+  id                String           @id @default(uuid())
+  caseId            String
+  interventionCase  InterventionCase @relation(fields: [caseId], references: [id], onDelete: Cascade)
+  authorId          String
+  entryType         String           @default("CONTACT") // CONTACT | REINFORCEMENT | OUTCOME | STATUS_CHANGE
+  content           String           @db.Text
+  recommendedTaskId String?
+  createdAt         DateTime         @default(now())
+
+  @@index([caseId, createdAt])
+}
+
+model GuardianLink {
+  id               String    @id @default(uuid())
+  guardianId       String
+  studentId        String
+  schoolId         String?
+  relationship     String    @default("RESPONSAVEL")
+  status           String    @default("ACTIVE") // ACTIVE | REVOKED
+  allowEssays      Boolean   @default(false)
+  allowMessages    Boolean   @default(false)
+  grantedById      String?
+  revokedById      String?
+  revokedAt        DateTime?
+  revocationReason String?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  @@unique([guardianId, studentId])
+  @@index([guardianId, status])
+  @@index([studentId, status])
+  @@index([schoolId])
+}
+
+model SupportAccessGrant {
+  id            String    @id @default(uuid())
+  schoolId      String
+  supportUserId String
+  grantedById   String
+  reason        String    @db.Text
+  scope         String    @default("READ_ONLY_DIAGNOSTIC")
+  expiresAt     DateTime
+  revokedAt     DateTime?
+  createdAt     DateTime  @default(now())
+
+  @@index([schoolId, supportUserId])
   @@index([expiresAt])
 }

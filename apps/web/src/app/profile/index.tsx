@@ -154,10 +154,10 @@ export default function ProfileScreen() {
   // Modal de edição de meta e curso do ENEM
   const [showGoalModal, setShowGoalModal] = useState(false);
   const [showSisuPicker, setShowSisuPicker] = useState(false);
-  const [draftCourse, setDraftCourse] = useState(targetCourse || 'Medicina');
-  const [draftInstitution, setDraftInstitution] = useState(targetInstitution || 'USP');
-  const [draftModality, setDraftModality] = useState(targetModality || 'AC');
-  const [draftScore, setDraftScore] = useState(String(targetScore || 836));
+  const [draftCourse, setDraftCourse] = useState(targetCourse);
+  const [draftInstitution, setDraftInstitution] = useState(targetInstitution);
+  const [draftModality, setDraftModality] = useState(targetModality);
+  const [draftScore, setDraftScore] = useState(targetScore ? String(targetScore) : '');
   const [draftBio, setDraftBio] = useState(bio || 'Focado na aprovação no ENEM!');
 
   // Tema opcional (Claro / Escuro / Sistema) + Pacote Offline
@@ -314,10 +314,10 @@ export default function ProfileScreen() {
   const initials = useMemo(() => getInitials(displayName), [displayName]);
   const league = useMemo(() => getLeagueByXp(userXp), [userXp]);
 
-  const goalProgressPercent = useMemo(() => {
-    const goal = Math.max(targetScore || 750, 400);
-    return Math.min(100, Math.max(10, Math.round((triEstimate / goal) * 100)));
-  }, [triEstimate, targetScore]);
+  const hasPersonalGoal = Boolean(targetCourse && targetScore > 0);
+  const goalProgressPercent = hasPersonalGoal
+    ? Math.min(100, Math.max(10, Math.round((triEstimate / Math.max(targetScore, 400)) * 100)))
+    : 0;
 
   // Conquistas (Medalhas)
   const badges = useMemo(() => {
@@ -454,12 +454,13 @@ export default function ProfileScreen() {
   };
 
   const handleSaveGoals = async () => {
-    const parsedScore = Math.min(
-      1000,
-      Math.max(400, Number(draftScore) || 750)
-    );
-    const nextCourse = draftCourse.trim() || 'Medicina';
-    const nextInst = draftInstitution.trim() || 'USP';
+    const parsedScore = Number(draftScore);
+    const nextCourse = draftCourse.trim();
+    const nextInst = draftInstitution.trim();
+    if (!nextCourse || !nextInst || !Number.isFinite(parsedScore) || parsedScore < 300 || parsedScore > 1000) {
+      Alert.alert('Meta incompleta', 'Informe curso, instituição e uma meta de nota entre 300 e 1000.');
+      return;
+    }
     const nextModality = draftModality || 'AC';
     setProfileMeta({
       targetCourse: nextCourse,
@@ -839,10 +840,12 @@ export default function ProfileScreen() {
               </View>
               <View style={{ flex: 1 }}>
                 <Text style={[styles.goalCardTitle, { color: theme.text }]}>
-                  Foco ENEM: {targetCourse || 'Medicina'} {targetInstitution ? `• ${targetInstitution}` : ''}
+                  Foco ENEM: {targetCourse || 'Não definido'} {targetInstitution ? `• ${targetInstitution}` : ''}
                 </Text>
                 <Text style={[styles.goalCardSub, { color: theme.textMuted }]}>
-                  Corte ({targetModality || 'AC'}): {targetScore || 780} pts • Atual: {triEstimate} pts
+                  {targetScore > 0
+                    ? `Meta pessoal (${targetModality || 'AC'}): ${targetScore} pts • Atual: ${triEstimate} pts`
+                    : `Sem meta de nota definida • Atual: ${triEstimate} pts`}
                 </Text>
               </View>
             </View>
@@ -850,10 +853,8 @@ export default function ProfileScreen() {
             <TouchableOpacity
               style={styles.editGoalBtn}
               onPress={() => {
-                setDraftCourse(targetCourse || 'Medicina');
-                setDraftInstitution(targetInstitution || 'USP');
-                setDraftModality(targetModality || 'AC');
-                setDraftScore(String(targetScore || 780));
+                setDraftCourse(targetCourse); setDraftInstitution(targetInstitution); setDraftModality(targetModality);
+                setDraftScore(targetScore > 0 ? String(targetScore) : '');
                 setDraftBio(bio || 'Focado na aprovação no ENEM!');
                 setShowGoalModal(true);
               }}
@@ -863,25 +864,21 @@ export default function ProfileScreen() {
             </TouchableOpacity>
           </View>
 
-          <View style={styles.goalProgressBarBg}>
-            <View
-              style={[
-                styles.goalProgressBarFill,
-                { width: `${goalProgressPercent}%` },
-              ]}
-            />
-          </View>
-          <Text style={styles.goalProgressHint}>
-            Você já atingiu {goalProgressPercent}% da sua meta de nota TRI para{' '}
-            {targetCourse || 'seu curso'}!
-          </Text>
+          <Text style={styles.goalProgressHint}>{hasPersonalGoal
+            ? `Você já atingiu ${goalProgressPercent}% da sua meta pessoal para ${targetCourse}.`
+            : 'Defina uma meta pessoal ou selecione um curso com nota de corte e fonte cadastradas.'}</Text>
+          {hasPersonalGoal && (
+            <View style={styles.goalProgressBarBg}>
+              <View style={[styles.goalProgressBarFill, { width: `${goalProgressPercent}%` }]} />
+            </View>
+          )}
         </View>
 
         {/* 2B. CURVA HISTÓRICA DE EVOLUÇÃO TRI */}
         <TriHistoryChart
           history={triHistory || []}
-          targetScore={targetScore || 780}
-          targetCourse={targetCourse || 'Medicina'}
+          targetScore={targetScore}
+          targetCourse={targetCourse}
           targetInstitution={targetInstitution}
         />
 
@@ -1215,7 +1212,7 @@ export default function ProfileScreen() {
             >
               <FontAwesome5 name="university" size={14} color="#1D4ED8" />
               <Text style={{ color: '#1D4ED8', fontWeight: '800', fontSize: 13 }}>
-                Buscar Curso e Universidade no SISU (com Nota de Corte)
+                Buscar curso com nota de corte e fonte cadastradas
               </Text>
             </TouchableOpacity>
 
@@ -1263,7 +1260,7 @@ export default function ProfileScreen() {
               ))}
             </ScrollView>
 
-            <Text style={styles.inputLabel}>Meta de Nota TRI (400 a 1000)</Text>
+            <Text style={styles.inputLabel}>Meta pessoal de nota (300 a 1000)</Text>
             <TextInput
               style={styles.textInput}
               value={draftScore}
@@ -1313,8 +1310,8 @@ export default function ProfileScreen() {
         onSelect={(entry) => {
           setDraftCourse(entry.course);
           setDraftInstitution(entry.institution);
-          setDraftModality(entry.modalityCode || 'AC');
-          setDraftScore(String(entry.cutoffScore));
+          setDraftModality(entry.modality);
+          setDraftScore(String(entry.baseCutoffScore ?? entry.cutoffScore));
         }}
       />
     </SafeAreaView>

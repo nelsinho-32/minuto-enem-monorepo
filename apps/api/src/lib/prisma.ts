@@ -24,6 +24,7 @@ function extractTargetSchema(rawUrl?: string): string {
 }
 
 const targetSchema = extractTargetSchema(connectionString);
+export const databaseSchema = targetSchema;
 export const pgPool = new Pool({ connectionString });
 const adapter = new PrismaPg(pgPool, { schema: targetSchema });
 

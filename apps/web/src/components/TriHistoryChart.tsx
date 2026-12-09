@@ -58,6 +58,7 @@ export function TriHistoryChart({
     98,
     Math.max(5, ((targetScore - minVal) / (maxVal - minVal)) * 100)
   );
+  const hasTarget = targetScore > 0;
 
   const alertDetected = Boolean(coherenceAlert?.detected);
   const alertTitle = coherenceAlert
@@ -88,14 +89,16 @@ export function TriHistoryChart({
         <FontAwesome5 name="chart-line" size={14} color={theme.primary} />
         <View style={{ flex: 1 }}>
           <Text style={[styles.title, { color: theme.text }]}>
-            {points.length > 0
+            {points.length > 0 && hasTarget
               ? `Curva Histórica TRI vs Meta (${targetScore} pts)`
               : 'Evolução Histórica da Nota TRI'}
           </Text>
           <Text style={{ fontSize: 11.5, color: theme.textMuted }}>
             {points.length > 0
-              ? `${targetCourse} ${targetInstitution ? `• ${targetInstitution}` : ''} — últimos ${points.length} simulados`
-              : `Complete simulados para comparar sua evolução à nota de corte de ${targetCourse} (${targetScore} pts).`}
+              ? `${hasTarget ? `${targetCourse} ${targetInstitution ? `• ${targetInstitution}` : ''} — ` : ''}últimos ${points.length} simulados`
+              : hasTarget
+                ? `Complete simulados para comparar sua evolução à sua meta pessoal de ${targetScore} pts.`
+                : 'Complete simulados para acompanhar sua evolução.'}
           </Text>
         </View>
       </View>
@@ -103,11 +106,13 @@ export function TriHistoryChart({
       {points.length > 0 && (
         <View style={styles.chartArea}>
           {/* Linha de referência da Nota de Corte */}
-          <View style={[styles.cutoffLine, { bottom: `${targetPct}%` as any }]}>
-            <View style={styles.cutoffPill}>
-              <Text style={styles.cutoffPillText}>Corte {targetScore}</Text>
+          {hasTarget && (
+            <View style={[styles.cutoffLine, { bottom: `${targetPct}%` as any }]}>
+              <View style={styles.cutoffPill}>
+                <Text style={styles.cutoffPillText}>Meta {targetScore}</Text>
+              </View>
             </View>
-          </View>
+          )}
 
           <View style={styles.barsRow}>
             {points.map((pt, idx) => {
@@ -115,7 +120,7 @@ export function TriHistoryChart({
                 100,
                 Math.max(8, ((pt.score - minVal) / (maxVal - minVal)) * 100)
               );
-              const reached = pt.score >= targetScore;
+              const reached = hasTarget && pt.score >= targetScore;
               const shortDate = new Date(pt.date).toLocaleDateString('pt-BR', {
                 day: '2-digit',
                 month: '2-digit',

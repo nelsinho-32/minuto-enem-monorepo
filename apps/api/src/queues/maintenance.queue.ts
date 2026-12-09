@@ -4,6 +4,7 @@ import { withDistributedLock } from "../lib/distributed-lock";
 import { recoverStaleProcessingEssays } from "./essay-pregrade.queue";
 import { announcementService } from "../services/announcement.service";
 import { streakService } from "../services/streak.service";
+import { refreshSisuCutoffHistory } from "../services/sisu-cutoff-import.service";
 import { purgeOrphanStoredFiles } from "../services/storage.service";
 
 export const MAINTENANCE_QUEUE_NAME = "system-maintenance-queue";
@@ -12,7 +13,8 @@ export type MaintenanceJobType =
   | "recover-stale-essays"
   | "dispatch-scheduled-announcements"
   | "process-daily-streak-inactivity"
-  | "purge-orphan-uploads";
+  | "purge-orphan-uploads"
+  | "refresh-sisu-cutoff-history";
 
 export interface MaintenanceJobPayload {
   type: MaintenanceJobType;
@@ -50,6 +52,12 @@ const JOB_SPECS: MaintenanceJobSpec[] = [
     lockTtlMs: 5 * 60_000,
     runOnStartup: false,
   },
+  {
+    type: "refresh-sisu-cutoff-history",
+    everyMs: 24 * 60 * 60_000,
+    lockTtlMs: 30 * 60_000,
+    runOnStartup: true,
+  },
 ];
 
 let maintenanceQueue: Queue<MaintenanceJobPayload> | null = null;
@@ -80,6 +88,13 @@ export async function executeMaintenanceJob(
       case "purge-orphan-uploads":
         await purgeOrphanStoredFiles();
         break;
+      case "refresh-sisu-cutoff-history": {
+        const result = await refreshSisuCutoffHistory();
+        console.info(
+          `[SISU Import] ${result.recordsImported} registros em ${result.reportsImported} relatórios (${result.years.join(", ")}).`
+        );
+        break;
+      }
     }
   });
 }
@@ -98,7 +113,9 @@ export async function startMaintenanceScheduler(options?: {
   // Executa jobs marcados como runOnStartup (com lock distribuído)
   for (const spec of JOB_SPECS) {
     if (spec.runOnStartup && runWorker) {
-      void executeMaintenanceJob(spec.type).catch(() => {});
+      void executeMaintenanceJob(spec.type).catch((error) => {
+        console.error(`[Maintenance Startup Error][${spec.type}]:`, error);
+      });
     }
   }
 
@@ -150,6 +167,12 @@ export async function startMaintenanceScheduler(options?: {
             concurrency: 1,
           }
         );
+        maintenanceWorker.on("failed", (job, error) => {
+          console.error(
+            `[Maintenance Job Failed][${job?.data.type ?? "unknown"}]:`,
+            error
+          );
+        });
       }
 
       return { mode: "bullmq" };

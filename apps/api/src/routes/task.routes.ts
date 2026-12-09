@@ -2,6 +2,7 @@ import { Router } from "express";
 import { taskController } from "../controllers/task.controller";
 import { essayController } from "../controllers/essay.controller";
 import { auth } from "../middlewares/auth.middleware";
+import { requireCapability } from "../middlewares/authorization.middleware";
 import { uploadEssayImageMiddleware } from "../middlewares/upload.middleware";
 
 const taskRoutes = Router();
@@ -27,33 +28,52 @@ taskRoutes.get("/classroom/:classId", (req, res) =>
 );
 
 // Conclusão/entrega de tarefa pelo aluno (POST /tasks/:taskId/submit)
-taskRoutes.post("/:taskId/submit", (req, res) =>
-  taskController.submit(req, res)
+taskRoutes.post(
+  "/:taskId/submit",
+  requireCapability("task.submit"),
+  (req, res) => taskController.submit(req, res)
 );
 
 // Cobrança rápida em 1 clique apenas para alunos pendentes (Professor/Escola)
-taskRoutes.post("/:taskId/remind-pending", (req, res) =>
-  taskController.remindPending(req, res)
+taskRoutes.post(
+  "/:taskId/remind-pending",
+  requireCapability("task.manage"),
+  (req, res) => taskController.remindPending(req, res)
 );
 
 // Clonagem de lista/tarefa para outra turma (Professor/Escola)
-taskRoutes.post("/:taskId/clone", (req, res) =>
-  taskController.clone(req, res)
+taskRoutes.post(
+  "/:taskId/clone",
+  requireCapability("task.create"),
+  (req, res) => taskController.clone(req, res)
 );
 
 // Envio de redação da Oficina Nota 1000 vinculado à tarefa
-taskRoutes.post("/:taskId/essay", uploadEssayImageMiddleware, (req, res) =>
-  essayController.submit(req, res)
+taskRoutes.post(
+  "/:taskId/essay",
+  requireCapability("essay.submit"),
+  uploadEssayImageMiddleware,
+  (req, res) => essayController.submit(req, res)
 );
-taskRoutes.get("/:taskId/my-essay", (req, res) =>
-  essayController.getMyEssay(req, res)
+taskRoutes.get(
+  "/:taskId/my-essay",
+  requireCapability("essay.read"),
+  (req, res) => essayController.getMyEssay(req, res)
 );
 
 // Busca, criação, edição e exclusão de tarefa
 taskRoutes.get("/:id", (req, res) => taskController.getById(req, res));
-taskRoutes.post("/", (req, res) => taskController.create(req, res));
-taskRoutes.put("/:id", (req, res) => taskController.update(req, res));
-taskRoutes.patch("/:id", (req, res) => taskController.update(req, res));
-taskRoutes.delete("/:id", (req, res) => taskController.delete(req, res));
+taskRoutes.post("/", requireCapability("task.create"), (req, res) =>
+  taskController.create(req, res)
+);
+taskRoutes.put("/:id", requireCapability("task.manage"), (req, res) =>
+  taskController.update(req, res)
+);
+taskRoutes.patch("/:id", requireCapability("task.manage"), (req, res) =>
+  taskController.update(req, res)
+);
+taskRoutes.delete("/:id", requireCapability("task.manage"), (req, res) =>
+  taskController.delete(req, res)
+);
 
 export { taskRoutes };

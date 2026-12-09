@@ -60,11 +60,16 @@ export function isOfficiallyCalibrated(q: {
   calibrationStatus?: string | null;
   isCustom?: boolean | null;
   nationalAccuracyPct?: number | null;
+  paramA?: number | null;
+  paramB?: number | null;
+  paramC?: number | null;
 }): boolean {
   if (q.isCustom) return false;
   if (q.applicationType === "INEDITO") return false;
-  if (q.calibrationStatus && q.calibrationStatus !== "OFFICIAL_INEP") return false;
-  return typeof q.nationalAccuracyPct === "number";
+  if (q.calibrationStatus !== "OFFICIAL_INEP") return false;
+  return [q.paramA, q.paramB, q.paramC].every(
+    (parameter) => typeof parameter === "number" && Number.isFinite(parameter)
+  );
 }
 
 export class TriService {

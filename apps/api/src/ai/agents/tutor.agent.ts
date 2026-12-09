@@ -281,14 +281,27 @@ async function runSocraticWithRealToolsFallback(
   }
 
   const triGoal = contextData.studentTriAndSisuGoal as any;
-  if (triGoal) {
+  if (typeof triGoal?.targetCutoffScore === "number") {
+    const goalDescription = [
+      triGoal.targetCourse,
+      triGoal.targetInstitution,
+      triGoal.targetModality ? `modalidade ${triGoal.targetModality}` : null,
+    ]
+      .filter(Boolean)
+      .join(" • ");
     paragraphs.push(
-      `**Diagnóstico TRI & Meta SISU:** Seu objetivo atual é **${triGoal.targetCourse}** (${triGoal.targetInstitution} • Modalidade ${triGoal.targetModality}), com nota de corte de referência de **${triGoal.targetCutoffScore} pontos**. ` +
-        (triGoal.averageRecentTri
-          ? `Sua média TRI recente está em **${triGoal.averageRecentTri} pontos** (faltam **${triGoal.gapToCutoff} pontos** para atingir a meta).`
-          : `Complete novos simulados para calibrar sua curva TRI rumo aos **${triGoal.targetCutoffScore} pontos**.`)
+      `**Meta pessoal informada${goalDescription ? ` (${goalDescription})` : ""}:** ${triGoal.targetCutoffScore} pontos. ` +
+        (typeof triGoal.averageRecentTri === "number"
+          ? `Sua média TRI recente é ${triGoal.averageRecentTri} pontos${typeof triGoal.gapToCutoff === "number" ? ` (faltam ${triGoal.gapToCutoff} para a meta).` : "."}`
+          : "Complete simulados para acompanhar seu progresso em relação à meta.")
     );
     keyConcepts.push("Coerência Pedagógica na TRI (priorizar questões fáceis e médias)");
+  } else if (triGoal) {
+    paragraphs.push(
+      typeof triGoal.averageRecentTri === "number"
+        ? `Sua média TRI recente é ${triGoal.averageRecentTri} pontos. Ainda não há uma meta pessoal de nota definida; não vou presumir uma nota de corte SISU sem fonte verificável.`
+        : "Ainda não há uma meta pessoal de nota definida nem histórico TRI suficiente. O catálogo SISU só apresenta notas com fonte verificável."
+    );
   }
 
   const planAdj = contextData.studyPlanSuggestion as any;

@@ -41,7 +41,7 @@
 O **Minuto ENEM** é um ecossistema educacional completo voltado para estudantes do Ensino Médio e pré-vestibulandos, integrando **estudo adaptativo, gamificação e gestão escolar para professores**.
 
 Diferente de plataformas convencionais de questões, o projeto combina:
-1. **Calibração Científica por TRI (Teoria de Resposta ao Item):** Questões reais com índices de discriminação, dificuldade e acerto ao acaso.
+1. **Transparência psicométrica:** Questões e estatísticas observadas são separadas de estimativas pedagógicas; uma questão só é identificada como calibrada quando possui status oficial e parâmetros TRI completos.
 2. **Gamificação Profunda:** Sistema de ofensivas diárias (*streak* com proteção por congelamento), duelos 1v1 em tempo real com WebSockets, níveis e ganho de XP.
 3. **Gestão Escolar para Professores:** Criação de turmas com código de acesso, central multimídia (PDFs, vídeos, artigos e macetes) e construtor flexível de tarefas com métricas da turma em tempo real.
 4. **Inteligência Artificial (Google Gemini):** Tutoria socrática passo a passo e geração de simulados inéditos.
@@ -191,7 +191,7 @@ projEducacional/
 │   ├── api/                       # 🟢 BACK-END (Node.js, Express, Prisma)
 │   │   ├── prisma/
 │   │   │   ├── schema.prisma      # Modelagem completa do banco de dados
-│   │   │   └── seed.ts            # Seed com questões reais do ENEM calibradas com TRI
+│   │   │   └── seed.ts            # Importação idempotente de catálogo e dados de questões com proveniência
 │   │   ├── src/
 │   │   │   ├── controllers/       # Controladores de rota
 │   │   │   ├── middlewares/       # Auth JWT, Upload Multer, validação
@@ -289,8 +289,8 @@ REDIS_HOST="127.0.0.1"
 REDIS_PORT=6379
 
 # Autenticação JWT
-JWT_SECRET="enem-super-secret-jwt-key-2026"
-JWT_REFRESH_SECRET="enem-super-secret-jwt-key-2026-refresh"
+JWT_SECRET="<gere um segredo aleatório forte fora do repositório>"
+JWT_REFRESH_SECRET="<gere outro segredo aleatório forte>"
 
 # Porta do Servidor
 PORT=3333
@@ -314,15 +314,27 @@ O aplicativo possui **detecção automática inteligente de IP** na rede local p
 Com os containers Docker ativos, aplique o histórico versionado das migrações Prisma e popule a base com matérias, tópicos e questões reais do ENEM:
 
 ```powershell
-# 1. Aplica todas as migrações pendentes no PostgreSQL
+# 1. Aplica as migrações pendentes no PostgreSQL (desenvolvimento)
 npm run migrate:deploy
 
-# 2. Executa o Seed completo com 175+ questões do ENEM calibradas com TRI e trilhas
+# 2. Importa o catálogo e os dados de questões disponíveis; estimativas não são tratadas como calibração oficial
 npm run seed
 ```
 
 Ao final, você verá a mensagem:
 `🎉 SEED DO MINUTO ENEM FINALIZADO COM SUCESSO!`
+
+O seed não substitui nem exclui conteúdo editorial existente. Métricas sem fonte verificável não são importadas como dados empíricos; taxa observada de acerto, quando disponível, não equivale aos parâmetros oficiais `a`, `b` e `c` da TRI.
+
+O catálogo SISU importa relatórios oficiais de inscrições e notas de corte da Chamada Regular publicados pelo MEC em `https://sisu.mec.gov.br/static/pdf/json_arquivos.json`. Mantenha o worker ativo (ou `RUN_EMBEDDED_WORKERS` habilitado) para atualizar a base na inicialização e diariamente; para executar a importação manualmente, use:
+
+```powershell
+npm run sisu:import --workspace=@minuto-enem/api
+```
+
+São considerados os relatórios dos últimos três anos disponíveis a partir de 2024. A média histórica reúne somente registros da mesma instituição, curso, campus, turno, grau, categoria de concorrência e bônus; cada edição recebe peso igual e registros sem nota válida são descartados. A interface também mostra separadamente o último corte oficial encontrado, sua edição e fonte. A média é uma referência histórica, não uma previsão ou garantia de aprovação. Overrides administrativos antigos continuam disponíveis para os cursos e categorias reconhecidos.
+
+Em produção, execute `npm run migrate:deploy` como uma etapa única do release antes de iniciar as réplicas da API. `start:prod` inicia somente o servidor para evitar que cada réplica tente executar migrações simultaneamente.
 
 ---
 
@@ -392,7 +404,10 @@ Na aba de Materiais da Turma, clique em **Adicionar Material** e escolha entre:
 - **Artigo / Leitura:** Escreva em Markdown para resumos completos.
 - **Macete (Flash-Tip):** Crie cartões de destaque com fórmulas e dicas mnemônicas rápidas.
 
-### 3. Criando Atividades para a Turma
+### 3. Editando o catálogo (ADMIN)
+Na tela de **Gestão de Escolas**, abra **Conteúdos** para gerenciar matérias, assuntos e sessões do catálogo. Novos itens ficam como rascunho; alterações em itens publicados não substituem a versão pública até clicar em **Publicar**. Itens podem ser arquivados sem exclusão física, e o acesso ao editor é restrito ao papel `ADMIN`.
+
+### 4. Criando Atividades para a Turma
 Na aba de Tarefas, clique em **Nova Tarefa** e selecione um dos 4 modos:
 - **Banco ENEM:** Busque por palavras-chave e marque as caixas das questões desejadas.
 - **Sorteio por Assunto:** Ex: Escolha *Biologia $\rightarrow$ Ecologia $\rightarrow$ 5 questões*. O back-end sorteia questões reais com gabarito na hora.
@@ -401,7 +416,7 @@ Na aba de Tarefas, clique em **Nova Tarefa** e selecione um dos 4 modos:
 
 Ao finalizar, defina um prazo e clique em **Publicar**.
 
-### 4. Acompanhando o Desempenho dos Alunos
+### 5. Acompanhando o Desempenho dos Alunos
 Abra o **Painel do Professor (*Teacher Tracking*)**:
 - Veja quem já entregou a tarefa e quem está com entrega pendente.
 - Visualize a nota média, pontuação individual e as questões com maior taxa de erro para planejar a próxima aula de revisão.
@@ -417,7 +432,7 @@ Abra o **Painel do Professor (*Teacher Tracking*)**:
 | `npm run dev:web` | Roda apenas o Front-end Expo com Metro Bundler |
 | `npm run typecheck` | Executa a checagem de tipos TypeScript em todo o monorepo |
 | `npm run build` | Compila todos os pacotes e aplicações |
-| `npm run seed` | Executa o seed de 175+ questões do ENEM calibradas e matérias |
+| `npm run seed` | Importa catálogo e questões; preserva conteúdo editorial e distingue estimativas de calibração oficial |
 | `npm run build:shared` | Compila o pacote `@minuto-enem/shared` |
 | `docker-compose -f apps/api/docker-compose.yml up -d` | Sobe PostgreSQL e Redis em segundo plano |
 | `docker-compose -f apps/api/docker-compose.yml down` | Para os containers do Docker |

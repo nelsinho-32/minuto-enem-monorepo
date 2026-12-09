@@ -1,6 +1,108 @@
 import * as SQLite from 'expo-sqlite';
 import { Platform } from 'react-native';
 
+export const LOCAL_SQLITE_SCHEMA_VERSION = 2;
+
+export interface SqliteMigrationDriver {
+  execAsync(source: string): Promise<void>;
+  getFirstAsync<T>(source: string): Promise<T | null>;
+  getAllAsync<T>(source: string): Promise<T[]>;
+}
+
+const SYNC_QUEUE_V2_COLUMNS: ReadonlyArray<{
+  name: string;
+  alterSql: string;
+}> = [
+  {
+    name: 'attempts',
+    alterSql: 'ALTER TABLE SyncQueue ADD COLUMN attempts INTEGER NOT NULL DEFAULT 0;',
+  },
+  {
+    name: 'nextRetryAt',
+    alterSql: 'ALTER TABLE SyncQueue ADD COLUMN nextRetryAt INTEGER;',
+  },
+  {
+    name: 'lastError',
+    alterSql: 'ALTER TABLE SyncQueue ADD COLUMN lastError TEXT;',
+  },
+  {
+    name: 'clientVersion',
+    alterSql: 'ALTER TABLE SyncQueue ADD COLUMN clientVersion INTEGER NOT NULL DEFAULT 1;',
+  },
+];
+
+function isDuplicateColumnError(error: unknown): boolean {
+  const message =
+    error instanceof Error
+      ? error.message
+      : typeof error === 'string'
+        ? error
+        : '';
+  return /duplicate column name/i.test(message);
+}
+
+/**
+ * Executa a migração versionada do SQLite local com verificação prévia de colunas.
+ * - Consulta `PRAGMA table_info('SyncQueue')` antes de cada `ALTER TABLE`.
+ * - Ignora apenas o caso esperado de coluna já existente.
+ * - Propaga erros inesperados sem atualizar `PRAGMA user_version`.
+ */
+export async function migrateLocalSqliteSchema(
+  db: SqliteMigrationDriver,
+  options?: { onError?: (error: unknown) => void }
+): Promise<{ previousVersion: number; currentVersion: number; addedColumns: string[] }> {
+  const versionRow = await db.getFirstAsync<{ user_version: number }>('PRAGMA user_version');
+  const previousVersion = Number(versionRow?.user_version ?? 0);
+
+  if (previousVersion >= LOCAL_SQLITE_SCHEMA_VERSION) {
+    return {
+      previousVersion,
+      currentVersion: previousVersion,
+      addedColumns: [],
+    };
+  }
+
+  const addedColumns: string[] = [];
+
+  try {
+    const existingColumns = await db.getAllAsync<{ name: string }>(
+      "PRAGMA table_info('SyncQueue')"
+    );
+    const columnSet = new Set(
+      (existingColumns || []).map((col) => String(col.name).toLowerCase())
+    );
+
+    for (const column of SYNC_QUEUE_V2_COLUMNS) {
+      if (columnSet.has(column.name.toLowerCase())) {
+        continue;
+      }
+
+      try {
+        await db.execAsync(column.alterSql);
+        addedColumns.push(column.name);
+        columnSet.add(column.name.toLowerCase());
+      } catch (error) {
+        if (isDuplicateColumnError(error)) {
+          columnSet.add(column.name.toLowerCase());
+          continue;
+        }
+        throw error;
+      }
+    }
+
+    await db.execAsync(`PRAGMA user_version = ${LOCAL_SQLITE_SCHEMA_VERSION};`);
+    return {
+      previousVersion,
+      currentVersion: LOCAL_SQLITE_SCHEMA_VERSION,
+      addedColumns,
+    };
+  } catch (error) {
+    console.error('[SQLite Migration] Falha na migração local:', error);
+    options?.onError?.(error);
+    throw error;
+  }
+}
+
 export interface LocalTask {
   id: string;
   title: string;
@@ -149,6 +251,9 @@ async function setupTables(db: SQLite.SQLiteDatabase): Promise<void> {
     CREATE INDEX IF NOT EXISTS idx_option_question ON Option (questionId);
     CREATE INDEX IF NOT EXISTS idx_syncqueue_status ON SyncQueue (status);
   `);
+
+  // Migração formal versionada via PRAGMA user_version com verificação de colunas
+  await migrateLocalSqliteSchema(db);
 }
 
 /**

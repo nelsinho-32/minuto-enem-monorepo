@@ -18,6 +18,9 @@ import { noteController } from "../controllers/note.controller";
 import { questionController } from "../controllers/question.controller";
 import { streakController } from "../controllers/streak.controller";
 import { adminSchoolController } from "../controllers/admin-school.controller";
+import { adminSchoolService } from "../services/admin-school.service";
+import { prisma } from "../lib/prisma";
+import { executeGetStudentTriAndSisuGoal } from "../ai/tools/student.tools";
 import {
   computeDeterministicEmbedding,
   cosineSimilarity,
@@ -253,7 +256,39 @@ describe("Minuto ENEM — Segurança Multi-Tenant (RBAC), Controllers e Embeddin
       );
     });
 
+    it("não inventa meta SISU quando o aluno não tem meta cadastrada", async () => {
+      vi.spyOn(prisma.user, "findUnique").mockResolvedValueOnce(null);
+      const goal = await executeGetStudentTriAndSisuGoal("student-without-goal");
+      expect(goal).toMatchObject({
+        targetCourse: null,
+        targetInstitution: null,
+        targetCutoffScore: null,
+        gapToCutoff: null,
+      });
+    });
+
+    it("rejeita override SISU sem URL da fonte", async () => {
+      await expect(
+        adminSchoolService.upsertSisuOverride("admin-1", {
+          institution: "USP",
+          courseSlug: "medicina",
+          modality: "AC",
+          cutoffScore: 800,
+          referenceEdition: "SISU 2025",
+        })
+      ).rejects.toMatchObject({ statusCode: 400 });
+    });
+
     it("consulta catálogo SISU via adminSchoolController.querySisuCatalog", async () => {
+      vi.spyOn(adminSchoolService, "querySisuCatalog").mockResolvedValueOnce({
+        total: 0,
+        institutions: [],
+        courses: [],
+        categories: [],
+        modalities: [],
+        states: [],
+        items: [],
+      });
       const { req, res, state } = createMockExpressContext({
         query: { query: "Medicina", modality: "AC" },
       });
@@ -261,7 +296,7 @@ describe("Minuto ENEM — Segurança Multi-Tenant (RBAC), Controllers e Embeddin
       await adminSchoolController.querySisuCatalog(req, res);
       expect(state.statusCode).toBe(200);
       expect(Array.isArray(state.jsonBody.courses)).toBe(true);
-      expect(state.jsonBody.courses.length).toBeGreaterThan(0);
+      expect(state.jsonBody.courses).toHaveLength(0);
     });
   });
 

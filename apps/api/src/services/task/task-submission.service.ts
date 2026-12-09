@@ -62,10 +62,10 @@ export class TaskSubmissionService {
       throw new AppError("O identificador da tarefa (taskId) é obrigatório.", 400);
     }
 
-    const studentId = (input.userId || input.studentId || "").trim();
+    const studentId = (input.userId || "").trim();
     if (!studentId) {
       throw new AppError(
-        "O identificador do aluno (userId/studentId) é obrigatório para entregar a tarefa.",
+        "O identificador do aluno autenticado é obrigatório para entregar a tarefa.",
         401
       );
     }
@@ -87,6 +87,11 @@ export class TaskSubmissionService {
       }),
       prisma.user.findUnique({
         where: { id: studentId },
+        include: {
+          enrolledClassrooms: {
+            select: { id: true, code: true },
+          },
+        },
       }),
     ]);
 
@@ -98,15 +103,116 @@ export class TaskSubmissionService {
       throw new AppError("Aluno não encontrado.", 404);
     }
 
-    const taskQuestions =
-      task.questionIds.length > 0
-        ? await prisma.question.findMany({
-            where: { id: { in: task.questionIds } },
-          })
-        : [];
+    if (student.role !== Role.STUDENT) {
+      throw new AppError(
+        "Apenas contas de estudantes (STUDENT) podem entregar tarefas.",
+        403
+      );
+    }
+
+    if (student.isActive === false) {
+      throw new AppError("Conta desativada pela direção escolar.", 403);
+    }
+
+    // Valida vínculo obrigatório do aluno com a turma da tarefa
+    const enrolledIds = new Set(student.enrolledClassrooms.map((c) => c.id));
+    const enrolledCodes = new Set(
+      student.enrolledClassrooms.map((c) => c.code.toUpperCase())
+    );
+
+    if (task.classroomId) {
+      if (!enrolledIds.has(task.classroomId)) {
+        throw new AppError(
+          "Você não está matriculado na turma desta tarefa.",
+          403
+        );
+      }
+    } else if (task.classId && task.classId.trim()) {
+      const cleanClassRef = task.classId.trim();
+      const matchesRoom =
+        enrolledIds.has(cleanClassRef) ||
+        enrolledCodes.has(cleanClassRef.toUpperCase());
+      if (!matchesRoom) {
+        throw new AppError(
+          "Você não está matriculado na turma desta tarefa.",
+          403
+        );
+      }
+    } else {
+      throw new AppError(
+        "Tarefas sem turma vinculada não aceitam entrega direta.",
+        403
+      );
+    }
+
+    // Idempotência: se a tarefa já foi entregue e corrigida, retorna o resultado existente sem duplicar XP, histórico ou submissões
+    const existingSubmission = await prisma.taskSubmission.findUnique({
+      where: {
+        taskId_studentId: {
+          taskId: task.id,
+          studentId: student.id,
+        },
+      },
+      include: {
+        student: {
+          select: { id: true, name: true, email: true },
+        },
+      },
+    });
+
+    if (existingSubmission && existingSubmission.status === "CORRIGIDO") {
+      return {
+        message: "Tarefa já entregue anteriormente.",
+        idempotent: true,
+        submission: existingSubmission,
+        score: existingSubmission.score,
+        correctCount: existingSubmission.correctCount,
+        totalQuestions: existingSubmission.totalQuestions,
+        accuracyPercent: existingSubmission.accuracyPercent,
+        xpEarned: 0,
+        answers: Array.isArray(existingSubmission.answers)
+          ? existingSubmission.answers
+          : [],
+        task: {
+          id: task.id,
+          title: task.title,
+          topic: task.topic,
+          creationMode: task.creationMode,
+          classroomId: task.classroomId,
+          classId: task.classId,
+          status: "COMPLETED",
+        },
+        tri: null,
+        sm2: [],
+        streak: null,
+        user: {
+          id: student.id,
+          name: student.name,
+          email: student.email,
+          role: student.role,
+          xp: student.xp,
+          currentStreak: student.currentStreak,
+          longestStreak: student.longestStreak,
+          iceFreezes: student.iceFreezes,
+          lastStudyDate: student.lastStudyDate,
+        },
+      };
+    }
+
+    if (!task.questionIds || task.questionIds.length === 0) {
+      throw new AppError(
+        "Esta tarefa não possui questões objetivas configuradas para entrega.",
+        400
+      );
+    }
+
+    const taskQuestions = await prisma.question.findMany({
+      where: { id: { in: task.questionIds } },
+    });
 
     const questionMap = new Map(taskQuestions.map((q) => [q.id, q]));
 
+    const seenQuestionIds = new Set<string>();
     const normalizedAnswers: Array<{
       questionId: string;
       selectedAnswer: number;
@@ -116,6 +222,16 @@ export class TaskSubmissionService {
     if (Array.isArray(input.answers)) {
       for (const item of input.answers) {
         if (!item || !item.questionId) continue;
+        const qId = String(item.questionId).trim();
+        if (!questionMap.has(qId)) {
+          throw new AppError(
+            `A questão ${qId} não pertence a esta tarefa.`,
+            400
+          );
+        }
+        if (seenQuestionIds.has(qId)) continue;
+        seenQuestionIds.add(qId);
+
         const rawChoice =
           item.selectedAnswer ??
           item.answer ??
@@ -127,14 +243,24 @@ export class TaskSubmissionService {
           !Number.isNaN(Number(rawChoice))
         ) {
           normalizedAnswers.push({
-            questionId: String(item.questionId),
+            questionId: qId,
             selectedAnswer: Number(rawChoice),
             timeSpentMs: item.timeSpentMs ? Number(item.timeSpentMs) : undefined,
           });
         }
       }
     } else if (input.answers && typeof input.answers === "object") {
-      for (const [qId, choice] of Object.entries(input.answers)) {
+      for (const [rawQId, choice] of Object.entries(input.answers)) {
+        const qId = rawQId.trim();
+        if (!questionMap.has(qId)) {
+          throw new AppError(
+            `A questão ${qId} não pertence a esta tarefa.`,
+            400
+          );
+        }
+        if (seenQuestionIds.has(qId)) continue;
+        seenQuestionIds.add(qId);
+
         if (
           choice !== undefined &&
           choice !== null &&
@@ -151,166 +277,100 @@ export class TaskSubmissionService {
     const gradedAnswers: GradedTaskAnswerItem[] = [];
     const sm2Updates: Sm2ReviewSnapshot[] = [];
 
-    if (normalizedAnswers.length > 0) {
-      for (const ans of normalizedAnswers) {
-        let question = questionMap.get(ans.questionId);
-        if (!question) {
-          question =
-            (await prisma.question.findUnique({
-              where: { id: ans.questionId },
-            })) || undefined;
-        }
+    for (const ans of normalizedAnswers) {
+      const targetQuestion = questionMap.get(ans.questionId);
+      if (!targetQuestion) continue;
 
-        if (!question) continue;
+      const isCorrect = targetQuestion.correctAnswer === ans.selectedAnswer;
+      const xpForQuestion = isCorrect ? 10 : 0;
+      const perQuestionTimeMs =
+        ans.timeSpentMs ??
+        (input.timeSpentMs
+          ? Math.round(
+              Number(input.timeSpentMs) / Math.max(normalizedAnswers.length, 1)
+            )
+          : null);
 
-        const targetQuestion = question;
-        const isCorrect = targetQuestion.correctAnswer === ans.selectedAnswer;
-        const xpForQuestion = isCorrect ? 10 : 0;
-        const perQuestionTimeMs =
-          ans.timeSpentMs ??
-          (input.timeSpentMs
-            ? Math.round(
-                Number(input.timeSpentMs) / Math.max(normalizedAnswers.length, 1)
-              )
-            : null);
-
-        await prisma.$transaction(async (tx) => {
-          await tx.questionAttempt.create({
-            data: {
-              userId: student.id,
-              questionId: targetQuestion.id,
-              selectedAnswer: ans.selectedAnswer,
-              isCorrect,
-              timeSpentMs: perQuestionTimeMs,
-              xpEarned: xpForQuestion,
-              source: "TASK",
-              taskId: task.id,
-            },
-          });
-
-          const totalAttempts = await tx.questionAttempt.count({
-            where: { questionId: targetQuestion.id },
-          });
-          const wrongAttempts = await tx.questionAttempt.count({
-            where: { questionId: targetQuestion.id, isCorrect: false },
-          });
-
-          const empiricalErrorRate = Number(
-            ((wrongAttempts / Math.max(totalAttempts, 1)) * 100).toFixed(2)
-          );
-          const priorRate = targetQuestion.errorRate ?? 50.0;
-          const smoothedErrorRate = Number(
-            (
-              (priorRate * 5 + empiricalErrorRate * totalAttempts) /
-              (5 + totalAttempts)
-            ).toFixed(2)
-          );
-          const newDifficultyTier =
-            smoothedErrorRate < 45
-              ? "EASY"
-              : smoothedErrorRate > 70
-              ? "HARD"
-              : "MEDIUM";
-
-          await tx.question.update({
-            where: { id: targetQuestion.id },
-            data: {
-              errorRate: smoothedErrorRate,
-              difficulty: newDifficultyTier,
-            },
-          });
-        });
-
-        const sm2 = await spacedRepetitionService
-          .reviewCard({
+      await prisma.$transaction(async (tx) => {
+        await tx.questionAttempt.create({
+          data: {
             userId: student.id,
             questionId: targetQuestion.id,
+            selectedAnswer: ans.selectedAnswer,
             isCorrect,
-            grade: isCorrect ? 4 : 1,
-          })
-          .catch(() => null);
-
-        if (sm2?.sm2) {
-          sm2Updates.push(sm2.sm2);
-        }
-
-        gradedAnswers.push({
-          questionId: targetQuestion.id,
-          selectedAnswer: ans.selectedAnswer,
-          correctAnswer: targetQuestion.correctAnswer,
-          isCorrect,
-          timeSpentMs: perQuestionTimeMs,
-          explanation: targetQuestion.explanation,
+            timeSpentMs: perQuestionTimeMs,
+            xpEarned: xpForQuestion,
+            source: "TASK",
+            taskId: task.id,
+          },
         });
-      }
-    } else if (task.questionIds.length > 0) {
-      const existingAttempts = await prisma.questionAttempt.findMany({
-        where: {
-          userId: student.id,
-          questionId: { in: task.questionIds },
-        },
-        orderBy: { createdAt: "desc" },
+
+        const totalAttempts = await tx.questionAttempt.count({
+          where: { questionId: targetQuestion.id },
+        });
+        const wrongAttempts = await tx.questionAttempt.count({
+          where: { questionId: targetQuestion.id, isCorrect: false },
+        });
+
+        const empiricalErrorRate = Number(
+          ((wrongAttempts / Math.max(totalAttempts, 1)) * 100).toFixed(2)
+        );
+        const priorRate = targetQuestion.errorRate ?? 50.0;
+        const smoothedErrorRate = Number(
+          (
+            (priorRate * 5 + empiricalErrorRate * totalAttempts) /
+            (5 + totalAttempts)
+          ).toFixed(2)
+        );
+        const newDifficultyTier =
+          smoothedErrorRate < 45
+            ? "EASY"
+            : smoothedErrorRate > 70
+            ? "HARD"
+            : "MEDIUM";
+
+        await tx.question.update({
+          where: { id: targetQuestion.id },
+          data: {
+            errorRate: smoothedErrorRate,
+            difficulty: newDifficultyTier,
+          },
+        });
       });
 
-      const latestByQuestion = new Map<string, (typeof existingAttempts)[0]>();
-      for (const att of existingAttempts) {
-        if (!latestByQuestion.has(att.questionId)) {
-          latestByQuestion.set(att.questionId, att);
-        }
+      const sm2 = await spacedRepetitionService
+        .reviewCard({
+          userId: student.id,
+          questionId: targetQuestion.id,
+          isCorrect,
+          grade: isCorrect ? 4 : 1,
+        })
+        .catch(() => null);
+
+      if (sm2?.sm2) {
+        sm2Updates.push(sm2.sm2);
       }
 
-      for (const qId of task.questionIds) {
-        const att = latestByQuestion.get(qId);
-        const q = questionMap.get(qId);
-        if (att && q) {
-          gradedAnswers.push({
-            questionId: q.id,
-            selectedAnswer: att.selectedAnswer,
-            correctAnswer: q.correctAnswer,
-            isCorrect: att.isCorrect,
-            timeSpentMs: att.timeSpentMs,
-            explanation: q.explanation,
-          });
-        }
-      }
+      gradedAnswers.push({
+        questionId: targetQuestion.id,
+        selectedAnswer: ans.selectedAnswer,
+        correctAnswer: targetQuestion.correctAnswer,
+        isCorrect,
+        timeSpentMs: perQuestionTimeMs,
+        explanation: targetQuestion.explanation,
+      });
     }
 
-    const totalQuestions = Math.max(
-      Number(
-        input.totalQuestions ??
-          (task.total || task.questionIds.length || gradedAnswers.length || 1)
-      ),
-      1
-    );
-
-    const correctCount =
-      gradedAnswers.length > 0
-        ? gradedAnswers.filter((a) => a.isCorrect).length
-        : input.correctCount !== undefined
-        ? Number(input.correctCount)
-        : input.score !== undefined
-        ? Math.round((Number(input.score) / 10) * totalQuestions)
-        : 0;
-
+    // Cálculo 100% no servidor: ignora completamente `score`, `correctCount` e `totalQuestions` enviados pelo cliente
+    const totalQuestions = Math.max(task.questionIds.length, 1);
+    const correctCount = gradedAnswers.filter((a) => a.isCorrect).length;
     const accuracyPercent = Number(
       Math.min((correctCount / totalQuestions) * 100, 100).toFixed(1)
     );
-
-    const computedScore =
-      gradedAnswers.length === 0 && input.score !== undefined
-        ? Number(Number(input.score).toFixed(1))
-        : Number(((correctCount / totalQuestions) * 10).toFixed(1));
-
+    const computedScore = Number(
+      ((correctCount / totalQuestions) * 10).toFixed(1)
+    );
     const totalXpForSubmission = correctCount * 10 + 20;
-
-    const existingSubmission = await prisma.taskSubmission.findUnique({
-      where: {
-        taskId_studentId: {
-          taskId: task.id,
-          studentId: student.id,
-        },
-      },
-    });
 
     const xpDelta = existingSubmission
       ? Math.max(totalXpForSubmission - existingSubmission.xpEarned, 0)

@@ -20,6 +20,12 @@ import {
   isOfficiallyCalibrated,
 } from "../services/tri.service";
 import {
+  CAPABILITIES,
+  hasCapability,
+  hasAllCapabilities,
+  hasAnyCapability,
+} from "@minuto-enem/shared";
+import {
   computeBackoffDelayMs,
   registerFailure,
   isDue,
@@ -174,17 +180,64 @@ describe("Hardening — erros padronizados, upload seguro, observabilidade, offl
         isOfficiallyCalibrated({
           applicationType: "REGULAR",
           calibrationStatus: "OFFICIAL_INEP",
-          nationalAccuracyPct: 41.2,
+          paramA: 1.15,
+          paramB: 0.42,
+          paramC: 0.18,
         })
       ).toBe(true);
       expect(
-        isOfficiallyCalibrated({ applicationType: "INEDITO", nationalAccuracyPct: 50 })
+        isOfficiallyCalibrated({
+          applicationType: "REGULAR",
+          paramA: 1.15,
+          paramB: 0.42,
+          paramC: 0.18,
+        })
       ).toBe(false);
-      expect(isOfficiallyCalibrated({ isCustom: true, nationalAccuracyPct: 50 })).toBe(false);
+      expect(
+        isOfficiallyCalibrated({
+          applicationType: "REGULAR",
+          calibrationStatus: "OFFICIAL_INEP",
+          nationalAccuracyPct: 41.2,
+        })
+      ).toBe(false);
+      expect(
+        isOfficiallyCalibrated({ applicationType: "INEDITO", paramA: 1, paramB: 0, paramC: 0 })
+      ).toBe(false);
+      expect(isOfficiallyCalibrated({ isCustom: true, paramA: 1, paramB: 0, paramC: 0 })).toBe(false);
       expect(
         isOfficiallyCalibrated({ calibrationStatus: "PEDAGOGICAL_ESTIMATE", nationalAccuracyPct: 50 })
       ).toBe(false);
-      expect(isOfficiallyCalibrated({ applicationType: "REGULAR" })).toBe(false);
+      expect(
+        isOfficiallyCalibrated({
+          applicationType: "REGULAR",
+          calibrationStatus: "OFFICIAL_INEP",
+          paramA: 1,
+          paramB: 0,
+        })
+      ).toBe(false);
+    });
+  });
+
+  describe("P1-4: Matriz central de permissões e capacidades", () => {
+    it("mapeia capacidades por papel de forma consistente e sem privilégios indevidos", () => {
+      expect(hasCapability("STUDENT", "task.submit")).toBe(true);
+      expect(hasCapability("STUDENT", "task.create")).toBe(false);
+      expect(hasCapability("STUDENT", "essay.grade")).toBe(false);
+      expect(hasCapability("STUDENT", "school.users.manage")).toBe(false);
+
+      expect(hasCapability("TEACHER", "task.create")).toBe(true);
+      expect(hasCapability("TEACHER", "essay.grade")).toBe(true);
+      expect(hasCapability("TEACHER", "school.users.manage")).toBe(false);
+      expect(hasCapability("TEACHER", "admin.schools.manage")).toBe(false);
+
+      expect(hasCapability("SCHOOL", "school.users.manage")).toBe(true);
+      expect(hasCapability("SCHOOL", "classroom.transfer")).toBe(true);
+      expect(hasCapability("SCHOOL", "invite.teacher.create")).toBe(true);
+      expect(hasCapability("SCHOOL", "invite.school.create")).toBe(false);
+
+      expect(hasAllCapabilities("ADMIN", [...CAPABILITIES])).toBe(true);
+      expect(hasAnyCapability("STUDENT", ["task.create", "privacy.self.manage"])).toBe(true);
+      expect(hasAnyCapability("STUDENT", ["task.create", "essay.grade"])).toBe(false);
     });
   });
 });

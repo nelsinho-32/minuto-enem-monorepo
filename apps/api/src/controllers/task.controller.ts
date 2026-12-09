@@ -116,10 +116,20 @@ export class TaskController {
     try {
       const taskId = (req.params.taskId || req.params.id) as string;
       const userId = extractUserIdFromRequest(req);
+      if (!userId) {
+        throw new AppError("Usuário não autenticado.", 401);
+      }
+      if (req.user?.role !== "STUDENT") {
+        throw new AppError(
+          "Apenas estudantes matriculados podem entregar tarefas.",
+          403
+        );
+      }
 
       const result = await taskService.submitTask(taskId, {
-        ...req.body,
         userId,
+        answers: req.body?.answers,
+        timeSpentMs: req.body?.timeSpentMs,
       });
 
       return res.status(200).json(result);

@@ -1,13 +1,14 @@
 import { Router } from "express";
-import { Role } from "@prisma/client";
 import { classroomController } from "../controllers/classroom.controller";
 import { taskController } from "../controllers/task.controller";
 import {
   auth,
-  isTeacher,
-  requireRole,
   requireClassroomTeacherScope,
 } from "../middlewares/auth.middleware";
+import {
+  requireCapability,
+  requireAnyCapability,
+} from "../middlewares/authorization.middleware";
 import { uploadRateLimiter } from "../middlewares/rate-limit.middleware";
 import {
   uploadPdfMiddleware,
@@ -23,16 +24,25 @@ const classroomRoutes = Router();
 classroomRoutes.get("/", auth, (req, res) => classroomController.list(req, res));
 
 // Painel do Professor: Acompanhamento de Listas e Materiais
-classroomRoutes.get("/teacher-tracking", auth, isTeacher, (req, res) =>
-  classroomController.teacherTracking(req, res)
+classroomRoutes.get(
+  "/teacher-tracking",
+  auth,
+  requireCapability("classroom.analytics.read"),
+  (req, res) => classroomController.teacherTracking(req, res)
 );
 
 // Aprovação da Tarefa de Reforço pelo Professor
-classroomRoutes.patch("/tasks/:taskId/approve", auth, isTeacher, (req, res) =>
-  classroomController.approveTask(req, res)
+classroomRoutes.patch(
+  "/tasks/:taskId/approve",
+  auth,
+  requireCapability("task.manage"),
+  (req, res) => classroomController.approveTask(req, res)
 );
-classroomRoutes.post("/tasks/:taskId/approve", auth, isTeacher, (req, res) =>
-  classroomController.approveTask(req, res)
+classroomRoutes.post(
+  "/tasks/:taskId/approve",
+  auth,
+  requireCapability("task.manage"),
+  (req, res) => classroomController.approveTask(req, res)
 );
 
 // Matrícula de aluno autenticado em uma sala existente (N:N)
@@ -51,14 +61,20 @@ classroomRoutes.get("/:id/students", auth, (req, res) =>
 );
 
 // Aulas e Materiais multimídia customizados da sala de aula (Criados por professores para a turma)
-classroomRoutes.post("/:id/lessons", auth, isTeacher, (req, res) =>
-  classroomController.createLesson(req, res)
+classroomRoutes.post(
+  "/:id/lessons",
+  auth,
+  requireCapability("classroom.manage"),
+  (req, res) => classroomController.createLesson(req, res)
 );
 classroomRoutes.get("/:id/lessons", auth, (req, res) =>
   classroomController.listLessons(req, res)
 );
-classroomRoutes.post("/:id/materials", auth, isTeacher, (req, res) =>
-  classroomController.createLesson(req, res)
+classroomRoutes.post(
+  "/:id/materials",
+  auth,
+  requireCapability("classroom.manage"),
+  (req, res) => classroomController.createLesson(req, res)
 );
 classroomRoutes.get("/:id/materials", auth, (req, res) =>
   classroomController.listLessons(req, res)
@@ -68,7 +84,7 @@ classroomRoutes.get("/:id/materials", auth, (req, res) =>
 classroomRoutes.post(
   "/:id/materials/upload-pdf",
   auth,
-  isTeacher,
+  requireCapability("classroom.manage"),
   uploadRateLimiter,
   uploadPdfMiddleware,
   (req, res) => classroomController.uploadPdf(req, res)
@@ -76,7 +92,7 @@ classroomRoutes.post(
 classroomRoutes.post(
   "/:id/upload-pdf",
   auth,
-  isTeacher,
+  requireCapability("classroom.manage"),
   uploadRateLimiter,
   uploadPdfMiddleware,
   (req, res) => classroomController.uploadPdf(req, res)
@@ -86,7 +102,7 @@ classroomRoutes.post(
 classroomRoutes.get(
   "/:id/analytics",
   auth,
-  requireRole([Role.TEACHER, Role.SCHOOL, Role.ADMIN]),
+  requireCapability("classroom.analytics.read"),
   requireClassroomTeacherScope,
   (req, res) => classroomController.analytics(req, res)
 );
@@ -95,27 +111,33 @@ classroomRoutes.get(
 classroomRoutes.post(
   "/:id/tasks",
   auth,
-  requireRole([Role.TEACHER, Role.SCHOOL, Role.ADMIN]),
+  requireCapability("task.create"),
   requireClassroomTeacherScope,
   (req, res) => classroomController.assignTask(req, res)
 );
 classroomRoutes.get("/:id/tasks", auth, (req, res) =>
   taskController.list(req, res)
 );
-classroomRoutes.post("/tasks/:taskId/submit", (req, res) =>
-  taskController.submit(req, res)
+classroomRoutes.post(
+  "/tasks/:taskId/submit",
+  auth,
+  requireCapability("task.submit"),
+  (req, res) => taskController.submit(req, res)
 );
 
 // Convite por Link + QR Code para matrícula rápida na turma
-classroomRoutes.get("/:id/invite-qr", auth, (req, res) =>
-  classroomController.inviteQr(req, res)
+classroomRoutes.get(
+  "/:id/invite-qr",
+  auth,
+  requireAnyCapability(["classroom.manage", "invite.student.create"]),
+  (req, res) => classroomController.inviteQr(req, res)
 );
 
 // Exportação do Relatório Pedagógico da Turma exclusivamente em PDF
 classroomRoutes.get(
   "/:id/report-pdf",
   auth,
-  requireRole([Role.TEACHER, Role.SCHOOL, Role.ADMIN]),
+  requireCapability("classroom.analytics.read"),
   requireClassroomTeacherScope,
   (req, res) => classroomController.exportReportPdf(req, res)
 );
@@ -128,7 +150,7 @@ classroomRoutes.get("/:id/question-feedback", auth, (req, res) =>
 classroomRoutes.post(
   "/:id/question-feedback",
   auth,
-  requireRole([Role.TEACHER, Role.SCHOOL, Role.ADMIN]),
+  requireCapability("task.manage"),
   uploadRateLimiter,
   uploadOptionalAudioMiddleware,
   (req, res) => classroomController.createQuestionFeedback(req, res)
@@ -140,8 +162,11 @@ classroomRoutes.get("/:id/benchmark", auth, (req, res) =>
 );
 
 // Mapa de Calor de Dificuldades por Assunto da Turma (Professor / Escola)
-classroomRoutes.get("/:id/difficulty-heatmap", auth, (req, res) =>
-  classroomController.difficultyHeatmap(req, res)
+classroomRoutes.get(
+  "/:id/difficulty-heatmap",
+  auth,
+  requireCapability("classroom.analytics.read"),
+  (req, res) => classroomController.difficultyHeatmap(req, res)
 );
 
 // Detalhes da sala por ID ou Código
@@ -149,41 +174,54 @@ classroomRoutes.get("/:id", auth, (req, res) =>
   classroomController.getById(req, res)
 );
 
-// Criação de sala (exclusivo para TEACHER)
-classroomRoutes.post("/", auth, isTeacher, (req, res) =>
-  classroomController.create(req, res)
+// Criação de sala (exclusivo para TEACHER / SCHOOL / ADMIN)
+classroomRoutes.post(
+  "/",
+  auth,
+  requireCapability("classroom.manage"),
+  (req, res) => classroomController.create(req, res)
 );
 
 // Atualização de sala (exclusivo para TEACHER proprietário)
-classroomRoutes.put("/:id", auth, isTeacher, (req, res) =>
-  classroomController.update(req, res)
+classroomRoutes.put(
+  "/:id",
+  auth,
+  requireCapability("classroom.manage"),
+  (req, res) => classroomController.update(req, res)
 );
-classroomRoutes.patch("/:id", auth, isTeacher, (req, res) =>
-  classroomController.update(req, res)
+classroomRoutes.patch(
+  "/:id",
+  auth,
+  requireCapability("classroom.manage"),
+  (req, res) => classroomController.update(req, res)
 );
 
 // Exclusão de sala (exclusivo para TEACHER proprietário)
-classroomRoutes.delete("/:id", auth, isTeacher, (req, res) =>
-  classroomController.delete(req, res)
+classroomRoutes.delete(
+  "/:id",
+  auth,
+  requireCapability("classroom.manage"),
+  (req, res) => classroomController.delete(req, res)
 );
 
 // Diagnóstico Analítico da Turma e Geração de Tarefa de Reforço baseada em erros reais
-classroomRoutes.get("/:id/copilot-analytics", auth, isTeacher, (req, res) =>
-  classroomController.copilotAnalytics(req, res)
+classroomRoutes.get(
+  "/:id/copilot-analytics",
+  auth,
+  requireCapability("classroom.analytics.read"),
+  (req, res) => classroomController.copilotAnalytics(req, res)
 );
-classroomRoutes.post("/:id/copilot-analytics", auth, isTeacher, (req, res) =>
-  classroomController.copilotAnalytics(req, res)
+classroomRoutes.post(
+  "/:id/copilot-analytics",
+  auth,
+  requireCapability("classroom.analytics.read"),
+  (req, res) => classroomController.copilotAnalytics(req, res)
 );
-classroomRoutes.post("/:id/copilot-reinforce", auth, isTeacher, (req, res) =>
-  classroomController.copilotAnalytics(req, res)
-);
-
-// Aprovação da Tarefa de Reforço pelo Professor
-classroomRoutes.patch("/tasks/:taskId/approve", auth, isTeacher, (req, res) =>
-  classroomController.approveTask(req, res)
-);
-classroomRoutes.post("/tasks/:taskId/approve", auth, isTeacher, (req, res) =>
-  classroomController.approveTask(req, res)
+classroomRoutes.post(
+  "/:id/copilot-reinforce",
+  auth,
+  requireCapability("task.create"),
+  (req, res) => classroomController.copilotAnalytics(req, res)
 );
 
 export { classroomRoutes };

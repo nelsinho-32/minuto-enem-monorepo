@@ -1,6 +1,8 @@
 import { Router } from "express";
 import { auth } from "../middlewares/auth.middleware";
 import { studyPlanController } from "../controllers/study-plan.controller";
+import { studyPlanService } from "../services/study-plan.service";
+import { AppError } from "../errors/AppError";
 
 const studyPlanRoutes = Router();
 
@@ -16,5 +18,19 @@ studyPlanRoutes.post("/focus-session", (req, res) =>
 );
 studyPlanRoutes.patch("/goals", (req, res) => studyPlanController.updateGoals(req, res));
 studyPlanRoutes.get("/time-report", (req, res) => studyPlanController.getTimeReport(req, res));
+
+// Plano de estudos explicável por domínio de habilidades (Pontos Fortes, Lacunas, Próximos Passos e Histórico)
+studyPlanRoutes.get("/skill-mastery", async (req, res) => {
+  try {
+    const result = await studyPlanService.getSkillMasteryDiagnostic(
+      { id: req.user!.id, role: req.user!.role, schoolId: req.user!.schoolId },
+      typeof req.query.studentId === "string" ? req.query.studentId : undefined
+    );
+    return res.json(result);
+  } catch (error) {
+    if (error instanceof AppError) return res.status(error.statusCode).json({ error: error.message });
+    return res.status(500).json({ error: "Erro ao gerar diagnóstico de habilidades." });
+  }
+});
 
 export { studyPlanRoutes };

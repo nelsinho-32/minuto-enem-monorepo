@@ -1,11 +1,6 @@
 import { useThemedStyles, useTheme } from '@/hooks/use-theme';
 import React, { useState } from 'react';
-import {
-  SISU_INSTITUTIONS,
-  SISU_COURSE_DEFINITIONS,
-  SISU_MODALITIES,
-  type AdminAiUsageOverviewResponse,
-} from '@minuto-enem/shared';
+import type { AdminAiUsageOverviewResponse } from '@minuto-enem/shared';
 import {
   View,
   Text,
@@ -18,7 +13,7 @@ import {
   Platform,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useRouter } from 'expo-router';
+import { useRouter, type Href } from 'expo-router';
 import { FontAwesome5 } from '@expo/vector-icons';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { api } from '@/services/api';
@@ -26,6 +21,7 @@ import { RoleGuard } from '@/components/RoleGuard';
 import { Badge } from '@/components/b2b/Badge';
 import { SkeletonLoader } from '@/components/b2b/SkeletonLoader';
 import { AdminSchoolModal } from '@/components/b2b/AdminSchoolModal';
+import { SisuCutoffManager } from '@/components/admin/SisuCutoffManager';
 
 interface SchoolItem {
   id: string;
@@ -56,21 +52,13 @@ export default function AdminSchoolsScreen() {
   const router = useRouter();
   const queryClient = useQueryClient();
 
-  const [adminTab, setAdminTab] = useState<'SCHOOLS' | 'TENANTS' | 'AI_FINOPS' | 'QUESTIONS' | 'SISU'>('SCHOOLS');
+  const [adminTab, setAdminTab] = useState<'SCHOOLS' | 'TENANTS' | 'AI_FINOPS' | 'QUESTIONS' | 'SISU' | 'CONTENT'>('SCHOOLS');
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState<'ALL' | 'ACTIVE' | 'INACTIVE'>('ALL');
   const [modalVisible, setModalVisible] = useState(false);
   const [actionLoadingId, setActionLoadingId] = useState<string | null>(null);
   const [recalibrating, setRecalibrating] = useState(false);
   const [updatingAiPlanSchoolId, setUpdatingAiPlanSchoolId] = useState<string | null>(null);
-
-  // Form de atualização dinâmica de notas SISU
-  const [sisuInst, setSisuInst] = useState('USP');
-  const [sisuCourseSlug, setSisuCourseSlug] = useState('medicina');
-  const [sisuModality, setSisuModality] = useState('AC');
-  const [sisuScore, setSisuScore] = useState('840');
-  const [sisuEdition, setSisuEdition] = useState('SISU 2026');
-  const [savingSisu, setSavingSisu] = useState(false);
 
   const { data: tenantsData, refetch: refetchTenants } = useQuery<any>({
     queryKey: ['admin-tenants-overview'],
@@ -114,12 +102,6 @@ export default function AdminSchoolsScreen() {
     enabled: adminTab === 'QUESTIONS',
   });
 
-  const { data: sisuOverrides = [], refetch: refetchSisuOverrides } = useQuery<any[]>({
-    queryKey: ['admin-sisu-overrides'],
-    queryFn: () => api.get('/admin/sisu/overrides'),
-    enabled: adminTab === 'SISU',
-  });
-
   const handleRecalibrateQuestions = async () => {
     setRecalibrating(true);
     try {
@@ -133,28 +115,6 @@ export default function AdminSchoolsScreen() {
       else Alert.alert('Erro', msg);
     } finally {
       setRecalibrating(false);
-    }
-  };
-
-  const handleSaveSisuOverride = async () => {
-    setSavingSisu(true);
-    try {
-      await api.put('/admin/sisu/overrides', {
-        institution: sisuInst,
-        courseSlug: sisuCourseSlug,
-        modality: sisuModality,
-        cutoffScore: Number(sisuScore) || 750,
-        referenceEdition: sisuEdition,
-      });
-      refetchSisuOverrides();
-      if (Platform.OS === 'web') window.alert('Nota de corte SISU atualizada com sucesso!');
-      else Alert.alert('Salvo!', 'Nota de corte SISU atualizada em tempo real.');
-    } catch (err: any) {
-      const msg = err?.message || 'Erro ao atualizar nota SISU.';
-      if (Platform.OS === 'web') window.alert(msg);
-      else Alert.alert('Erro', msg);
-    } finally {
-      setSavingSisu(false);
     }
   };
 
@@ -264,14 +224,14 @@ export default function AdminSchoolsScreen() {
               { key: 'AI_FINOPS', label: 'Custos IA (FinOps)', icon: 'coins' },
               { key: 'TENANTS', label: 'Tenants & Storage', icon: 'server' },
               { key: 'QUESTIONS', label: 'Saúde Questões', icon: 'stethoscope' },
-              { key: 'SISU', label: 'Notas SISU', icon: 'university' },
+              { key: 'SISU', label: 'Notas SISU', icon: 'university' }, { key: 'CONTENT', label: 'Conteúdos', icon: 'book-open' },
             ] as const
           ).map((t) => {
             const active = adminTab === t.key;
             return (
               <TouchableOpacity
                 key={t.key}
-                onPress={() => setAdminTab(t.key)}
+                onPress={() => t.key === 'CONTENT' ? router.push('/admin/content' as Href) : setAdminTab(t.key)}
                 style={{
                   flexDirection: 'row',
                   alignItems: 'center',
@@ -724,152 +684,7 @@ export default function AdminSchoolsScreen() {
             </View>
           )}
 
-          {adminTab === 'SISU' && (
-            <View style={{ gap: 12 }}>
-              <View style={{ backgroundColor: theme.surface, borderColor: theme.border, borderWidth: 1, borderRadius: 16, padding: 16, gap: 10 }}>
-                <Text style={{ fontSize: 16, fontWeight: '800', color: theme.text }}>
-                  Atualização Dinâmica de Notas de Corte SISU
-                </Text>
-                <Text style={{ fontSize: 12, color: theme.textMuted }}>
-                  Altere a nota de corte de qualquer curso/universidade/modalidade sem precisar de novo deploy:
-                </Text>
-
-                <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 }}>
-                  {SISU_INSTITUTIONS.slice(0, 14).map((i) => (
-                    <TouchableOpacity
-                      key={i.sigla}
-                      onPress={() => setSisuInst(i.sigla)}
-                      style={{
-                        paddingHorizontal: 10,
-                        paddingVertical: 6,
-                        borderRadius: 8,
-                        backgroundColor: sisuInst === i.sigla ? '#7C3AED' : theme.surfaceMuted,
-                      }}
-                    >
-                      <Text style={{ fontSize: 11.5, fontWeight: '800', color: sisuInst === i.sigla ? '#FFF' : theme.text }}>
-                        {i.sigla}
-                      </Text>
-                    </TouchableOpacity>
-                  ))}
-                </ScrollView>
-
-                <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 }}>
-                  {SISU_COURSE_DEFINITIONS.slice(0, 12).map((c) => (
-                    <TouchableOpacity
-                      key={c.slug}
-                      onPress={() => setSisuCourseSlug(c.slug)}
-                      style={{
-                        paddingHorizontal: 10,
-                        paddingVertical: 6,
-                        borderRadius: 8,
-                        backgroundColor: sisuCourseSlug === c.slug ? '#0284C7' : theme.surfaceMuted,
-                      }}
-                    >
-                      <Text style={{ fontSize: 11.5, fontWeight: '800', color: sisuCourseSlug === c.slug ? '#FFF' : theme.text }}>
-                        {c.name}
-                      </Text>
-                    </TouchableOpacity>
-                  ))}
-                </ScrollView>
-
-                <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 }}>
-                  {SISU_MODALITIES.map((m) => (
-                    <TouchableOpacity
-                      key={m.code}
-                      onPress={() => setSisuModality(m.code)}
-                      style={{
-                        paddingHorizontal: 10,
-                        paddingVertical: 6,
-                        borderRadius: 8,
-                        backgroundColor: sisuModality === m.code ? '#D97706' : theme.surfaceMuted,
-                      }}
-                    >
-                      <Text style={{ fontSize: 11.5, fontWeight: '800', color: sisuModality === m.code ? '#FFF' : theme.text }}>
-                        {m.shortLabel}
-                      </Text>
-                    </TouchableOpacity>
-                  ))}
-                </ScrollView>
-
-                <View style={{ flexDirection: 'row', gap: 8 }}>
-                  <TextInput
-                    style={{
-                      flex: 1,
-                      borderWidth: 1,
-                      borderColor: theme.border,
-                      backgroundColor: theme.surfaceMuted,
-                      color: theme.text,
-                      borderRadius: 10,
-                      paddingHorizontal: 12,
-                      paddingVertical: 9,
-                    }}
-                    keyboardType="numeric"
-                    value={sisuScore}
-                    onChangeText={setSisuScore}
-                    placeholder="Nota de corte (ex: 840)"
-                    placeholderTextColor={theme.textMuted}
-                  />
-                  <TextInput
-                    style={{
-                      flex: 1,
-                      borderWidth: 1,
-                      borderColor: theme.border,
-                      backgroundColor: theme.surfaceMuted,
-                      color: theme.text,
-                      borderRadius: 10,
-                      paddingHorizontal: 12,
-                      paddingVertical: 9,
-                    }}
-                    value={sisuEdition}
-                    onChangeText={setSisuEdition}
-                    placeholder="Edição (ex: SISU 2026)"
-                    placeholderTextColor={theme.textMuted}
-                  />
-                </View>
-
-                <TouchableOpacity
-                  disabled={savingSisu}
-                  onPress={handleSaveSisuOverride}
-                  style={{
-                    backgroundColor: '#16A34A',
-                    paddingVertical: 11,
-                    borderRadius: 12,
-                    alignItems: 'center',
-                  }}
-                >
-                  <Text style={{ color: '#FFF', fontWeight: '800', fontSize: 13 }}>
-                    {savingSisu ? 'Salvando...' : `Salvar Corte (${sisuInst} • ${sisuCourseSlug} • ${sisuModality})`}
-                  </Text>
-                </TouchableOpacity>
-              </View>
-
-              {sisuOverrides.map((ov: any) => (
-                <View
-                  key={ov.id}
-                  style={{
-                    backgroundColor: theme.surface,
-                    borderColor: theme.border,
-                    borderWidth: 1,
-                    borderRadius: 12,
-                    padding: 12,
-                    flexDirection: 'row',
-                    justifyContent: 'space-between',
-                    alignItems: 'center',
-                  }}
-                >
-                  <View>
-                    <Text style={{ fontSize: 13, fontWeight: '800', color: theme.text }}>
-                      {ov.institution} • {ov.courseSlug} ({ov.modality})
-                    </Text>
-                    <Text style={{ fontSize: 11.5, color: theme.textMuted }}>{ov.referenceEdition}</Text>
-                  </View>
-                  <Text style={{ fontSize: 15, fontWeight: '900', color: '#16A34A' }}>
-                    {ov.cutoffScore} pts
-                  </Text>
-                </View>
-              ))}
-            </View>
-          )}
+          {adminTab === 'SISU' && <SisuCutoffManager />}
 
           {adminTab === 'SCHOOLS' && (isLoading ? (
             <View style={styles.skeletonList}>

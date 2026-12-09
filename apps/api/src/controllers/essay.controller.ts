@@ -110,8 +110,16 @@ export class EssayController {
    */
   async getById(req: Request, res: Response): Promise<Response> {
     try {
+      const userId = extractUserIdFromRequest(req);
+      if (!userId) {
+        throw new AppError("Não autenticado.", 401);
+      }
       const id = String(req.params.id);
-      const essay = await essayService.getEssayById(id, req.user);
+      const essay = await essayService.getEssayById(id, {
+        id: userId,
+        role: req.user?.role,
+        schoolId: req.user?.schoolId,
+      });
       return res.status(200).json(essay);
     } catch (error) {
       return this.handleError(error, res);

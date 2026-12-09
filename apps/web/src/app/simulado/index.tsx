@@ -20,9 +20,9 @@ import { getOfflinePackQuestions } from '@/services/offlinePack';
 import { QuestionContentRenderer } from '@/components/QuestionContentRenderer';
 import { OptionButton } from '@/components/OptionButton';
 import { SisuCoursePickerModal } from '@/components/SisuCoursePickerModal';
+import { SisuComparisonCard } from '@/components/SisuComparisonCard';
 import { TriHistoryChart } from '@/components/TriHistoryChart';
 import {
-  searchSisuCourses,
   ENEM_TRI_AREA_SCALES,
   ENEM_OFFICIAL_NATIONAL_AVERAGES_2021_2025,
   TRI_SOURCE_BADGE,
@@ -30,6 +30,7 @@ import {
   calculateAsymmetricAreaTriScore,
   type QuizQuestion,
   type TriCoherenceAlert,
+  type SisuCutoffEntry,
 } from '@minuto-enem/shared';
 
 interface SimuladoPreset {
@@ -100,17 +101,6 @@ const SIMULADO_PRESETS: SimuladoPreset[] = [
     accent: '#EA580C',
     icon: 'atom',
   },
-];
-
-const SISU_REFERENCE_COURSES = [
-  { course: 'Medicina (Federal)', cutoff: 795, icon: 'heartbeat' },
-  { course: 'Ciência da Computação', cutoff: 740, icon: 'laptop-code' },
-  { course: 'Direito', cutoff: 725, icon: 'balance-scale' },
-  { course: 'Psicologia', cutoff: 705, icon: 'brain' },
-  { course: 'Engenharia Civil', cutoff: 690, icon: 'drafting-compass' },
-  { course: 'Enfermagem', cutoff: 675, icon: 'notes-medical' },
-  { course: 'Administração', cutoff: 655, icon: 'briefcase' },
-  { course: 'Pedagogia', cutoff: 615, icon: 'chalkboard-teacher' },
 ];
 
 function formatTimer(totalSeconds: number): string {
@@ -341,10 +331,10 @@ function estimateTriScore(
 export default function SimuladoScreen() {
   const router = useRouter();
   const theme = useTheme();
-  const targetCourse = useUserStore((s) => s.targetCourse || 'Medicina');
-  const targetInstitution = useUserStore((s) => s.targetInstitution || 'USP');
-  const targetModality = useUserStore((s) => s.targetModality || 'AC');
-  const targetScore = useUserStore((s) => s.targetScore || 750);
+  const targetCourse = useUserStore((s) => s.targetCourse);
+  const targetInstitution = useUserStore((s) => s.targetInstitution);
+  const targetModality = useUserStore((s) => s.targetModality);
+  const targetScore = useUserStore((s) => s.targetScore);
   const triHistory = useUserStore((s) => s.triHistory || []);
   const setProfileMeta = useUserStore((s) => s.setProfileMeta);
   const appendTriHistoryPoint = useUserStore((s) => s.appendTriHistoryPoint);
@@ -366,8 +356,48 @@ export default function SimuladoScreen() {
   const [isFinishing, setIsFinishing] = useState(false);
   const [institutionalExams, setInstitutionalExams] = useState<any[]>([]);
   const [activeInstitutionalExamId, setActiveInstitutionalExamId] = useState<string | null>(null);
+  const [sisuComparisonItems, setSisuComparisonItems] = useState<SisuCutoffEntry[]>([]);
+  const [isLoadingSisuComparison, setIsLoadingSisuComparison] = useState(false);
+  const [sisuComparisonError, setSisuComparisonError] = useState(false);
 
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+
+  useEffect(() => {
+    if (stage !== 'RESULT' || !targetCourse) {
+      setSisuComparisonItems([]);
+      setSisuComparisonError(false);
+      return;
+    }
+
+    let active = true;
+    const params = new URLSearchParams({
+      q: targetCourse,
+      limit: '8',
+    });
+    if (targetInstitution) params.set('institution', targetInstitution);
+    if (targetModality) params.set('modality', targetModality);
+
+    setIsLoadingSisuComparison(true);
+    setSisuComparisonError(false);
+    api
+      .get<{ items: SisuCutoffEntry[] }>(`/sisu/courses?${params.toString()}`)
+      .then((response) => {
+        if (active) setSisuComparisonItems(Array.isArray(response?.items) ? response.items : []);
+      })
+      .catch(() => {
+        if (active) {
+          setSisuComparisonItems([]);
+          setSisuComparisonError(true);
+        }
+      })
+      .finally(() => {
+        if (active) setIsLoadingSisuComparison(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [stage, targetCourse, targetInstitution, targetModality]);
 
   useEffect(() => {
     api
@@ -752,8 +782,8 @@ export default function SimuladoScreen() {
             <Text style={styles.heroTitle}>Treine como no Dia da Prova</Text>
             <Text style={styles.heroDesc}>
               Questões oficiais do ENEM (2009–2023) com imagens, cronômetro regressivo,
-              cartão-resposta e comparação direta com sua meta no SISU (
-              {targetCourse} • {targetInstitution} • {targetScore} pts).
+              cartão-resposta e comparação com sua meta pessoal
+              {targetScore > 0 ? ` (${targetCourse} • ${targetInstitution} • ${targetScore} pts)` : ' — ainda não definida'}.
             </Text>
             <TouchableOpacity
               onPress={() => setShowSisuModal(true)}
@@ -772,7 +802,7 @@ export default function SimuladoScreen() {
             >
               <FontAwesome5 name="university" size={12} color="#FFF" />
               <Text style={{ color: '#FFF', fontSize: 12, fontWeight: '800' }}>
-                Trocar Curso / Instituição ({targetInstitution})
+                Buscar curso com nota de corte e fonte cadastradas
               </Text>
             </TouchableOpacity>
           </View>
@@ -1062,16 +1092,24 @@ export default function SimuladoScreen() {
             )}
 
             <View style={styles.goalCompareBox}>
-              <FontAwesome5
-                name={resultMetrics.triScore >= targetScore ? 'trophy' : 'bullseye'}
-                size={16}
-                color={resultMetrics.triScore >= targetScore ? '#4ADE80' : '#FBBF24'}
-              />
-              <Text style={styles.goalCompareText}>
-                {resultMetrics.triScore >= targetScore
-                  ? `Parabéns! Você superou a nota de corte de ${targetCourse} (${targetInstitution} • ${targetScore} pts) por +${resultMetrics.triScore - targetScore} pontos!`
-                  : `Sua meta para ${targetCourse} (${targetInstitution}) é ${targetScore} pts. Faltam ${targetScore - resultMetrics.triScore} pontos — continue praticando!`}
-              </Text>
+              {targetScore > 0 ? (
+                <>
+                  <FontAwesome5
+                    name={resultMetrics.triScore >= targetScore ? 'trophy' : 'bullseye'}
+                    size={16}
+                    color={resultMetrics.triScore >= targetScore ? '#4ADE80' : '#FBBF24'}
+                  />
+                  <Text style={styles.goalCompareText}>
+                    {resultMetrics.triScore >= targetScore
+                      ? `Você superou sua meta pessoal para ${targetCourse} (${targetInstitution} • ${targetScore} pts) por +${resultMetrics.triScore - targetScore} pontos.`
+                      : `Sua meta pessoal para ${targetCourse} (${targetInstitution}) é ${targetScore} pts. Faltam ${targetScore - resultMetrics.triScore} pontos.`}
+                  </Text>
+                </>
+              ) : (
+                <Text style={styles.goalCompareText}>
+                  Nenhuma meta de nota foi definida. Selecione um curso com nota de corte e fonte cadastradas.
+                </Text>
+              )}
             </View>
           </View>
 
@@ -1265,104 +1303,14 @@ export default function SimuladoScreen() {
             ))}
           </View>
 
-          {/* SIMULADOR SISU */}
-          <View
-            style={[
-              styles.sectionCard,
-              { backgroundColor: theme.surface, borderColor: theme.border },
-            ]}
-          >
-            <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 10 }}>
-              <View style={{ flex: 1 }}>
-                <Text style={[styles.sectionTitle, { color: theme.text }]}>
-                  Simulador SISU — {targetCourse} nas Universidades
-                </Text>
-                <Text style={[styles.sectionSub, { color: theme.textMuted }]}>
-                  Comparação da sua nota TRI ({resultMetrics.triScore} pts) com cortes recentes:
-                </Text>
-              </View>
-              <TouchableOpacity
-                onPress={() => setShowSisuModal(true)}
-                style={{
-                  backgroundColor: '#EFF6FF',
-                  borderColor: '#93C5FD',
-                  borderWidth: 1,
-                  paddingHorizontal: 10,
-                  paddingVertical: 6,
-                  borderRadius: 10,
-                }}
-              >
-                <Text style={{ fontSize: 11.5, fontWeight: '800', color: '#1D4ED8' }}>
-                  Explorar Tudo
-                </Text>
-              </TouchableOpacity>
-            </View>
-
-            <View style={{ marginTop: 12, gap: 10 }}>
-              {(searchSisuCourses({ course: targetCourse, modality: targetModality, limit: 8 }).length > 0
-                ? searchSisuCourses({ course: targetCourse, modality: targetModality, limit: 8 }).map((item) => ({
-                    key: item.id,
-                    title: `${item.course} (${item.institution})`,
-                    sub: `${item.city}/${item.state} • ${item.modalityCode || 'AC'} • Corte: ${item.cutoffScore} pts`,
-                    cutoff: item.cutoffScore,
-                  }))
-                : SISU_REFERENCE_COURSES.map((c) => ({
-                    key: c.course,
-                    title: c.course,
-                    sub: `Corte médio: ${c.cutoff} pts`,
-                    cutoff: c.cutoff,
-                  }))
-              ).map((row) => {
-                const passed = resultMetrics.triScore >= row.cutoff;
-                const diff = resultMetrics.triScore - row.cutoff;
-                return (
-                  <View
-                    key={row.key}
-                    style={[
-                      styles.sisuRow,
-                      {
-                        backgroundColor: theme.surfaceMuted,
-                        borderColor: passed ? '#16A34A' : theme.border,
-                      },
-                    ]}
-                  >
-                    <View style={styles.sisuLeft}>
-                      <FontAwesome5
-                        name="university"
-                        size={14}
-                        color={passed ? '#16A34A' : theme.textMuted}
-                      />
-                      <View>
-                        <Text style={[styles.sisuCourse, { color: theme.text }]}>
-                          {row.title}
-                        </Text>
-                        <Text style={{ fontSize: 11.5, color: theme.textMuted }}>
-                          {row.sub}
-                        </Text>
-                      </View>
-                    </View>
-
-                    <View
-                      style={[
-                        styles.sisuPill,
-                        { backgroundColor: passed ? '#DCFCE7' : '#FEE2E2' },
-                      ]}
-                    >
-                      <Text
-                        style={{
-                          fontSize: 11.5,
-                          fontWeight: '800',
-                          color: passed ? '#15803D' : '#B91C1C',
-                        }}
-                      >
-                        {passed ? `Passaria (+${diff})` : `Faltam ${Math.abs(diff)}`}
-                      </Text>
-                    </View>
-                  </View>
-                );
-              })}
-            </View>
-          </View>
+          <SisuComparisonCard
+            items={sisuComparisonItems}
+            isLoading={isLoadingSisuComparison}
+            hasError={sisuComparisonError}
+            targetCourse={targetCourse}
+            triScore={resultMetrics.triScore}
+            onExplore={() => setShowSisuModal(true)}
+          />
 
           <TriHistoryChart
             history={triHistory}
@@ -1483,15 +1431,15 @@ export default function SimuladoScreen() {
           setProfileMeta({
             targetCourse: entry.course,
             targetInstitution: entry.institution,
-            targetModality: entry.modalityCode || 'AC',
-            targetScore: entry.cutoffScore,
+            targetModality: entry.modality,
+            targetScore: entry.baseCutoffScore ?? entry.cutoffScore,
           });
           try {
             await api.patch('/auth/goals', {
               targetCourse: entry.course,
               targetInstitution: entry.institution,
-              targetModality: entry.modalityCode || 'AC',
-              targetScore: entry.cutoffScore,
+              targetModality: entry.modality,
+              targetScore: entry.baseCutoffScore ?? entry.cutoffScore,
             });
           } catch {}
         }}
@@ -1700,18 +1648,6 @@ const styles = StyleSheet.create({
   areaValue: { fontSize: 13, fontWeight: '800' },
   barTrack: { height: 8, borderRadius: 999, overflow: 'hidden' },
   barFill: { height: '100%', borderRadius: 999 },
-  sisuRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    padding: 12,
-    borderRadius: 12,
-    borderWidth: 1,
-    gap: 10,
-  },
-  sisuLeft: { flexDirection: 'row', alignItems: 'center', gap: 10, flex: 1 },
-  sisuCourse: { fontSize: 13.5, fontWeight: '800' },
-  sisuPill: { paddingHorizontal: 10, paddingVertical: 5, borderRadius: 8 },
   primaryCta: {
     flexDirection: 'row',
     alignItems: 'center',

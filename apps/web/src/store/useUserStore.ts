@@ -164,10 +164,18 @@ export const useUserStore = create<UserState>()(
           longestStreak: user.longestStreak ?? get().longestStreak ?? 0,
           iceFreezes: user.iceFreezes ?? get().iceFreezes ?? 0,
           avatar: savedAvatar,
-          ...(userMeta.targetCourse ? { targetCourse: userMeta.targetCourse } : {}),
-          ...(userMeta.targetInstitution ? { targetInstitution: userMeta.targetInstitution } : {}),
-          ...(userMeta.targetModality ? { targetModality: userMeta.targetModality } : {}),
-          ...(typeof userMeta.targetScore === 'number' ? { targetScore: userMeta.targetScore } : {}),
+          ...(userMeta.targetCourse !== undefined
+            ? { targetCourse: userMeta.targetCourse ?? '' }
+            : {}),
+          ...(userMeta.targetInstitution !== undefined
+            ? { targetInstitution: userMeta.targetInstitution ?? '' }
+            : {}),
+          ...(userMeta.targetModality !== undefined
+            ? { targetModality: userMeta.targetModality ?? '' }
+            : {}),
+          ...(userMeta.targetScore !== undefined
+            ? { targetScore: userMeta.targetScore ?? 0 }
+            : {}),
           ...(Array.isArray(userMeta.triHistory) ? { triHistory: userMeta.triHistory } : {}),
         });
         useClassroomStore.getState().fetchClassrooms();
@@ -237,10 +245,10 @@ export const useUserStore = create<UserState>()(
       streakHistory: {},
       avatar: null,
       avatarsByUser: {},
-      targetCourse: 'Medicina',
-      targetInstitution: 'USP',
-      targetModality: 'AC',
-      targetScore: 836,
+      targetCourse: '',
+      targetInstitution: '',
+      targetModality: '',
+      targetScore: 0,
       triHistory: [],
       bio: 'Focado na aprovação no ENEM!',
 

@@ -188,6 +188,8 @@ export class SchoolController {
         schoolId: req.schoolId || req.user!.schoolId,
         targetUserId: String(req.params.userId),
         isActive,
+        reason:
+          typeof req.body?.reason === "string" ? req.body.reason.trim() : undefined,
       });
       return res.json(updated);
     } catch (error) {
@@ -202,6 +204,8 @@ export class SchoolController {
         schoolId: req.schoolId || req.user!.schoolId,
         classroomId: String(req.params.classroomId),
         newTeacherId: req.body?.newTeacherId || req.body?.teacherId,
+        reason:
+          typeof req.body?.reason === "string" ? req.body.reason.trim() : undefined,
       });
       return res.json(updated);
     } catch (error) {
@@ -229,6 +233,8 @@ export class SchoolController {
         fromClassroomId: String(req.body?.fromClassroomId || ""),
         toClassroomId: String(req.body?.toClassroomId || ""),
         studentIds: Array.isArray(req.body?.studentIds) ? req.body.studentIds : [],
+        reason:
+          typeof req.body?.reason === "string" ? req.body.reason.trim() : undefined,
       });
       return res.status(200).json(result);
     } catch (error) {

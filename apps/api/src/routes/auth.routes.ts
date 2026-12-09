@@ -1,6 +1,7 @@
 import { Router } from "express";
 import { authController } from "../controllers/auth.controller";
 import { auth, optionalAuth } from "../middlewares/auth.middleware";
+import { requireAnyCapability } from "../middlewares/authorization.middleware";
 import { authRateLimiter } from "../middlewares/rate-limit.middleware";
 
 const authRoutes = Router();
@@ -60,9 +61,28 @@ authRoutes.post("/verify-email", authRateLimiter, optionalAuth, (req, res) =>
   authController.verifyEmail(req, res)
 );
 
+// Provisionamento controlado do primeiro administrador (fora do cadastro público)
+authRoutes.post("/bootstrap-admin", authRateLimiter, (req, res) =>
+  authController.bootstrapAdmin(req, res)
+);
+
+// Aceite de convite de professor ou gestor escolar (token único + expiração + vínculo à escola)
+authRoutes.post("/invites/accept", authRateLimiter, (req, res) =>
+  authController.acceptStaffInvite(req, res)
+);
+
 // ==========================================
 // ROTAS PROTEGIDAS VIA MIDDLEWARE JWT
 // ==========================================
+
+// Emissão de convite para TEACHER (ADMIN/SCHOOL) ou SCHOOL (somente ADMIN)
+authRoutes.post(
+  "/invites",
+  auth,
+  requireAnyCapability(["invite.teacher.create", "invite.school.create"]),
+  authRateLimiter,
+  (req, res) => authController.createStaffInvite(req, res)
+);
 
 // Perfil do usuário autenticado atual
 authRoutes.get("/me", auth, (req, res) => authController.me(req, res));

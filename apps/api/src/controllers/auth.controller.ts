@@ -198,6 +198,48 @@ export class AuthController {
     }
   }
 
+  /**
+   * POST /api/auth/bootstrap-admin
+   * Provisiona o primeiro administrador da plataforma de forma controlada.
+   */
+  async bootstrapAdmin(req: Request, res: Response): Promise<Response> {
+    try {
+      const result = await authService.bootstrapAdmin(req.body || {});
+      return res.status(201).json(result);
+    } catch (error) {
+      return this.handleError(error, res);
+    }
+  }
+
+  /**
+   * POST /api/auth/invites
+   * Emite convite de uso único e com expiração para TEACHER ou SCHOOL.
+   */
+  async createStaffInvite(req: Request, res: Response): Promise<Response> {
+    try {
+      if (!req.user?.id) {
+        throw new AppError("Usuário não autenticado.", 401);
+      }
+      const result = await authService.createStaffInvite(req.user, req.body || {});
+      return res.status(201).json(result);
+    } catch (error) {
+      return this.handleError(error, res);
+    }
+  }
+
+  /**
+   * POST /api/auth/invites/accept
+   * Aceita convite válido e cria conta TEACHER ou SCHOOL vinculada à escola.
+   */
+  async acceptStaffInvite(req: Request, res: Response): Promise<Response> {
+    try {
+      const result = await authService.acceptStaffInvite(req.body || {});
+      return res.status(201).json(result);
+    } catch (error) {
+      return this.handleError(error, res);
+    }
+  }
+
   private handleError(error: unknown, res: Response): Response {
     if (error instanceof AppError) {
       return res.status(error.statusCode).json({

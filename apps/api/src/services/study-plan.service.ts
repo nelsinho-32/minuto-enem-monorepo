@@ -3,6 +3,7 @@ import path from "path";
 import { prisma } from "../lib/prisma";
 import { AppError } from "../errors/AppError";
 import { streakService } from "./streak.service";
+import { isOfficiallyCalibrated } from "./tri.service";
 
 export interface StudyPlanGenerationInput {
   dailyMinutes?: number;
@@ -633,6 +634,197 @@ export class StudyPlanService {
       accuracyPercentWeek,
       questionsPerStudyHour,
       correctPerStudyHour,
+    };
+  }
+
+  /**
+   * Diagnóstico explicável de domínio de habilidades (Pontos Fortes, Lacunas, Próximos Passos e Progresso).
+   * Distingue explicitamente dados oficiais do INEP, estimativas pedagógicas e conteúdo inédito/autoral.
+   */
+  async getSkillMasteryDiagnostic(
+    actor: { id: string; role: string; schoolId?: string | null },
+    requestedStudentId?: string
+  ) {
+    const targetStudentId = requestedStudentId || actor.id;
+
+    if (actor.role === "STUDENT" && targetStudentId !== actor.id) {
+      throw new AppError("Estudante só pode visualizar o próprio diagnóstico de habilidades.", 403);
+    }
+
+    if (actor.role === "TEACHER" && targetStudentId !== actor.id) {
+      const teaches = await prisma.classroom.findFirst({
+        where: {
+          teacherId: actor.id,
+          ...(actor.schoolId ? { schoolId: actor.schoolId } : {}),
+          students: { some: { id: targetStudentId } },
+        },
+        select: { id: true },
+      });
+      if (!teaches) {
+        throw new AppError("Professor só pode revisar a evolução de alunos das próprias turmas.", 403);
+      }
+    }
+
+    if (actor.role === "SCHOOL" && targetStudentId !== actor.id) {
+      const targetUser = await prisma.user.findUnique({
+        where: { id: targetStudentId },
+        select: { schoolId: true },
+      });
+      if (!targetUser || targetUser.schoolId !== actor.schoolId) {
+        throw new AppError("Gestor só pode revisar estudantes da própria escola.", 403);
+      }
+    }
+
+    const [attempts, recentPlanItems] = await Promise.all([
+      prisma.questionAttempt.findMany({
+        where: { userId: targetStudentId },
+        include: {
+          question: {
+            select: {
+              id: true,
+              area: true,
+              subject: true,
+              topic: true,
+              applicationType: true,
+              calibrationStatus: true,
+              paramA: true, paramB: true, paramC: true,
+              isCustom: true,
+            },
+          },
+        },
+        orderBy: { createdAt: "desc" },
+        take: 500,
+      }),
+      prisma.studyPlanItem.findMany({
+        where: { userId: targetStudentId },
+        orderBy: [{ weekStart: "desc" }, { dayOfWeek: "asc" }],
+        take: 42,
+      }),
+    ]);
+    const taxonomy = loadIpeTaxonomy();
+    const taxonomyMap = new Map<string, IpeTaxonomyEntry>();
+    for (const entry of taxonomy) {
+      taxonomyMap.set(`${entry.discipline.toLowerCase()}::${entry.topic.toLowerCase()}`, entry);
+    }
+
+    type SkillAccumulator = {
+      subject: string;
+      topic: string;
+      area: string;
+      attempts: number;
+      correct: number;
+      officialInepCount: number;
+      pedagogicalEstimateCount: number;
+      ineditoOrCustomCount: number;
+    };
+
+    const grouped = new Map<string, SkillAccumulator>();
+    for (const att of attempts) {
+      const subject = att.question.subject || "Geral";
+      const topic = att.question.topic || subject;
+      const key = `${subject.toLowerCase()}::${topic.toLowerCase()}`;
+      const existing = grouped.get(key) || {
+        subject,
+        topic,
+        area: att.question.area || "ENEM",
+        attempts: 0,
+        correct: 0,
+        officialInepCount: 0,
+        pedagogicalEstimateCount: 0,
+        ineditoOrCustomCount: 0,
+      };
+      existing.attempts += 1;
+      if (att.isCorrect) existing.correct += 1;
+      if (att.question.applicationType === "REGULAR" && isOfficiallyCalibrated(att.question)) {
+        existing.officialInepCount += 1;
+      } else {
+        existing.pedagogicalEstimateCount += 1;
+      }
+      if (att.question.isCustom || att.question.applicationType === "INEDITO") {
+        existing.ineditoOrCustomCount += 1;
+      }
+      grouped.set(key, existing);
+    }
+
+    const skills = Array.from(grouped.entries()).map(([key, acc]) => {
+      const accuracyPercent = Math.round((acc.correct / Math.max(1, acc.attempts)) * 100);
+      const tax = taxonomyMap.get(key);
+      const masteryLevel: "STRENGTH" | "DEVELOPING" | "GAP" =
+        accuracyPercent >= 75 && acc.attempts >= 2
+          ? "STRENGTH"
+          : accuracyPercent >= 50
+            ? "DEVELOPING"
+            : "GAP";
+
+      const provenanceLabel =
+        acc.officialInepCount > 0 && acc.ineditoOrCustomCount === 0
+          ? "Dados Oficiais INEP"
+          : acc.officialInepCount > 0
+            ? "Misto (Dados Oficiais INEP + Conteúdo Inédito/Estimativa)"
+            : "Estimativa Pedagógica / Conteúdo Inédito";
+
+      return {
+        subject: acc.subject,
+        topic: acc.topic,
+        area: acc.area,
+        attempts: acc.attempts,
+        correct: acc.correct,
+        accuracyPercent,
+        masteryLevel,
+        ipeScore: tax?.ipeScore ?? null,
+        prerequisites: tax?.prerequisites ?? [],
+        dataProvenance: {
+          label: provenanceLabel,
+          officialInepCount: acc.officialInepCount,
+          pedagogicalEstimateCount: acc.pedagogicalEstimateCount,
+          ineditoOrCustomCount: acc.ineditoOrCustomCount,
+        },
+        explanation:
+          masteryLevel === "GAP"
+            ? `Lacuna detectada em ${acc.topic}: ${acc.correct}/${acc.attempts} acertos (${accuracyPercent}%). Base: ${provenanceLabel}.`
+            : masteryLevel === "STRENGTH"
+              ? `Ponto forte em ${acc.topic}: ${acc.correct}/${acc.attempts} acertos (${accuracyPercent}%). Base: ${provenanceLabel}.`
+              : `Em consolidação em ${acc.topic}: ${acc.correct}/${acc.attempts} acertos (${accuracyPercent}%). Base: ${provenanceLabel}.`,
+      };
+    });
+
+    const strengths = skills.filter((s) => s.masteryLevel === "STRENGTH");
+    const gaps = skills
+      .filter((s) => s.masteryLevel === "GAP")
+      .sort((a, b) => a.accuracyPercent - b.accuracyPercent || (b.ipeScore ?? 0) - (a.ipeScore ?? 0));
+
+    const recommendedSessions = (gaps.length > 0 ? gaps : skills.filter((s) => s.masteryLevel === "DEVELOPING"))
+      .slice(0, 5)
+      .map((item) => ({
+        subject: item.subject,
+        topic: item.topic,
+        durationMinutes: 25,
+        activityType: "TARGETED_QUESTIONS",
+        prerequisites: item.prerequisites,
+        rationale: item.explanation,
+        provenance: item.dataProvenance,
+      }));
+
+    // Histórico semanal de evolução para estudante e professor
+    const weeklyMap = new Map<string, { weekStart: string; totalSlots: number; completedSlots: number }>();
+    for (const slot of recentPlanItems) {
+      const cur = weeklyMap.get(slot.weekStart) || {
+        weekStart: slot.weekStart,
+        totalSlots: 0,
+        completedSlots: 0,
+      };
+      cur.totalSlots += 1;
+      if (slot.completed) cur.completedSlots += 1;
+      weeklyMap.set(slot.weekStart, cur);
+    }
+
+    return {
+      studentId: targetStudentId,
+      totalAttemptsAnalyzed: attempts.length,
+      strengths,
+      gaps,
+      nextSteps: recommendedSessions,
+      evolutionHistory: Array.from(weeklyMap.values()),
     };
   }
 }

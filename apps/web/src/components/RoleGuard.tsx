@@ -3,16 +3,23 @@ import React, { useEffect } from 'react';
 import { View, Text, StyleSheet, ActivityIndicator, TouchableOpacity } from 'react-native';
 import { useRouter } from 'expo-router';
 import { FontAwesome5 } from '@expo/vector-icons';
+import { hasAllCapabilities, type Capability } from '@minuto-enem/shared';
 import { useUserStore, type UserRole } from '@/store/useUserStore';
 
+/**
+ * Guard exclusivamente visual/de apresentação (UX) no app.
+ * Nunca substitui a autorização real na API (enforce server-side via `requireCapability` + políticas de escopo).
+ */
 interface RoleGuardProps {
-  allowedRoles: UserRole[];
+  allowedRoles?: UserRole[];
+  requiredCapabilities?: Capability[];
   children: React.ReactNode;
   fallbackRoute?: string;
 }
 
 export function RoleGuard({
-  allowedRoles,
+  allowedRoles = [],
+  requiredCapabilities = [],
   children,
   fallbackRoute = '/',
 }: RoleGuardProps) {
@@ -20,9 +27,14 @@ export function RoleGuard({
   const router = useRouter();
   const { user, hasHydrated } = useUserStore();
 
-  const isAuthorized = Boolean(
-    user && user.role && (allowedRoles.includes(user.role) || user.role === 'ADMIN')
-  );
+  const matchesRole =
+    allowedRoles.length === 0 ||
+    Boolean(user && user.role && (allowedRoles.includes(user.role) || user.role === 'ADMIN'));
+  const matchesCapabilities =
+    requiredCapabilities.length === 0 ||
+    hasAllCapabilities(user?.role, requiredCapabilities);
+
+  const isAuthorized = Boolean(user && user.role && matchesRole && matchesCapabilities);
 
   useEffect(() => {
     if (!hasHydrated) return;

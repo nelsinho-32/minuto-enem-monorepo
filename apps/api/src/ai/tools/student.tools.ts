@@ -133,77 +133,63 @@ export async function executeGetStudentWeakTopics(
 export async function executeGetStudentTriAndSisuGoal(
   authenticatedUserId: string
 ) {
-  try {
-    const student = await prisma.user.findUnique({
-      where: { id: authenticatedUserId },
-      select: {
-        name: true,
-        targetCourse: true,
-        targetInstitution: true,
-        targetModality: true,
-        targetScore: true,
-        triHistory: true,
-        xp: true,
-        currentStreak: true,
-        dailyStudyGoalMinutes: true,
-        weeklyStudyGoalMinutes: true,
-      },
-    });
+  const student = await prisma.user.findUnique({
+    where: { id: authenticatedUserId },
+    select: {
+      name: true,
+      targetCourse: true,
+      targetInstitution: true,
+      targetModality: true,
+      targetScore: true,
+      triHistory: true,
+      xp: true,
+      currentStreak: true,
+      dailyStudyGoalMinutes: true,
+      weeklyStudyGoalMinutes: true,
+    },
+  });
 
-    const rawTriHistory = Array.isArray(student?.triHistory)
-      ? (student?.triHistory as Array<Record<string, unknown>>)
-      : [];
-    const recentTriScores = rawTriHistory
-      .slice(-5)
-      .map((entry) => Number(entry?.score || entry?.triScore || 0))
-      .filter((n) => Number.isFinite(n) && n > 0);
+  const rawTriHistory = Array.isArray(student?.triHistory)
+    ? (student?.triHistory as Array<Record<string, unknown>>)
+    : [];
+  const recentTriScores = rawTriHistory
+    .slice(-5)
+    .map((entry) => Number(entry?.score || entry?.triScore || 0))
+    .filter((n) => Number.isFinite(n) && n > 0);
 
-    const latestTriScore =
-      recentTriScores.length > 0
-        ? recentTriScores[recentTriScores.length - 1]
-        : null;
-    const averageRecentTri =
-      recentTriScores.length > 0
-        ? Math.round(
-            recentTriScores.reduce((acc, val) => acc + val, 0) /
-              recentTriScores.length
-          )
-        : null;
+  const latestTriScore =
+    recentTriScores.length > 0
+      ? recentTriScores[recentTriScores.length - 1]
+      : null;
+  const averageRecentTri =
+    recentTriScores.length > 0
+      ? Math.round(
+          recentTriScores.reduce((acc, val) => acc + val, 0) /
+            recentTriScores.length
+        )
+      : null;
 
-    const targetCutoffScore = student?.targetScore ?? 720;
-    const currentReferenceScore = averageRecentTri ?? latestTriScore ?? 550;
-    const gapToCutoff = Math.max(0, targetCutoffScore - currentReferenceScore);
+  const targetCutoffScore = student?.targetScore ?? null;
+  const currentReferenceScore = averageRecentTri ?? latestTriScore;
+  const gapToCutoff =
+    targetCutoffScore !== null && currentReferenceScore !== null
+      ? Math.max(0, targetCutoffScore - currentReferenceScore)
+      : null;
 
-    return {
-      studentName: student?.name || "Estudante",
-      targetCourse: student?.targetCourse || "Curso ENEM / SISU",
-      targetInstitution: student?.targetInstitution || "Universidade Federal",
-      targetModality: student?.targetModality || "AC",
-      targetCutoffScore,
-      latestTriScore,
-      averageRecentTri,
-      gapToCutoff,
-      currentStreak: student?.currentStreak ?? 0,
-      xp: student?.xp ?? 0,
-      dailyStudyGoalMinutes: student?.dailyStudyGoalMinutes ?? 60,
-      weeklyStudyGoalMinutes: student?.weeklyStudyGoalMinutes ?? 360,
-    };
-  } catch {
-    return {
-      studentName: "Estudante",
-      targetCourse: "Curso ENEM / SISU",
-      targetInstitution: "Universidade Federal",
-      targetModality: "AC",
-      targetCutoffScore: 720,
-      latestTriScore: null,
-      averageRecentTri: null,
-      gapToCutoff: 170,
-      currentStreak: 0,
-      xp: 0,
-      dailyStudyGoalMinutes: 60,
-      weeklyStudyGoalMinutes: 360,
-    };
-  }
+  return {
+    studentName: student?.name || "Estudante",
+    targetCourse: student?.targetCourse ?? null,
+    targetInstitution: student?.targetInstitution ?? null,
+    targetModality: student?.targetModality ?? null,
+    targetCutoffScore,
+    latestTriScore,
+    averageRecentTri,
+    gapToCutoff,
+    currentStreak: student?.currentStreak ?? 0,
+    xp: student?.xp ?? 0,
+    dailyStudyGoalMinutes: student?.dailyStudyGoalMinutes ?? 60,
+    weeklyStudyGoalMinutes: student?.weeklyStudyGoalMinutes ?? 360,
+  };
 }
 
 /**
@@ -332,36 +318,19 @@ export async function executeSuggestStudyPlanAdjustment(
   );
   const blockMinutes = Math.max(20, Math.round(dailyMinutes / 2));
 
-  const prioritySubjects =
-    weakData.weakTopics.length > 0
-      ? weakData.weakTopics.map((w) => ({
-          subject: w.subject,
-          topic: w.topic,
-          errorRatePercent: w.errorRatePercent,
-        }))
-      : [
-          {
-            subject: params.focusSubject || "Matemática",
-            topic: "Porcentagem, Funções e Interpretação de Gráficos",
-            errorRatePercent: 45,
-          },
-          {
-            subject: "Redação",
-            topic: "Competência 3 e Proposta de Intervenção (C5)",
-            errorRatePercent: 35,
-          },
-          {
-            subject: "Natureza",
-            topic: "Ecologia, Eletrodinâmica e Estequiometria",
-            errorRatePercent: 40,
-          },
-        ];
+  const prioritySubjects = weakData.weakTopics.map((topic) => ({
+    subject: topic.subject,
+    topic: topic.topic,
+    errorRatePercent: topic.errorRatePercent,
+  }));
 
   const suggestedWeeklyBlocks = [
     {
       day: "Segunda e Quarta",
       durationMinutes: blockMinutes,
-      focus: `${prioritySubjects[0].subject}: ${prioritySubjects[0].topic}`,
+      focus: prioritySubjects[0]
+        ? `${prioritySubjects[0].subject}: ${prioritySubjects[0].topic}`
+        : params.focusSubject || "Revisão de conteúdos selecionados pelo estudante",
       strategy:
         "Teoria ativa + bateria de 10 questões comentadas focadas nos distratores que você mais errou.",
     },
@@ -370,7 +339,9 @@ export async function executeSuggestStudyPlanAdjustment(
       durationMinutes: blockMinutes,
       focus: prioritySubjects[1]
         ? `${prioritySubjects[1].subject}: ${prioritySubjects[1].topic}`
-        : `Revisão Espaçada SM-2 (${weakData.dueSpacedRepetitionCount} itens pendentes)`,
+        : weakData.dueSpacedRepetitionCount > 0
+          ? `Revisão Espaçada SM-2 (${weakData.dueSpacedRepetitionCount} itens pendentes)`
+          : "Revisão de conceitos e resolução de questões",
       strategy:
         "Resolução cronometrada (3 min/questão) seguida de fichamento no Caderno de Erros.",
     },
@@ -379,16 +350,19 @@ export async function executeSuggestStudyPlanAdjustment(
       durationMinutes: blockMinutes,
       focus: prioritySubjects[2]
         ? `${prioritySubjects[2].subject}: ${prioritySubjects[2].topic}`
-        : "Revisão Espaçada (SM-2) + Simulado de Coerência TRI",
+        : weakData.dueSpacedRepetitionCount > 0
+          ? "Revisão Espaçada (SM-2) + Simulado de Coerência TRI"
+          : "Simulado curto para acompanhar a evolução TRI",
       strategy:
         "Priorizar questões fáceis e médias para elevar a consistência psicométrica da sua nota TRI.",
     },
     {
       day: "Fim de Semana",
       durationMinutes: dailyMinutes,
-      focus: `Oficina de Redação Nota 1000 + Mini-Simulado focado em ${triGoal.targetCourse}`,
-      strategy:
-        "Treino de prova para reduzir o gap de pontos até a nota de corte do SISU.",
+      focus: `Oficina de Redação + Mini-Simulado${triGoal.targetCourse ? ` para ${triGoal.targetCourse}` : ""}`,
+      strategy: triGoal.targetCutoffScore !== null
+        ? "Treino de prova para acompanhar sua meta pessoal de nota informada."
+        : "Treino de prova para acompanhar sua evolução, sem presumir nota de corte SISU.",
     },
   ];
 

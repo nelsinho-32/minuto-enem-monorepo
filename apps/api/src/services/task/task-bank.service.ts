@@ -116,6 +116,8 @@ export class TaskBankService {
     }
 
     const whereClause: Prisma.QuestionWhereInput = {
+      reviewStatus: "APPROVED",
+      isAnnulled: false,
       ...(resolvedSubjectId
         ? {
             OR: [

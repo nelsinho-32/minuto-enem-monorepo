@@ -12,6 +12,7 @@ export const UserRoleValues = [
   "SCHOOL",
   "TEACHER",
   "STUDENT",
+  "GUARDIAN",
 ] as const;
 
 export const RoleSchema = z.enum(UserRoleValues);

@@ -1,13 +1,13 @@
 import { Router } from "express";
-import { Role } from "@prisma/client";
 import { adminSchoolController } from "../controllers/admin-school.controller";
-import { auth, requireRole } from "../middlewares/auth.middleware";
+import { auth } from "../middlewares/auth.middleware";
+import { requireCapability } from "../middlewares/authorization.middleware";
 
 const adminSchoolRoutes = Router();
 
-// Todas as rotas administrativas exigem autenticação e Role ADMIN
+// Todas as rotas administrativas exigem autenticação e capacidade global de administração
 adminSchoolRoutes.use(auth);
-adminSchoolRoutes.use(requireRole(Role.ADMIN));
+adminSchoolRoutes.use(requireCapability("admin.schools.manage"));
 
 // POST /admin/schools - Cadastrar nova escola e gestor inicial
 adminSchoolRoutes.post("/schools", (req, res) =>
